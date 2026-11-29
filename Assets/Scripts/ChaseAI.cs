@@ -110,7 +110,7 @@ public class ChaseAI : MonoBehaviour
         {
             Target = FindTarget();
         }
-        bool isHeld = myHealth != null && myHealth.IsHeld;
+        bool isHeld = myHealth != null && (myHealth.IsHeld || myHealth.IsStunned);
         if (Target == null || Target.IsDefeated || isHeld)
         {
             IsChasing = false;

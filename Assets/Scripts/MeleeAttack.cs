@@ -66,7 +66,7 @@ public class MeleeAttack : MonoBehaviour
         {
             return false;
         }
-        if (myHealth != null && (myHealth.IsDefeated || myHealth.IsHeld))
+        if (myHealth != null && (myHealth.IsDefeated || myHealth.IsHeld || myHealth.IsStunned))
         {
             return false;
         }

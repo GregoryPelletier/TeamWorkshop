@@ -370,6 +370,25 @@ public class CharacterLooks : MonoBehaviour
         UpdateHurtLook();
         UpdateShield();
         UpdateRedFill();
+        UpdateStunned();
+    }
+
+    // A 3D model stands frozen still while it is stunned (Frost Shatter or Root Crush).
+    void UpdateStunned()
+    {
+        if (modelAnimator == null || myHealth == null || myHealth.team == Team.Player)
+        {
+            return;
+        }
+        float wantedSpeed = 1f;
+        if (myHealth.IsStunned)
+        {
+            wantedSpeed = 0f;
+        }
+        if (modelAnimator.speed != wantedSpeed)
+        {
+            modelAnimator.speed = wantedSpeed;
+        }
     }
 
     void UpdateHurtLook()

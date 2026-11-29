@@ -4962,6 +4962,123 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1001 &293288701
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1467153800}
+    m_Modifications:
+    - target: {fileID: 1805025611, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_Color.b
+      value: 0.42
+      objectReference: {fileID: 0}
+    - target: {fileID: 1805025611, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_Color.g
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1805025611, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_Color.r
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 1805025611, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_SortingLayer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1805025611, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_SortingLayerID
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1984982403, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: maxHealth
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1984982403, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: dropWhenDefeated
+      value: 
+      objectReference: {fileID: 1748295572}
+    - target: {fileID: 5653980015, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_Name
+      value: Root Snapper
+      objectReference: {fileID: 0}
+    - target: {fileID: 6878084724, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: damage
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7208788279, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: noticeRange
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 7460023374, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 7460023374, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 7460023374, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 121.125
+      objectReference: {fileID: 0}
+    - target: {fileID: 7460023374, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 7460023374, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7460023374, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7460023374, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7460023374, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7460023374, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7460023374, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7460023374, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7460023374, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+--- !u!114 &293288702 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1984982403, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+  m_PrefabInstance: {fileID: 293288701}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 090f47b22ca849a295b4bb8cd537b4e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!4 &293288703 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7460023374, guid: 4b1c1ca58fef3cf4690f4cab36f28c62, type: 3}
+  m_PrefabInstance: {fileID: 293288701}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &311550735
 Transform:
   m_ObjectHideFlags: 0
@@ -122193,6 +122310,118 @@ Transform:
   - {fileID: 544993166}
   m_Father: {fileID: 145520001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &878075638
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 878075639}
+  - component: {fileID: 878075641}
+  - component: {fileID: 878075640}
+  m_Layer: 0
+  m_Name: Frost Shatter Spell
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &878075639
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 878075638}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 56.4, y: 1.35, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1467153800}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &878075640
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 878075638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f83b523a422648aaadf5d6ad60e59626, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpellPickup
+  spellName: Frost Shatter
+  loseSpellAtHealth: 0.2
+  respawnWhenLost: {fileID: 1979826062}
+  keepAfterBeating: {fileID: 1301543378}
+  pickupDistance: 0.45
+  bobAmount: 0.08
+  glowSpeed: 3
+--- !u!212 &878075641
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 878075638}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 1101371759
+  m_SortingLayer: 2
+  m_SortingOrder: 2
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 7adc5f290ae47f44f81ca2d011380310, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 0.75, y: 0.75}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1001 &879571204
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -127184,7 +127413,10 @@ MonoBehaviour:
   hurtColor: {r: 1, g: 0.45, b: 0.45, a: 1}
   shakeWhenHurt: 0
   flinchCooldown: 1.5
-  shieldFrames: []
+  shieldFrames:
+  - {fileID: 21300000, guid: c30901510c6821b40871ae8904ad6269, type: 3}
+  - {fileID: 21300000, guid: a73c1556e306dcd4289f772ec775d1f8, type: 3}
+  - {fileID: 21300000, guid: 52c981ee410f0174a8297e6152d59a2f, type: 3}
   showHealthBar: 1
   showRedFill: 0
   fillSpeed: 3
@@ -127264,14 +127496,14 @@ MonoBehaviour:
   chaserCombatRange: 3
   onlyHurtByType: 0
   onlyHurtBy: 1
-  hasShield: 0
-  shieldBrokenBy: 2
-  shieldDownTime: 6
+  hasShield: 1
+  shieldBrokenBy: 3
+  shieldDownTime: 8
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
   hitBoxOffset: {x: 0, y: 0}
-  messageWhenBlocked: 
+  messageWhenBlocked: Its stone skin is too hard! Frost Shatter can crack it.
   messageWhenHurt: 
   messageWhenDefeated: 
   dropWhenDefeated: {fileID: 0}
@@ -130345,6 +130577,10 @@ Transform:
   - {fileID: 12387021}
   - {fileID: 783520778}
   - {fileID: 885108186}
+  - {fileID: 1523119014}
+  - {fileID: 293288703}
+  - {fileID: 878075639}
+  - {fileID: 1748295573}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1474639668
@@ -130799,6 +131035,84 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1001 &1523119013
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1467153800}
+    m_Modifications:
+    - target: {fileID: 320710332273849643, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: needSpell
+      value: Frost Shatter
+      objectReference: {fileID: 0}
+    - target: {fileID: 320710332273849643, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: spellMessage
+      value: The gate is frozen shut. Beat the Stone Golem Mini Boss and pick up Frost Shatter.
+      objectReference: {fileID: 0}
+    - target: {fileID: 1004188850204127471, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_Name
+      value: Frost Gate
+      objectReference: {fileID: 0}
+    - target: {fileID: 1860749689310718566, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_Color.g
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 1860749689310718566, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_Color.r
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 6485816365097655442, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 63.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6485816365097655442, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.942
+      objectReference: {fileID: 0}
+    - target: {fileID: 6485816365097655442, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6485816365097655442, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6485816365097655442, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6485816365097655442, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6485816365097655442, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6485816365097655442, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6485816365097655442, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6485816365097655442, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+--- !u!4 &1523119014 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6485816365097655442, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+  m_PrefabInstance: {fileID: 1523119013}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1525950964
 GameObject:
   m_ObjectHideFlags: 0
@@ -133528,6 +133842,118 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!1 &1748295572
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1748295573}
+  - component: {fileID: 1748295575}
+  - component: {fileID: 1748295574}
+  m_Layer: 0
+  m_Name: Root Crush Spell
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1748295573
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1748295572}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 121.125, y: 1.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1467153800}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1748295574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1748295572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f83b523a422648aaadf5d6ad60e59626, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpellPickup
+  spellName: Root Crush
+  loseSpellAtHealth: 0.2
+  respawnWhenLost: {fileID: 293288702}
+  keepAfterBeating: {fileID: 1301543378}
+  pickupDistance: 0.45
+  bobAmount: 0.08
+  glowSpeed: 3
+--- !u!212 &1748295575
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1748295572}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 1101371759
+  m_SortingLayer: 2
+  m_SortingOrder: 2
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 6bc469e60d96db243b6cda9709bb0829, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 0.75, y: 0.75}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &1759705253
 GameObject:
   m_ObjectHideFlags: 0
@@ -136037,7 +136463,7 @@ MonoBehaviour:
   messageWhenBlocked: 
   messageWhenHurt: 
   messageWhenDefeated: 
-  dropWhenDefeated: {fileID: 0}
+  dropWhenDefeated: {fileID: 878075638}
   turnOffWhenDefeated: []
   restartLevelWhenDefeated: 0
   restartDelay: 3
@@ -137700,6 +138126,8 @@ GameObject:
   - component: {fileID: 2075444615}
   - component: {fileID: 2075444614}
   - component: {fileID: 2075444613}
+  - component: {fileID: 2075444628}
+  - component: {fileID: 2075444627}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -137727,6 +138155,8 @@ MonoBehaviour:
   spellTracker: {fileID: 2075444615}
   fireballCaster: {fileID: 2075444616}
   rainCaster: {fileID: 2075444614}
+  frostCaster: {fileID: 2075444628}
+  rootCaster: {fileID: 2075444627}
 --- !u!114 &2075444614
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -137768,10 +138198,14 @@ MonoBehaviour:
   spellNames:
   - Fireball
   - Thunderstorm
+  - Frost Shatter
+  - Root Crush
   sourceCreatures:
   - 
   - 
-  spellUnlocked: 0000y
+  - 
+  - 
+  spellUnlocked: 00000000y
 --- !u!114 &2075444616
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -138116,6 +138550,59 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2075444627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2075444612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2d79d3f6323c82479e1b60c5d573d7c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RootCaster
+  vineFrames:
+  - {fileID: 21300000, guid: 2b44493d2d2b4e94f89e92c11d0bf2da, type: 3}
+  - {fileID: 21300000, guid: 9c7e492b7a312b14793e08c5449a1907, type: 3}
+  - {fileID: 21300000, guid: b95006a652b700f4da8c8102e023b7a0, type: 3}
+  - {fileID: 21300000, guid: df0b75638b615a1478b92bdd6200975c, type: 3}
+  - {fileID: 21300000, guid: e50c96ed93ae0cb49ac763b0d2887974, type: 3}
+  - {fileID: 21300000, guid: 22c40082f07eb714d93f2269f7298c40, type: 3}
+  cooldown: 5
+  castLockTime: 0.6
+  reachDistance: 3.5
+  reachHeight: 0.9
+  holdSeconds: 2
+  damage: 1
+  squeezeEvery: 0.5
+--- !u!114 &2075444628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2075444612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80028ddf916e0f44486fd3d3a1159cef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FrostCaster
+  shardSprite: {fileID: 21300000, guid: 30469de267520e146ab69e54273d96a4, type: 3}
+  crustSprite: {fileID: 21300000, guid: 792075171260f024881fd3711f677a3f, type: 3}
+  shatterFrames:
+  - {fileID: 21300000, guid: a83ecb76e4f191f489ba7b1b8cd8ec14, type: 3}
+  - {fileID: 21300000, guid: 6f475c7160e5f7e4eb3ba440ba70f4ad, type: 3}
+  - {fileID: 21300000, guid: 98ad0e2447319694bb56775cc9aac0c0, type: 3}
+  - {fileID: 21300000, guid: 491de75f2ef28454ab45b1672b6542f8, type: 3}
+  cooldown: 1.2
+  castLockTime: 0.5
+  spawnDelay: 0.4
+  spawnOffset: {x: 0.35, y: -0.2}
+  shardSpeed: 7
+  shardLifetime: 1.5
+  damage: 2
+  freezeSeconds: 1.2
 --- !u!1 &2083451678
 GameObject:
   m_ObjectHideFlags: 0

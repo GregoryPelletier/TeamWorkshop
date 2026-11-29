@@ -5,8 +5,9 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
-// What kind of damage an attack does. A gate can be hurt only by Fire; a fire shield goes down to Water.
-public enum DamageType { Physical, Fire, Water }
+// What kind of damage an attack does. A gate can be hurt only by Fire; a fire shield goes down to Water;
+// a stone shield cracks under Frost. Earth is the Root Crush vines.
+public enum DamageType { Physical, Fire, Water, Frost, Earth }
 
 // Which side something is on. Attacks never hurt their own side,
 // and Neutral things (gates, cages) can only be hurt by the Player side.
@@ -93,12 +94,23 @@ public class Health : MonoBehaviour
     public int CurrentHealth { get; private set; }
     public bool IsDefeated { get; private set; }
     public bool IsHeld { get; set; }
+    // Frozen by Frost Shatter or grabbed by Root Crush: it cannot move or attack, but it can still be hurt.
+    public bool IsStunned
+    {
+        get
+        {
+            return !IsDefeated && Time.time < stunnedUntil;
+        }
+    }
     public float LastHurtTime { get; private set; } = -100f;
     public Collider2D Body { get; private set; }
 
     float healTimer;
     Vector3 homePosition;
     float shieldDownUntil = -100f;
+    float stunnedUntil = -100f;
+    // part of a health point taken by small hits (like Frost Shatter's half point), not yet a whole point
+    float damageOwed = 0f;
     float nextBlockedMessageTime;
 
     void OnEnable()
@@ -131,7 +143,7 @@ public class Health : MonoBehaviour
 
     public float HealthShare()
     {
-        return maxHealth <= 0 ? 0f : CurrentHealth / (float)maxHealth;
+        return maxHealth <= 0 ? 0f : Mathf.Max(0f, CurrentHealth - damageOwed) / maxHealth;
     }
 
     public Bounds BodyBounds()
@@ -152,6 +164,16 @@ public class Health : MonoBehaviour
     public float ShieldBackIn()
     {
         return shieldDownUntil - Time.time;
+    }
+
+    // Holds this still for a few seconds (a longer stun already running is kept).
+    public void Stun(float stunSeconds)
+    {
+        if (IsDefeated)
+        {
+            return;
+        }
+        stunnedUntil = Mathf.Max(stunnedUntil, Time.time + stunSeconds);
     }
 
     // True if an attack from this side is allowed to hurt this.
@@ -184,6 +206,25 @@ public class Health : MonoBehaviour
             }
         }
         return combatNow;
+    }
+
+    // For damage smaller than a whole point (for example 0.5). The parts add up:
+    // two half point hits take one whole health point. Returns true if the damage counted.
+    public bool TakePartDamage(float damageAmount, DamageType damageType, Team attackerTeam)
+    {
+        float owedBefore = damageOwed;
+        damageOwed += damageAmount;
+        int wholeDamage = Mathf.FloorToInt(damageOwed);
+        bool tookHit = TakeDamage(wholeDamage, damageType, attackerTeam);
+        if (tookHit)
+        {
+            damageOwed -= wholeDamage;
+        }
+        else
+        {
+            damageOwed = owedBefore;   // blocked, nothing taken
+        }
+        return tookHit;
     }
 
     // Returns true if the damage counted.
@@ -255,7 +296,7 @@ public class Health : MonoBehaviour
         {
             return;
         }
-        if (CurrentHealth >= maxHealth)
+        if (CurrentHealth >= maxHealth && damageOwed <= 0f)
         {
             healTimer = 0f;
             return;
@@ -265,6 +306,7 @@ public class Health : MonoBehaviour
         if (healTimer >= waitForHealth)
         {
             healTimer = 0f;
+            damageOwed = 0f;
             CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + healAmount);
         }
     }
@@ -286,6 +328,8 @@ public class Health : MonoBehaviour
         CurrentHealth = maxHealth;
         healTimer = 0f;
         shieldDownUntil = -100f;
+        stunnedUntil = -100f;
+        damageOwed = 0f;
         if (turnOffWhenDefeated != null)
         {
             foreach (Behaviour oneBehaviour in turnOffWhenDefeated)

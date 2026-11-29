@@ -20,6 +20,10 @@ public class SpellInput : MonoBehaviour
     private FireballCaster fireballCaster;
     [SerializeField]
     private RainCaster rainCaster;
+    [SerializeField]
+    private FrostCaster frostCaster;
+    [SerializeField]
+    private RootCaster rootCaster;
     private void OnEnable()
     {
         castAction.action.Enable();
@@ -53,7 +57,7 @@ public class SpellInput : MonoBehaviour
             CastSelectedSpell();
         }
 
-        // B, N and M each cast their own spell: the Level 1, Level 2 and Level 3 spell
+        // B, N, M and comma each cast their own spell: slot 1, 2, 3 and 4
         Keyboard keyboardInput = Keyboard.current;
         if (keyboardInput != null)
         {
@@ -68,6 +72,15 @@ public class SpellInput : MonoBehaviour
             if (keyboardInput.mKey.wasPressedThisFrame)
             {
                 CastSpellInSlot(2);
+            }
+            if (keyboardInput.commaKey.wasPressedThisFrame)
+            {
+                CastSpellInSlot(3);
+            }
+            // key 4 picks the fourth spell (keys 1 to 3 come from the Input Actions below)
+            if (keyboardInput.digit4Key.wasPressedThisFrame)
+            {
+                spellTracker.SelectSpell(3);
             }
         }
 
@@ -135,6 +148,14 @@ public class SpellInput : MonoBehaviour
         else if ((spellName == "Thunderstorm" || spellName == "Rain") && rainCaster != null)
         {
             rainCaster.Cast();
+        }
+        else if (spellName == "Frost Shatter" && frostCaster != null)
+        {
+            frostCaster.Cast();
+        }
+        else if (spellName == "Root Crush" && rootCaster != null)
+        {
+            rootCaster.Cast();
         }
     }
 }

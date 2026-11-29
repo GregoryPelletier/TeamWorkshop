@@ -80,7 +80,7 @@ public class SpellPickup : MonoBehaviour
             }
             if (playerSpells.UnlockSpell(spellName))
             {
-                string[] castKeys = { "B", "N", "M" };
+                string[] castKeys = { "B", "N", "M", "comma" };
                 int spellSlot = playerSpells.SlotOf(spellName);
                 string castKey = spellSlot >= 0 && spellSlot < castKeys.Length ? castKeys[spellSlot] : "the right mouse button";
                 GameMessage.Show("You learned " + spellName + "! Press " + castKey + " to cast it.");
@@ -122,7 +122,7 @@ public class SpellPickup : MonoBehaviour
         }
         if (respawnWhenLost != null)
         {
-            GameMessage.Show("Your health is too low! You lost " + spellName + ". The mini boss is back, beat it again to get it.");
+            GameMessage.Show("Your health is too low! You lost " + spellName + ". The creature that dropped it is back, beat it again to get it.");
             respawnWhenLost.Revive();
             gameObject.SetActive(false);   // the mini boss drops it again when it is beaten
             return;
