@@ -350,6 +350,17 @@ public class Health : MonoBehaviour
         }
     }
 
+    // Defeats it at once, past any shield (used by the Ctrl+Alt+X cheat).
+    public void DefeatNow()
+    {
+        if (IsDefeated)
+        {
+            return;
+        }
+        CurrentHealth = 0;
+        Defeat();
+    }
+
     void Defeat()
     {
         IsDefeated = true;

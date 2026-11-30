@@ -10061,7 +10061,8 @@ GameObject:
   m_Component:
   - component: {fileID: 611198061}
   - component: {fileID: 611198062}
-  m_Layer: 0
+  - component: {fileID: 611198063}
+  m_Layer: 3
   m_Name: Rock_Small1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10077,8 +10078,8 @@ Transform:
   m_GameObject: {fileID: 611198060}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 122.724, y: 1.082, z: 1}
-  m_LocalScale: {x: 1.908, y: 1.908, z: 1}
+  m_LocalPosition: {x: 123.005295, y: 1.329412, z: 1}
+  m_LocalScale: {x: 4.117648, y: 4.117648, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 279467334}
@@ -10130,7 +10131,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -1
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 8308665850450899205, guid: 461bb47e77c125f488a08d3653d26c82, type: 3}
   m_Color: {r: 0.8, g: 0.8, b: 0.86, a: 1}
@@ -10143,6 +10144,97 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!60 &611198063
+PolygonCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 611198060}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 0.32, y: 0.32}
+    newSize: {x: 0.32, y: 0.32}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Points:
+    m_Paths:
+    - - {x: -0.13, y: -0.02}
+      - {x: -0.12, y: -0.02}
+      - {x: -0.12, y: -0.01}
+      - {x: -0.099999994, y: -0.01}
+      - {x: -0.099999994, y: 0.049999997}
+      - {x: -0.089999996, y: 0.049999997}
+      - {x: -0.089999996, y: 0.06}
+      - {x: -0.08, y: 0.06}
+      - {x: -0.08, y: 0.07}
+      - {x: -0.06, y: 0.07}
+      - {x: -0.06, y: 0.08}
+      - {x: -0.03, y: 0.08}
+      - {x: -0.03, y: 0.089999996}
+      - {x: 0.049999997, y: 0.089999996}
+      - {x: 0.049999997, y: 0.08}
+      - {x: 0.06, y: 0.08}
+      - {x: 0.06, y: 0.049999997}
+      - {x: 0.07, y: 0.049999997}
+      - {x: 0.07, y: 0.03}
+      - {x: 0.089999996, y: 0.03}
+      - {x: 0.089999996, y: 0.02}
+      - {x: 0.11, y: 0.02}
+      - {x: 0.11, y: 0.01}
+      - {x: 0.12, y: 0.01}
+      - {x: 0.12, y: -0.01}
+      - {x: 0.13, y: -0.01}
+      - {x: 0.13, y: -0.06}
+      - {x: 0.12, y: -0.06}
+      - {x: 0.12, y: -0.07}
+      - {x: 0.11, y: -0.07}
+      - {x: 0.11, y: -0.08}
+      - {x: -0.01, y: -0.08}
+      - {x: -0.01, y: -0.07}
+      - {x: -0.02, y: -0.07}
+      - {x: -0.02, y: -0.06}
+      - {x: -0.03, y: -0.06}
+      - {x: -0.03, y: -0.07}
+      - {x: -0.049999997, y: -0.07}
+      - {x: -0.049999997, y: -0.08}
+      - {x: -0.11, y: -0.08}
+      - {x: -0.11, y: -0.07}
+      - {x: -0.12, y: -0.07}
+      - {x: -0.12, y: -0.049999997}
+      - {x: -0.13, y: -0.049999997}
+  m_UseDelaunayMesh: 1
 --- !u!1 &618106322
 GameObject:
   m_ObjectHideFlags: 0
@@ -128141,6 +128233,100 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1001 &1348408823
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 41772978729969957, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_Size.x
+      value: 1.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 41772978729969957, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_Size.y
+      value: 0.46
+      objectReference: {fileID: 0}
+    - target: {fileID: 41772978729969957, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_Offset.x
+      value: 0.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 41772978729969957, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.66
+      objectReference: {fileID: 0}
+    - target: {fileID: 41772978729969957, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_SpriteTilingProperty.pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 41772978729969957, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_SpriteTilingProperty.oldSize.x
+      value: 1.7777778
+      objectReference: {fileID: 0}
+    - target: {fileID: 41772978729969957, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_SpriteTilingProperty.oldSize.y
+      value: 1.7777778
+      objectReference: {fileID: 0}
+    - target: {fileID: 4269153709428942955, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_Name
+      value: Tree Stump 1 (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7147009279279952769, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 48.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7147009279279952769, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.414
+      objectReference: {fileID: 0}
+    - target: {fileID: 7147009279279952769, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7147009279279952769, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7147009279279952769, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7147009279279952769, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7147009279279952769, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7147009279279952769, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7147009279279952769, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7147009279279952769, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8232328844340280235, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -4901521399012414282, guid: 1d93f4b6eeead234da38c453329a3f71, type: 3}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+--- !u!4 &1348408824 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7147009279279952769, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
+  m_PrefabInstance: {fileID: 1348408823}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1357550241
 GameObject:
   m_ObjectHideFlags: 0
@@ -129622,9 +129808,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1854873900}
     m_Modifications:
+    - target: {fileID: 320710332273849643, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: standInLook
+      value: 
+      objectReference: {fileID: 1348408824}
     - target: {fileID: 1004188850204127471, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
       propertyPath: m_Name
       value: Mini Boss Gate
+      objectReference: {fileID: 0}
+    - target: {fileID: 1860749689310718566, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6485816365097655442, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
       propertyPath: m_LocalPosition.x
@@ -130705,6 +130899,10 @@ PrefabInstance:
       value: Frost Shatter
       objectReference: {fileID: 0}
     - target: {fileID: 320710332273849643, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: standInLook
+      value: 
+      objectReference: {fileID: 1836792061}
+    - target: {fileID: 320710332273849643, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
       propertyPath: spellMessage
       value: The gate is frozen shut. Beat the Stone Golem Mini Boss and pick up Frost Shatter.
       objectReference: {fileID: 0}
@@ -130719,6 +130917,10 @@ PrefabInstance:
     - target: {fileID: 1860749689310718566, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
       propertyPath: m_Color.r
       value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 1860749689310718566, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6485816365097655442, guid: 5c3c6b2f0836ab44abaeb02820a36252, type: 3}
       propertyPath: m_LocalPosition.x
@@ -132818,6 +133020,104 @@ Transform:
   m_Children: []
   m_Father: {fileID: 311550735}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1666868343
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1666868346}
+  - component: {fileID: 1666868345}
+  - component: {fileID: 1666868344}
+  m_Layer: 0
+  m_Name: Level Exit
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1666868344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666868343}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f87cad3e05943b490f6b0da7c588323, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelChanger
+  startWhen: 0
+  nextSceneName: Dragons Toll
+  fadeSeconds: 0.75
+  bossToDefeat: {fileID: 1301543378}
+  lockedMessage: Defeat the boss to move on.
+  titleText: Dragon's Toll
+  promptText: Press any key to start
+--- !u!61 &1666868345
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666868343}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1, y: 24}
+  m_EdgeRadius: 0
+--- !u!4 &1666868346
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666868343}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 184.625, y: 11, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1681607644
 GameObject:
   m_ObjectHideFlags: 0
@@ -134429,7 +134729,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7147009279279952769, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 68.3
+      value: 64
       objectReference: {fileID: 0}
     - target: {fileID: 7147009279279952769, guid: 2dd5b247cb42a12488b9036ea665967d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -139041,3 +139341,5 @@ SceneRoots:
   - {fileID: 500874760}
   - {fileID: 126367329}
   - {fileID: 1854873900}
+  - {fileID: 1348408823}
+  - {fileID: 1666868346}

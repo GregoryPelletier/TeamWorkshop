@@ -8,6 +8,7 @@ using UnityEngine.SceneManagement;
 //   Unstuck       moves the player back to the last safe spot they stood on.
 //   Restart Level starts the level again.
 //   Quit Game     closes the game (stops Play mode in the editor).
+// Cheat: Ctrl+Alt+X defeats every enemy the player has already passed (to the left of the player).
 // It puts itself into every scene that has a player, so nothing has to be added to the levels.
 public class PauseMenu : MonoBehaviour
 {
@@ -96,6 +97,10 @@ public class PauseMenu : MonoBehaviour
         {
             SetPaused(!isPaused);
         }
+        if (!isPaused && keyboardInput != null && CheatPressed(keyboardInput))
+        {
+            DefeatPassedEnemies();
+        }
         // the player's scripts come back one frame after the menu closes,
         // so the click on a menu button does not also swing the staff
         if (!isPaused && pausedScripts.Count > 0 && Time.frameCount > resumeFrame)
@@ -114,6 +119,42 @@ public class PauseMenu : MonoBehaviour
             nextSaveTime = Time.time + saveEvery;
             SaveSafeSpot();
         }
+    }
+
+    bool CheatPressed(Keyboard keyboardInput)
+    {
+        bool ctrlDown = keyboardInput.leftCtrlKey.isPressed || keyboardInput.rightCtrlKey.isPressed;
+        bool altDown = keyboardInput.leftAltKey.isPressed || keyboardInput.rightAltKey.isPressed;
+        bool xDown = keyboardInput.xKey.isPressed;
+        // the keys can go down in any order: it fires the moment the last of the three goes down
+        bool justPressed = keyboardInput.xKey.wasPressedThisFrame
+            || keyboardInput.leftCtrlKey.wasPressedThisFrame || keyboardInput.rightCtrlKey.wasPressedThisFrame
+            || keyboardInput.leftAltKey.wasPressedThisFrame || keyboardInput.rightAltKey.wasPressedThisFrame;
+        return ctrlDown && altDown && xDown && justPressed;
+    }
+
+    // Defeats every enemy behind the player (to the left), so it counts as beaten.
+    // Anything still locked in a cage is skipped.
+    void DefeatPassedEnemies()
+    {
+        float playerX = playerHealth.transform.position.x;
+        int defeatedCount = 0;
+        List<Health> everyHealth = new List<Health>(Health.All);
+        foreach (Health oneHealth in everyHealth)
+        {
+            if (oneHealth == null || oneHealth.team != Team.Enemy || oneHealth.IsDefeated || oneHealth.IsHeld)
+            {
+                continue;
+            }
+            if (oneHealth.transform.position.x >= playerX)
+            {
+                continue;   // still ahead of the player
+            }
+            oneHealth.DefeatNow();
+            defeatedCount++;
+        }
+        shownNote = "Cheat: defeated " + defeatedCount + " enemies behind you.";
+        noteUntil = Time.time + 2f;
     }
 
     // A spot is safe when the player is standing still on solid ground and is not hurt or defeated.

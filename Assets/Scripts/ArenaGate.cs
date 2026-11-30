@@ -18,6 +18,13 @@ public class ArenaGate : MonoBehaviour
     [Tooltip("Seconds the gate takes to sink into the ground.")]
     public float openTime = 1f;
 
+    [Header("Use something else as the gate (optional)")]
+    [Tooltip("Drag in something half buried in the ground (like a tree stump). While the gate is shut, it lifts up out of the ground. When the gate opens, it sinks back down to where it started. The gate's own picture is hidden, but its collider still blocks the way.")]
+    public Transform standInLook;
+
+    Vector3 restPosition;
+    Vector3 liftedPosition;
+
     int enemiesLeft = 1;
     bool isOpening;
     float openTimer;
@@ -33,9 +40,55 @@ public class ArenaGate : MonoBehaviour
         closedPosition = transform.position;
         gateRenderer = GetComponent<SpriteRenderer>();
         gateCollider = GetComponent<Collider2D>();
-        if (gateRenderer != null)
+        if (gateRenderer != null && gateRenderer.sprite != null)
         {
-            gateHeight = gateRenderer.bounds.size.y;
+            gateHeight = GateBox().size.y;
+        }
+        if (standInLook != null)
+        {
+            LiftStandIn();
+        }
+    }
+
+    // Where the gate's picture is, even when the picture is switched off.
+    Bounds GateBox()
+    {
+        Bounds pictureBox = gateRenderer.sprite.bounds;
+        Vector3 boxCenter = transform.TransformPoint(pictureBox.center);
+        Vector3 scaleSize = transform.lossyScale;
+        Vector3 boxSize = new Vector3(Mathf.Abs(pictureBox.size.x * scaleSize.x), Mathf.Abs(pictureBox.size.y * scaleSize.y), 1f);
+        return new Bounds(boxCenter, boxSize);
+    }
+
+    // Lifts the stand in up out of the ground: its top goes up to the gate's top,
+    // but never so high that its bottom leaves the ground.
+    void LiftStandIn()
+    {
+        SpriteRenderer standRenderer = standInLook.GetComponent<SpriteRenderer>();
+        if (standRenderer == null || gateRenderer == null || gateRenderer.sprite == null)
+        {
+            standInLook = null;
+            return;
+        }
+        restPosition = standInLook.position;
+        Bounds standBox = standRenderer.bounds;
+        Bounds gateBox = GateBox();
+        float liftToTop = gateBox.max.y - standBox.max.y;
+        float liftToGround = gateBox.min.y - standBox.min.y;
+        float liftAmount = Mathf.Max(0f, Mathf.Min(liftToTop, liftToGround));
+        liftedPosition = restPosition + Vector3.up * liftAmount;
+        standInLook.position = liftedPosition;
+        gateRenderer.enabled = false;
+
+        // the gate's invisible wall now fits the lifted stand in exactly, so what blocks is what you see
+        BoxCollider2D gateBoxCollider = gateCollider as BoxCollider2D;
+        if (gateBoxCollider != null)
+        {
+            Bounds liftedBox = standBox;
+            liftedBox.center = liftedBox.center + Vector3.up * liftAmount;
+            Vector3 scaleSize = transform.lossyScale;
+            gateBoxCollider.offset = transform.InverseTransformPoint(liftedBox.center);
+            gateBoxCollider.size = new Vector2(liftedBox.size.x / Mathf.Abs(scaleSize.x), liftedBox.size.y / Mathf.Abs(scaleSize.y));
         }
     }
 
@@ -45,6 +98,11 @@ public class ArenaGate : MonoBehaviour
         {
             openTimer += Time.deltaTime;
             float openShare = Mathf.Clamp01(openTimer / openTime);
+            if (standInLook != null)
+            {
+                // the stand in sinks back down to where it started
+                standInLook.position = Vector3.Lerp(liftedPosition, restPosition, openShare);
+            }
             transform.position = closedPosition + Vector3.down * gateHeight * openShare;
             if (gateRenderer != null)
             {
