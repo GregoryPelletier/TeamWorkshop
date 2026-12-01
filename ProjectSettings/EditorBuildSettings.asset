@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/TitleScreen.unity
+    guid: 41ae827e8d3306940894586e4f953a36
+  - enabled: 1
     path: Assets/Dragons Toll.unity
     guid: 1ea7c8d0bcdf6604697a892603b2c345
   - enabled: 1
