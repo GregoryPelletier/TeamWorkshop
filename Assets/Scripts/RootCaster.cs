@@ -27,6 +27,11 @@ public class RootCaster : MonoBehaviour
     [Tooltip("Seconds between squeezes (each squeeze keeps the enemy held a little longer).")]
     public float squeezeEvery = 0.5f;
 
+    [Header("Spell Audio")]
+    [SerializeField] private AudioSource spellAudioSource;
+    [SerializeField] private AudioClip castClip;
+    [SerializeField, Range(0f, 1f)] private float castVolume = 1f;
+
     float nextCastTime;
     Health casterHealth;
     CharacterLooks casterLooks;
@@ -35,6 +40,10 @@ public class RootCaster : MonoBehaviour
     {
         casterHealth = GetComponent<Health>();
         casterLooks = GetComponent<CharacterLooks>();
+        if (spellAudioSource == null)
+        {
+            spellAudioSource = GetComponent<AudioSource>();
+        }
     }
 
     public void Cast()
@@ -58,6 +67,8 @@ public class RootCaster : MonoBehaviour
         {
             staffAttack.BusyFor(castLockTime);
         }
+        PlayCastSound();
+
         float facingDirection = 1f;
         if (casterLooks != null)
         {
@@ -133,6 +144,15 @@ public class RootCaster : MonoBehaviour
     public void Squeeze(Health targetHealth)
     {
         targetHealth.Stun(squeezeEvery + 0.15f);
+    }
+
+    private void PlayCastSound()
+    {
+        if (spellAudioSource != null && castClip != null)
+        {
+            spellAudioSource.pitch = 1f;
+            spellAudioSource.PlayOneShot(castClip, castVolume);
+        }
     }
 }
 

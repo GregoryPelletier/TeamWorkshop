@@ -256,4 +256,44 @@ public class SpellTracker : MonoBehaviour
             lineNumber++;
         }
     }
+
+    public int SpellCount => Mathf.Min(spellNames.Length, spellUnlocked.Length);
+
+    public string GetSpellName(int slot)
+    {
+        if (slot < 0 || slot >= spellNames.Length)
+        {
+            return "";
+        }
+        return spellNames[slot];
+    }
+
+    public bool IsSpellUnlocked(int slot)
+    {
+        return slot >= 0 && slot < spellUnlocked.Length && spellUnlocked[slot];
+    }
+
+    // Used by the pause menu debug panel to toggle any spell on or off (even kept or secret spells).
+    public void SetSpellUnlockedDebug(int slot, bool unlocked)
+    {
+        if (slot < 0 || slot >= SpellCount)
+        {
+            return;
+        }
+        string spellName = spellNames[slot];
+        spellUnlocked[slot] = unlocked;
+        if (unlocked)
+        {
+            foundSecrets.Add(spellName);
+            selectedIndex = slot;
+        }
+        else
+        {
+            keptSpells.Remove(spellName);
+            if (HasAnyUnlocked() && !spellUnlocked[selectedIndex])
+            {
+                SelectNextSpell(1);
+            }
+        }
+    }
 }

@@ -27,6 +27,14 @@ public class MeleeAttack : MonoBehaviour
     [Tooltip("Hit low, along the ground in front of the feet (the player sets this while crouching).")]
     public bool attackLow = false;
 
+    [Header("Melee Audio")]
+    [SerializeField] private AudioSource attackAudioSource;
+    [Tooltip("Sound played when the swing starts.")]
+    [SerializeField] private AudioClip swingClip;
+    [Tooltip("Optional impact sound played when the swing hits a target.")]
+    [SerializeField] private AudioClip hitClip;
+    [SerializeField, Range(0f, 1f)] private float attackVolume = 1f;
+
     public bool IsAttacking { get; private set; }
 
     // The player cannot start a staff attack or a spell before this time.
@@ -41,6 +49,10 @@ public class MeleeAttack : MonoBehaviour
     {
         myHealth = GetComponent<Health>();
         myLooks = GetComponent<CharacterLooks>();
+        if (attackAudioSource == null)
+        {
+            attackAudioSource = GetComponent<AudioSource>();
+        }
     }
 
     void Update()
@@ -76,6 +88,7 @@ public class MeleeAttack : MonoBehaviour
         {
             myLooks.PlayAttack();
         }
+        PlaySound(swingClip);
         StartCoroutine(SwingLands());
         return true;
     }
@@ -120,13 +133,19 @@ public class MeleeAttack : MonoBehaviour
                 hitSize = new Vector2(sweepReach, 0.35f);
             }
             HashSet<Health> alreadyHit = new HashSet<Health>();
+            bool landedHit = false;
             foreach (Collider2D touchedCollider in Physics2D.OverlapBoxAll(hitCenter, hitSize, 0f))
             {
                 Health touchedHealth = touchedCollider.GetComponentInParent<Health>();
                 if (touchedHealth != null && touchedHealth != myHealth && alreadyHit.Add(touchedHealth))
                 {
                     touchedHealth.TakeDamage(damage, damageType, myTeam);
+                    landedHit = true;
                 }
+            }
+            if (landedHit)
+            {
+                PlaySound(hitClip);
             }
         }
         if (pauseAfterHit > 0f)
@@ -134,5 +153,14 @@ public class MeleeAttack : MonoBehaviour
             yield return new WaitForSeconds(pauseAfterHit);
         }
         IsAttacking = false;
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (attackAudioSource != null && clip != null)
+        {
+            attackAudioSource.pitch = 1f;
+            attackAudioSource.PlayOneShot(clip, attackVolume);
+        }
     }
 }

@@ -16,12 +16,15 @@ public class PauseMenu : MonoBehaviour
     public float saveEvery = 0.3f;
     [Tooltip("Unstuck skips safe spots closer than this to where the player is now.")]
     public float unstuckDistance = 1.5f;
+    [Tooltip("Set to false before your final build to hide the spell toggles.")]
+    public bool showSpellDebug = true;
 
     static PauseMenu menuInstance;
 
     Health playerHealth;
     Rigidbody2D playerBody;
     Collider2D playerCollider;
+    SpellTracker playerSpells;
     bool isPaused;
     float nextSaveTime;
     Vector3 levelStart;
@@ -30,6 +33,8 @@ public class PauseMenu : MonoBehaviour
     int resumeFrame;
     string shownNote = "";
     float noteUntil;
+
+    static readonly string[] QuickCastKeys = { "B", "N", "M", "," };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void MakeMenu()
@@ -57,6 +62,7 @@ public class PauseMenu : MonoBehaviour
     {
         SetPaused(false);
         playerHealth = null;
+        playerSpells = null;
         safeSpots.Clear();
     }
 
@@ -79,6 +85,7 @@ public class PauseMenu : MonoBehaviour
         }
         playerBody = playerHealth.GetComponent<Rigidbody2D>();
         playerCollider = playerHealth.GetComponent<Collider2D>();
+        playerSpells = playerHealth.GetComponent<SpellTracker>();
         levelStart = playerHealth.transform.position;
         safeSpots.Clear();
         safeSpots.Add(levelStart);
@@ -259,6 +266,103 @@ public class PauseMenu : MonoBehaviour
 #endif
     }
 
+    void DrawSpellControlsPanel(float panelLeft, float panelTop, float panelWidth, int smallSize)
+    {
+        float lineHeight = Screen.height * 0.045f;
+        float padding = Screen.width * 0.012f;
+
+        List<string> lines = new List<string>
+        {
+            "Cast Selected: Right Click",
+            "Switch Spell: 1-4 / Scroll",
+            "--- Quick Cast ---"
+        };
+
+        int slotCount = playerSpells != null ? Mathf.Min(playerSpells.SpellCount, QuickCastKeys.Length) : 0;
+        if (slotCount > 0)
+        {
+            for (int i = 0; i < slotCount; i++)
+            {
+                string spellName = playerSpells.GetSpellName(i);
+                string status = playerSpells.IsSpellUnlocked(i) ? "" : " (Locked)";
+                lines.Add(QuickCastKeys[i] + " : " + spellName + status);
+            }
+        }
+        else
+        {
+            lines.Add("B / N / M / , : Slots 1-4");
+        }
+
+        float headerHeight = lineHeight * 1.1f;
+        float boxHeight = headerHeight + lines.Count * lineHeight + padding * 2f;
+
+        Color oldColor = GUI.color;
+        GUI.color = new Color(0f, 0f, 0f, 0.55f);
+        GUI.DrawTexture(new Rect(panelLeft, panelTop - headerHeight, panelWidth, boxHeight), Texture2D.whiteTexture);
+        GUI.color = oldColor;
+
+        Rect headerArea = new Rect(panelLeft + padding, panelTop - headerHeight + padding * 0.5f, panelWidth - padding * 2f, headerHeight);
+        ScreenText.Draw(headerArea, "Spell Controls", smallSize, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.3f), false);
+
+        for (int i = 0; i < lines.Count; i++)
+        {
+            Color lineColor = lines[i].StartsWith("---") ? new Color(0.8f, 0.8f, 0.8f) : Color.white;
+            TextAnchor align = lines[i].StartsWith("---") ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+            Rect rowArea = new Rect(panelLeft + padding, panelTop + padding * 0.5f + i * lineHeight, panelWidth - padding * 2f, lineHeight);
+            ScreenText.Draw(rowArea, lines[i], smallSize, align, lineColor, false);
+        }
+    }
+
+    void DrawSpellDebugPanel(float panelLeft, float panelTop, int smallSize)
+    {
+        if (!showSpellDebug || playerSpells == null || playerSpells.SpellCount == 0)
+        {
+            return;
+        }
+
+        float panelWidth = Screen.width * 0.27f;
+        float rowHeight = Screen.height * 0.06f;
+        float rowGap = rowHeight * 1.2f;
+
+        GUIStyle debugButtonStyle = new GUIStyle(GUI.skin.button);
+        debugButtonStyle.fontSize = ScreenText.SizeFor(0.024f);
+        debugButtonStyle.fontStyle = FontStyle.Bold;
+
+        Rect headerArea = new Rect(panelLeft, panelTop - rowHeight * 0.9f, panelWidth, rowHeight * 0.8f);
+        ScreenText.Draw(headerArea, "Debug: Spells", smallSize, TextAnchor.MiddleCenter, Color.yellow, false);
+
+        for (int i = 0; i < playerSpells.SpellCount; i++)
+        {
+            string spellName = playerSpells.GetSpellName(i);
+            bool unlocked = playerSpells.IsSpellUnlocked(i);
+            string label = spellName + (unlocked ? ": ON" : ": OFF");
+
+            Rect btnRect = new Rect(panelLeft, panelTop + i * rowGap, panelWidth, rowHeight);
+            if (GUI.Button(btnRect, label, debugButtonStyle))
+            {
+                playerSpells.SetSpellUnlockedDebug(i, !unlocked);
+            }
+        }
+
+        float bottomTop = panelTop + playerSpells.SpellCount * rowGap + rowHeight * 0.25f;
+        float halfWidth = (panelWidth - Screen.width * 0.01f) * 0.5f;
+
+        if (GUI.Button(new Rect(panelLeft, bottomTop, halfWidth, rowHeight), "Unlock All", debugButtonStyle))
+        {
+            for (int i = 0; i < playerSpells.SpellCount; i++)
+            {
+                playerSpells.SetSpellUnlockedDebug(i, true);
+            }
+        }
+        if (GUI.Button(new Rect(panelLeft + halfWidth + Screen.width * 0.01f, bottomTop, halfWidth, rowHeight), "Lock All", debugButtonStyle))
+        {
+            for (int i = 0; i < playerSpells.SpellCount; i++)
+            {
+                playerSpells.SetSpellUnlockedDebug(i, false);
+            }
+        }
+    }
+
     void OnGUI()
     {
         if (playerHealth == null)
@@ -330,5 +434,9 @@ public class PauseMenu : MonoBehaviour
         }
         Rect helpArea = new Rect(0f, buttonTop + buttonGap * 5.1f, Screen.width, Screen.height * 0.05f);
         ScreenText.Draw(helpArea, "Unstuck moves you back to the last place you stood safely.", smallSize, TextAnchor.MiddleCenter, Color.white, false);
+
+        float sidePanelWidth = Screen.width * 0.28f;
+        DrawSpellControlsPanel(buttonLeft - sidePanelWidth - Screen.width * 0.03f, buttonTop, sidePanelWidth, smallSize);
+        DrawSpellDebugPanel(buttonLeft + buttonWidth + Screen.width * 0.03f, buttonTop, smallSize);
     }
 }

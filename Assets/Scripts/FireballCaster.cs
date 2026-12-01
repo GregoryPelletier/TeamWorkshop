@@ -20,6 +20,13 @@ public class FireballCaster : MonoBehaviour
     // Set to -1 to spawn from an Animation Event instead (the event calls SpawnFireball).
     public float spawnDelay = 0.5f;
 
+    [Header("Spell Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip castClip;
+    [SerializeField, Range(0f, 1f)] private float castVolume = 1f;
+    [Tooltip("Checked: plays when the fireball appears. Unchecked: plays immediately when you press cast.")]
+    [SerializeField] private bool playSoundOnSpawn = false;
+
     public float Mana { get; private set; }
     float nextCastTime;
     float facingDirection = 1f;   // 1 = right, -1 = left
@@ -29,6 +36,10 @@ public class FireballCaster : MonoBehaviour
     {
         Mana = maxMana;
         castAnimator = GetComponent<Animator>();
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
         if (castAnimator == null)
         {
             Debug.LogWarning("FireballCaster: no Animator on this object, cast animation will not play.");
@@ -118,6 +129,11 @@ public class FireballCaster : MonoBehaviour
             casterLooks.PlayCast();
         }
 
+        if (!playSoundOnSpawn)
+        {
+            PlayCastSound();
+        }
+
         if (spawnDelay >= 0f)
         {
             Invoke(nameof(SpawnFireball), spawnDelay);
@@ -143,5 +159,18 @@ public class FireballCaster : MonoBehaviour
             fireballSprite.sortingOrder = casterSprite.sortingOrder + 1;
         }
         fireballObject.GetComponent<Fireball>().Init(new Vector2(facingDirection, 0f));
+
+        if (playSoundOnSpawn)
+        {
+            PlayCastSound();
+        }
+    }
+
+    private void PlayCastSound()
+    {
+        if (audioSource != null && castClip != null)
+        {
+            audioSource.PlayOneShot(castClip, castVolume);
+        }
     }
 }

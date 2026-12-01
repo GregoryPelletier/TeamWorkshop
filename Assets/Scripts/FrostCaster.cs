@@ -30,6 +30,15 @@ public class FrostCaster : MonoBehaviour
     [Tooltip("Seconds the enemy stays frozen.")]
     public float freezeSeconds = 1.2f;
 
+    [Header("Spell Audio")]
+    [SerializeField] private AudioSource spellAudioSource;
+    [SerializeField] private AudioClip castClip;
+    [Tooltip("Optional sound when the ice shatters off a frozen enemy.")]
+    [SerializeField] private AudioClip shatterClip;
+    [SerializeField, Range(0f, 1f)] private float castVolume = 1f;
+    [Tooltip("Checked: plays when the ice shard fires. Unchecked: plays immediately when you press cast.")]
+    [SerializeField] private bool playSoundOnSpawn = false;
+
     float nextCastTime;
     float castDirection = 1f;
     Health casterHealth;
@@ -39,6 +48,10 @@ public class FrostCaster : MonoBehaviour
     {
         casterHealth = GetComponent<Health>();
         casterLooks = GetComponent<CharacterLooks>();
+        if (spellAudioSource == null)
+        {
+            spellAudioSource = GetComponent<AudioSource>();
+        }
     }
 
     public void Cast()
@@ -68,6 +81,10 @@ public class FrostCaster : MonoBehaviour
             castDirection = casterLooks.FacingDirection();
             casterLooks.PlayCast();
         }
+        if (!playSoundOnSpawn)
+        {
+            PlayCastSound();
+        }
         Invoke(nameof(SpawnShard), spawnDelay);
     }
 
@@ -95,6 +112,11 @@ public class FrostCaster : MonoBehaviour
         IceShard shardScript = shardObject.AddComponent<IceShard>();
         shardScript.fromCaster = this;
         Destroy(shardObject, shardLifetime);
+
+        if (playSoundOnSpawn)
+        {
+            PlayCastSound();
+        }
     }
 
     // Called by the shard when it hits something with Health.
@@ -114,6 +136,24 @@ public class FrostCaster : MonoBehaviour
         GameObject iceObject = new GameObject("Frozen Ice");
         IceCrust crustScript = iceObject.AddComponent<IceCrust>();
         crustScript.Begin(this, targetHealth);
+    }
+
+    private void PlayCastSound()
+    {
+        if (spellAudioSource != null && castClip != null)
+        {
+            spellAudioSource.pitch = 1f;
+            spellAudioSource.PlayOneShot(castClip, castVolume);
+        }
+    }
+
+    public void PlayShatterSound()
+    {
+        if (spellAudioSource != null && shatterClip != null)
+        {
+            spellAudioSource.pitch = 1f;
+            spellAudioSource.PlayOneShot(shatterClip, castVolume);
+        }
     }
 }
 
@@ -205,7 +245,11 @@ public class IceCrust : MonoBehaviour
                 isShattering = true;
                 frameNumber = 0;
                 frameTimer = 0f;
-                if (myCaster.shatterFrames == null || myCaster.shatterFrames.Length == 0)
+                if (myCaster != null)
+                {
+                    myCaster.PlayShatterSound();
+                }
+                if (myCaster == null || myCaster.shatterFrames == null || myCaster.shatterFrames.Length == 0)
                 {
                     Destroy(gameObject);
                     return;

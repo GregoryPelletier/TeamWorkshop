@@ -34,6 +34,14 @@ public class RainCaster : MonoBehaviour
     [Tooltip("How strongly the screen flashes white with each strike (0 = no flash).")]
     public float screenFlash = 0.25f;
 
+    [Header("Spell Audio")]
+    [SerializeField] private AudioSource spellAudioSource;
+    [Tooltip("Sound when the storm cloud is summoned (or a rain sound).")]
+    [SerializeField] private AudioClip castClip;
+    [Tooltip("Optional thunder/zap sound played on each lightning strike.")]
+    [SerializeField] private AudioClip lightningClip;
+    [SerializeField, Range(0f, 1f)] private float castVolume = 1f;
+
     float nextCastTime;
     Health casterHealth;
     CharacterLooks casterLooks;
@@ -42,6 +50,10 @@ public class RainCaster : MonoBehaviour
     {
         casterHealth = GetComponent<Health>();
         casterLooks = GetComponent<CharacterLooks>();
+        if (spellAudioSource == null)
+        {
+            spellAudioSource = GetComponent<AudioSource>();
+        }
     }
 
     public void Cast()
@@ -65,6 +77,7 @@ public class RainCaster : MonoBehaviour
         {
             staffAttack.BusyFor(castLockTime);
         }
+        PlayCastSound();
 
         Bounds casterBox = casterHealth != null ? casterHealth.BodyBounds() : new Bounds(transform.position, Vector3.one * 0.5f);
         float facingDirection = casterLooks != null ? casterLooks.FacingDirection() : (transform.localScale.x < 0f ? -1f : 1f);
@@ -97,6 +110,24 @@ public class RainCaster : MonoBehaviour
         if (casterLooks != null)
         {
             casterLooks.PlayCast();
+        }
+    }
+
+    private void PlayCastSound()
+    {
+        if (spellAudioSource != null && castClip != null)
+        {
+            spellAudioSource.pitch = 1f;
+            spellAudioSource.PlayOneShot(castClip, castVolume);
+        }
+    }
+
+    public void PlayLightningSound()
+    {
+        if (spellAudioSource != null && lightningClip != null)
+        {
+            spellAudioSource.pitch = Random.Range(0.95f, 1.05f);
+            spellAudioSource.PlayOneShot(lightningClip, castVolume);
         }
     }
 }
@@ -250,6 +281,10 @@ public class RainCloud : MonoBehaviour
             struckTarget.TakeDamage(myCaster.lightningDamage, DamageType.Physical, casterTeam);
         }
         DrawBolt(strikeX, strikeBottom);
+        if (myCaster != null)
+        {
+            myCaster.PlayLightningSound();
+        }
         flashTimer = 0.15f;
     }
 
