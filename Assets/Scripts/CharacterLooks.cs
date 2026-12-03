@@ -24,6 +24,9 @@ public class CharacterLooks : MonoBehaviour
     public string defeatAnimation = "die";
     [Tooltip("A state to go back to after an attack (the player). Leave empty if the Animator does this itself.")]
     public string idleAnimation = "";
+    [Tooltip("The player only: the attack played while crouching, and the state to go back to after it.")]
+    public string crouchAttackAnimation = "CrouchShootAnim";
+    public string crouchAnimation = "CrouchAnim";
     [Tooltip("A true/false Animator setting that is on while walking.")]
     public string walkingSetting = "isWalking";
 
@@ -72,6 +75,7 @@ public class CharacterLooks : MonoBehaviour
     SpriteRenderer spriteRenderer;
     SpriteRenderer shieldSprite;
     Material fillMaterial;
+    Renderer fillModel;   // the 3D model being filled, if there is one (its own height is used)
     Color normalColor = Color.white;
     bool facingRight = true;
     float hurtTimer;
@@ -101,6 +105,13 @@ public class CharacterLooks : MonoBehaviour
             {
                 fillMaterial = spriteRenderer.material;
             }
+        }
+        // a 3D model (the AnimeBoy mage) fills with red instead of the hidden sprite
+        SkinnedMeshRenderer modelRenderer = GetComponentInChildren<SkinnedMeshRenderer>();
+        if (showRedFill && modelRenderer != null && modelRenderer.enabled && modelRenderer.material.HasProperty("_FillLevel"))
+        {
+            fillMaterial = modelRenderer.material;
+            fillModel = modelRenderer;
         }
         facingRight = !IsFacingLeftNow();
         PlayFrames(idleFrames, true);
@@ -212,7 +223,11 @@ public class CharacterLooks : MonoBehaviour
 
     public void PlayAttack()
     {
-        if (attackAnimations != null && attackAnimations.Length > 0)
+        if (IsCrouchingNow() && HasState(crouchAttackAnimation))
+        {
+            PlayNamed(crouchAttackAnimation);   // shoots from one knee
+        }
+        else if (attackAnimations != null && attackAnimations.Length > 0)
         {
             PlayNamed(attackAnimations[attackNumber % attackAnimations.Length]);
             attackNumber = attackNumber + 1;
@@ -224,6 +239,21 @@ public class CharacterLooks : MonoBehaviour
     public void PlayCast()
     {
         PlayNamed(castAnimation);
+    }
+
+    bool IsCrouchingNow()
+    {
+        PlayerMovement playerMover = GetComponent<PlayerMovement>();
+        return playerMover != null && playerMover.IsCrouching;
+    }
+
+    bool HasState(string stateName)
+    {
+        if (modelAnimator == null || string.IsNullOrEmpty(stateName) || modelAnimator.runtimeAnimatorController == null)
+        {
+            return false;
+        }
+        return modelAnimator.HasState(0, Animator.StringToHash(stateName));
     }
 
     bool HasSetting(string settingName, AnimatorControllerParameterType settingType)
@@ -276,7 +306,14 @@ public class CharacterLooks : MonoBehaviour
         yield return new WaitForSeconds(Mathf.Clamp(animationLength, 0.2f, 1.2f));
         if (myHealth == null || !myHealth.IsDefeated)
         {
-            modelAnimator.Play(idleAnimation, 0, 0f);
+            if (IsCrouchingNow() && HasState(crouchAnimation))
+            {
+                modelAnimator.Play(crouchAnimation, 0, 1f);   // still holding down: stay on one knee
+            }
+            else
+            {
+                modelAnimator.Play(idleAnimation, 0, 0f);
+            }
         }
         backToIdle = null;
     }
@@ -569,6 +606,10 @@ public class CharacterLooks : MonoBehaviour
         float wantedRedAmount = myHealth.IsDefeated ? 1f : 1f - myHealth.HealthShare();
         shownRedAmount = Mathf.MoveTowards(shownRedAmount, wantedRedAmount, fillSpeed * Time.deltaTime);
         Bounds bodyBounds = myHealth.BodyBounds();
+        if (fillModel != null)
+        {
+            bodyBounds = fillModel.bounds;
+        }
         float feetHeight = bodyBounds.min.y - 0.05f;
         float headTop = bodyBounds.max.y + 0.05f;
         float fillHeight = shownRedAmount <= 0f ? -10000f : Mathf.Lerp(feetHeight, headTop, shownRedAmount);

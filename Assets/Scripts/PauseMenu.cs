@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 // The pause menu. Press Esc (or P) in any level to open it.
 //   Resume        goes back to the game.
 //   Unstuck       moves the player back to the last safe spot they stood on.
+// Secret: Ctrl+Alt+Shift+Esc (or Ctrl+Alt+Shift+Q) opens the Manager menu (spell switches, Invincible, Defeat Passed Enemies).
 //   Restart Level starts the level again.
 //   Quit Game     closes the game (stops Play mode in the editor).
 // Cheat: Ctrl+Alt+X defeats every enemy the player has already passed (to the left of the player).
@@ -16,7 +17,7 @@ public class PauseMenu : MonoBehaviour
     public float saveEvery = 0.3f;
     [Tooltip("Unstuck skips safe spots closer than this to where the player is now.")]
     public float unstuckDistance = 1.5f;
-    [Tooltip("Set to false before your final build to hide the spell toggles.")]
+    [Tooltip("Set to false before your final build to turn off the secret Manager menu (Ctrl+Alt+Shift+Esc).")]
     public bool showSpellDebug = true;
 
     static PauseMenu menuInstance;
@@ -26,6 +27,8 @@ public class PauseMenu : MonoBehaviour
     Collider2D playerCollider;
     SpellTracker playerSpells;
     bool isPaused;
+    bool managerOpen;
+    bool managerFromPause;   // was the pause menu already open when the Manager menu came up
     float nextSaveTime;
     Vector3 levelStart;
     readonly List<Vector3> safeSpots = new List<Vector3>();
@@ -100,7 +103,17 @@ public class PauseMenu : MonoBehaviour
         }
         Keyboard keyboardInput = Keyboard.current;
         bool menuPressed = keyboardInput != null && (keyboardInput.escapeKey.wasPressedThisFrame || keyboardInput.pKey.wasPressedThisFrame);
-        if (menuPressed)
+        // Windows can keep Esc for itself while Alt is held, so Q works the same way (Backspace is taken by Unity's Rendering Debugger)
+        bool secretPressed = keyboardInput != null && (keyboardInput.escapeKey.wasPressedThisFrame || keyboardInput.qKey.wasPressedThisFrame) && SecretKeysHeld(keyboardInput);
+        if (secretPressed)
+        {
+            OpenManager();
+        }
+        else if (menuPressed && managerOpen)
+        {
+            CloseManager();
+        }
+        else if (menuPressed)
         {
             SetPaused(!isPaused);
         }
@@ -138,6 +151,36 @@ public class PauseMenu : MonoBehaviour
             || keyboardInput.leftCtrlKey.wasPressedThisFrame || keyboardInput.rightCtrlKey.wasPressedThisFrame
             || keyboardInput.leftAltKey.wasPressedThisFrame || keyboardInput.rightAltKey.wasPressedThisFrame;
         return ctrlDown && altDown && xDown && justPressed;
+    }
+
+    // Ctrl, Alt and Shift all held down (left or right), for the secret Manager menu.
+    bool SecretKeysHeld(Keyboard keyboardInput)
+    {
+        bool ctrlDown = keyboardInput.leftCtrlKey.isPressed || keyboardInput.rightCtrlKey.isPressed;
+        bool altDown = keyboardInput.leftAltKey.isPressed || keyboardInput.rightAltKey.isPressed;
+        bool shiftDown = keyboardInput.leftShiftKey.isPressed || keyboardInput.rightShiftKey.isPressed;
+        return ctrlDown && altDown && shiftDown;
+    }
+
+    void OpenManager()
+    {
+        if (!showSpellDebug || managerOpen)
+        {
+            return;
+        }
+        managerFromPause = isPaused;
+        SetPaused(true);
+        managerOpen = true;
+    }
+
+    // Back (or Esc) goes back to wherever the Manager menu was opened from: the pause menu or the game.
+    void CloseManager()
+    {
+        managerOpen = false;
+        if (!managerFromPause)
+        {
+            SetPaused(false);
+        }
     }
 
     // Defeats every enemy behind the player (to the left), so it counts as beaten.
@@ -183,6 +226,11 @@ public class PauseMenu : MonoBehaviour
             return;
         }
         Vector3 standSpot = playerHealth.transform.position;
+        if (safeSpots.Count == 0)
+        {
+            safeSpots.Add(standSpot);   // the list can be empty right after a level loads
+            return;
+        }
         Vector3 lastSpot = safeSpots[safeSpots.Count - 1];
         if (Vector3.Distance(standSpot, lastSpot) < 0.3f)
         {
@@ -202,6 +250,7 @@ public class PauseMenu : MonoBehaviour
             return;
         }
         isPaused = wantPaused;
+        managerOpen = false;
         Time.timeScale = isPaused ? 0f : 1f;
         if (isPaused)
         {
@@ -266,6 +315,50 @@ public class PauseMenu : MonoBehaviour
 #endif
     }
 
+    // A dark box with a yellow title and one line per key, like the Spell Controls box.
+    void DrawKeysPanel(string panelTitle, string[] keyLines, float panelLeft, float panelTop, float panelWidth, int smallSize)
+    {
+        float lineHeight = Screen.height * 0.045f;
+        float padding = Screen.width * 0.012f;
+        float headerHeight = lineHeight * 1.1f;
+        float boxHeight = headerHeight + keyLines.Length * lineHeight + padding * 2f;
+
+        Color oldColor = GUI.color;
+        GUI.color = new Color(0f, 0f, 0f, 0.55f);
+        GUI.DrawTexture(new Rect(panelLeft, panelTop - headerHeight, panelWidth, boxHeight), Texture2D.whiteTexture);
+        GUI.color = oldColor;
+
+        Rect headerArea = new Rect(panelLeft + padding, panelTop - headerHeight + padding * 0.5f, panelWidth - padding * 2f, headerHeight);
+        ScreenText.Draw(headerArea, panelTitle, smallSize, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.3f), false);
+        for (int lineIndex = 0; lineIndex < keyLines.Length; lineIndex++)
+        {
+            bool isDivider = keyLines[lineIndex].StartsWith("---");
+            Color lineColor = isDivider ? new Color(0.8f, 0.8f, 0.8f) : Color.white;
+            TextAnchor lineAlign = isDivider ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+            Rect rowArea = new Rect(panelLeft + padding, panelTop + padding * 0.5f + lineIndex * lineHeight, panelWidth - padding * 2f, lineHeight);
+            ScreenText.Draw(rowArea, keyLines[lineIndex], smallSize, lineAlign, lineColor, false);
+        }
+    }
+
+    static readonly string[] playerKeys =
+    {
+        "Move: A / D or Left / Right",
+        "Jump: Space",
+        "Kneel: S or Down (hold)",
+        "Wand shot: Left Click or V",
+        "Shield: Shift (hold) / Left Bumper",
+        "Menu: Esc or P"
+    };
+
+    static readonly string[] managerKeys =
+    {
+        "Open this menu: Ctrl+Alt+Shift+Esc",
+        "   (or Ctrl+Alt+Shift+Q)",
+        "Close it: Esc or Back",
+        "--- Shortcut in the game ---",
+        "Defeat passed enemies: Ctrl+Alt+X"
+    };
+
     void DrawSpellControlsPanel(float panelLeft, float panelTop, float panelWidth, int smallSize)
     {
         float lineHeight = Screen.height * 0.045f;
@@ -313,54 +406,90 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
-    void DrawSpellDebugPanel(float panelLeft, float panelTop, int smallSize)
+    // The Manager menu: smaller buttons for testing (spell switches, Invincible, Defeat Passed Enemies).
+    void DrawManagerMenu(int smallSize)
     {
-        if (!showSpellDebug || playerSpells == null || playerSpells.SpellCount == 0)
-        {
-            return;
-        }
+        int titleSize = ScreenText.SizeFor(0.07f);
+        Rect titleArea = new Rect(0f, Screen.height * 0.1f, Screen.width, Screen.height * 0.1f);
+        ScreenText.Draw(titleArea, "Manager", titleSize, TextAnchor.MiddleCenter, Color.white, false);
 
         float panelWidth = Screen.width * 0.27f;
+        float panelLeft = (Screen.width - panelWidth) * 0.5f;
         float rowHeight = Screen.height * 0.06f;
         float rowGap = rowHeight * 1.2f;
+        float rowTop = Screen.height * 0.26f;
+        float smallGap = Screen.width * 0.01f;
+        float halfWidth = (panelWidth - smallGap) * 0.5f;
 
-        GUIStyle debugButtonStyle = new GUIStyle(GUI.skin.button);
-        debugButtonStyle.fontSize = ScreenText.SizeFor(0.024f);
-        debugButtonStyle.fontStyle = FontStyle.Bold;
+        GUIStyle smallButtonStyle = new GUIStyle(GUI.skin.button);
+        smallButtonStyle.fontSize = ScreenText.SizeFor(0.024f);
+        smallButtonStyle.fontStyle = FontStyle.Bold;
 
-        Rect headerArea = new Rect(panelLeft, panelTop - rowHeight * 0.9f, panelWidth, rowHeight * 0.8f);
-        ScreenText.Draw(headerArea, "Debug: Spells", smallSize, TextAnchor.MiddleCenter, Color.yellow, false);
-
-        for (int i = 0; i < playerSpells.SpellCount; i++)
+        // spell switches
+        if (playerSpells != null && playerSpells.SpellCount > 0)
         {
-            string spellName = playerSpells.GetSpellName(i);
-            bool unlocked = playerSpells.IsSpellUnlocked(i);
-            string label = spellName + (unlocked ? ": ON" : ": OFF");
-
-            Rect btnRect = new Rect(panelLeft, panelTop + i * rowGap, panelWidth, rowHeight);
-            if (GUI.Button(btnRect, label, debugButtonStyle))
+            Rect spellsHeader = new Rect(panelLeft, rowTop - rowHeight * 0.9f, panelWidth, rowHeight * 0.8f);
+            ScreenText.Draw(spellsHeader, "Spells", smallSize, TextAnchor.MiddleCenter, Color.yellow, false);
+            for (int spellIndex = 0; spellIndex < playerSpells.SpellCount; spellIndex++)
             {
-                playerSpells.SetSpellUnlockedDebug(i, !unlocked);
+                string spellName = playerSpells.GetSpellName(spellIndex);
+                bool spellUnlocked = playerSpells.IsSpellUnlocked(spellIndex);
+                string spellLabel = spellName + (spellUnlocked ? ": ON" : ": OFF");
+                if (GUI.Button(new Rect(panelLeft, rowTop, panelWidth, rowHeight), spellLabel, smallButtonStyle))
+                {
+                    playerSpells.SetSpellUnlockedDebug(spellIndex, !spellUnlocked);
+                }
+                rowTop += rowGap;
             }
+            if (GUI.Button(new Rect(panelLeft, rowTop, halfWidth, rowHeight), "Unlock All", smallButtonStyle))
+            {
+                for (int spellIndex = 0; spellIndex < playerSpells.SpellCount; spellIndex++)
+                {
+                    playerSpells.SetSpellUnlockedDebug(spellIndex, true);
+                }
+            }
+            if (GUI.Button(new Rect(panelLeft + halfWidth + smallGap, rowTop, halfWidth, rowHeight), "Lock All", smallButtonStyle))
+            {
+                for (int spellIndex = 0; spellIndex < playerSpells.SpellCount; spellIndex++)
+                {
+                    playerSpells.SetSpellUnlockedDebug(spellIndex, false);
+                }
+            }
+            rowTop += rowGap * 1.9f;
         }
 
-        float bottomTop = panelTop + playerSpells.SpellCount * rowGap + rowHeight * 0.25f;
-        float halfWidth = (panelWidth - Screen.width * 0.01f) * 0.5f;
+        // player
+        Rect playerHeader = new Rect(panelLeft, rowTop - rowHeight * 0.9f, panelWidth, rowHeight * 0.8f);
+        ScreenText.Draw(playerHeader, "Player", smallSize, TextAnchor.MiddleCenter, Color.yellow, false);
+        string invincibleLabel = "Invincible: Off";
+        if (Health.playerInvincible)
+        {
+            invincibleLabel = "Invincible: On";
+        }
+        if (GUI.Button(new Rect(panelLeft, rowTop, panelWidth, rowHeight), invincibleLabel, smallButtonStyle))
+        {
+            Health.playerInvincible = !Health.playerInvincible;
+        }
+        rowTop += rowGap;
+        // same as the Ctrl+Alt+X cheat; closes the menu so the "defeated" note shows
+        if (GUI.Button(new Rect(panelLeft, rowTop, panelWidth, rowHeight), "Defeat Passed Enemies", smallButtonStyle))
+        {
+            DefeatPassedEnemies();
+            SetPaused(false);
+            return;
+        }
+        rowTop += rowGap * 1.5f;
 
-        if (GUI.Button(new Rect(panelLeft, bottomTop, halfWidth, rowHeight), "Unlock All", debugButtonStyle))
+        if (GUI.Button(new Rect(panelLeft, rowTop, panelWidth, rowHeight), "Back", smallButtonStyle))
         {
-            for (int i = 0; i < playerSpells.SpellCount; i++)
-            {
-                playerSpells.SetSpellUnlockedDebug(i, true);
-            }
+            CloseManager();
         }
-        if (GUI.Button(new Rect(panelLeft + halfWidth + Screen.width * 0.01f, bottomTop, halfWidth, rowHeight), "Lock All", debugButtonStyle))
-        {
-            for (int i = 0; i < playerSpells.SpellCount; i++)
-            {
-                playerSpells.SetSpellUnlockedDebug(i, false);
-            }
-        }
+        Rect helpArea = new Rect(0f, rowTop + rowGap * 1.1f, Screen.width, Screen.height * 0.05f);
+        ScreenText.Draw(helpArea, "Esc or Back closes this menu.", smallSize, TextAnchor.MiddleCenter, Color.white, false);
+
+        float sidePanelWidth = Screen.width * 0.28f;
+        float sideTop = Screen.height * 0.26f;
+        DrawKeysPanel("Manager Keys", managerKeys, panelLeft + panelWidth + Screen.width * 0.03f, sideTop, sidePanelWidth, smallSize);
     }
 
     void OnGUI()
@@ -393,6 +522,12 @@ public class PauseMenu : MonoBehaviour
         GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
         GUI.color = oldColor;
 
+        if (managerOpen)
+        {
+            DrawManagerMenu(smallSize);
+            return;
+        }
+
         int titleSize = ScreenText.SizeFor(0.07f);
         Rect titleArea = new Rect(0f, Screen.height * 0.16f, Screen.width, Screen.height * 0.1f);
         ScreenText.Draw(titleArea, "Paused", titleSize, TextAnchor.MiddleCenter, Color.white, false);
@@ -414,29 +549,21 @@ public class PauseMenu : MonoBehaviour
         {
             Unstuck();
         }
-        string invincibleLabel = "Invincible: Off";
-        if (Health.playerInvincible)
-        {
-            invincibleLabel = "Invincible: On";
-        }
-        if (GUI.Button(new Rect(buttonLeft, buttonTop + buttonGap * 2f, buttonWidth, buttonHeight), invincibleLabel, buttonStyle))
-        {
-            Health.playerInvincible = !Health.playerInvincible;
-        }
-
-        if (GUI.Button(new Rect(buttonLeft, buttonTop + buttonGap * 3f, buttonWidth, buttonHeight), "Restart Level", buttonStyle))
+        int nextRow = 2;
+        if (GUI.Button(new Rect(buttonLeft, buttonTop + buttonGap * nextRow, buttonWidth, buttonHeight), "Restart Level", buttonStyle))
         {
             RestartLevel();
         }
-        if (GUI.Button(new Rect(buttonLeft, buttonTop + buttonGap * 4f, buttonWidth, buttonHeight), "Quit Game", buttonStyle))
+        nextRow = nextRow + 1;
+        if (GUI.Button(new Rect(buttonLeft, buttonTop + buttonGap * nextRow, buttonWidth, buttonHeight), "Quit Game", buttonStyle))
         {
             QuitGame();
         }
-        Rect helpArea = new Rect(0f, buttonTop + buttonGap * 5.1f, Screen.width, Screen.height * 0.05f);
+        Rect helpArea = new Rect(0f, buttonTop + buttonGap * (nextRow + 1.1f), Screen.width, Screen.height * 0.05f);
         ScreenText.Draw(helpArea, "Unstuck moves you back to the last place you stood safely.", smallSize, TextAnchor.MiddleCenter, Color.white, false);
 
         float sidePanelWidth = Screen.width * 0.28f;
         DrawSpellControlsPanel(buttonLeft - sidePanelWidth - Screen.width * 0.03f, buttonTop, sidePanelWidth, smallSize);
-        DrawSpellDebugPanel(buttonLeft + buttonWidth + Screen.width * 0.03f, buttonTop, smallSize);
+        DrawKeysPanel("Controls", playerKeys, buttonLeft + buttonWidth + Screen.width * 0.03f, buttonTop, sidePanelWidth, smallSize);
     }
 }

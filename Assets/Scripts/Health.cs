@@ -60,6 +60,8 @@ public class Health : MonoBehaviour
     public DamageType shieldBrokenBy = DamageType.Water;
     [Tooltip("Seconds the shield stays down.")]
     public float shieldDownTime = 6f;
+    [Tooltip("A locked cage: no attack can hurt it. It only opens with the boss key (see CageLock).")]
+    public bool lockedWithKey = false;
     [Tooltip("Something locked inside this (a boss in a cage): it cannot move, attack or be hurt until this is destroyed.")]
     public Health holding;
 
@@ -109,6 +111,8 @@ public class Health : MonoBehaviour
     Vector3 homePosition;
     float shieldDownUntil = -100f;
     float stunnedUntil = -100f;
+    // set by PlayerShield while the magic shield is up: every hit is blocked
+    [HideInInspector] public bool shieldUp;
     // part of a health point taken by small hits (like Frost Shatter's half point), not yet a whole point
     float damageOwed = 0f;
     float nextBlockedMessageTime;
@@ -157,7 +161,7 @@ public class Health : MonoBehaviour
 
     public bool ShieldUp()
     {
-        return hasShield && !IsDefeated && Time.time >= shieldDownUntil;
+        return hasShield && !IsDefeated && !IsHeld && Time.time >= shieldDownUntil;   // no shield while locked in a cage
     }
 
     // Seconds until the shield comes back (0 or less when it is already up).
@@ -236,6 +240,16 @@ public class Health : MonoBehaviour
         }
         if (team == Team.Player && playerInvincible)
         {
+            return false;
+        }
+        if (lockedWithKey)
+        {
+            Blocked();
+            return false;
+        }
+        if (shieldUp)
+        {
+            Blocked();
             return false;
         }
         if (onlyHurtByType && damageType != onlyHurtBy)

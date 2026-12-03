@@ -35,7 +35,7 @@ public class FireballCaster : MonoBehaviour
     void Start()
     {
         Mana = maxMana;
-        castAnimator = GetComponent<Animator>();
+        castAnimator = GetComponentInChildren<Animator>();   // on the 3D model under the player
         if (audioSource == null)
         {
             audioSource = GetComponent<AudioSource>();
@@ -149,6 +149,11 @@ public class FireballCaster : MonoBehaviour
             return;
         }
         Vector3 spawnPosition = transform.position + new Vector3(spawnOffset.x * facingDirection, spawnOffset.y, 0f);
+        Transform wandTip = WandBolt.FindWandTip(transform);
+        if (wandTip != null)
+        {
+            spawnPosition = new Vector3(wandTip.position.x, wandTip.position.y, 0f);   // out of the wand, as his arm pushes forward
+        }
         GameObject fireballObject = Instantiate(fireballPrefab, spawnPosition, Quaternion.identity);
         // draw the fireball on the same layer as the caster so it is not hidden behind the level
         SpriteRenderer casterSprite = GetComponent<SpriteRenderer>();

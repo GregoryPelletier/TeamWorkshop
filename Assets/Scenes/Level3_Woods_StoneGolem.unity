@@ -2055,6 +2055,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7f2acee94637eae4bac4409721177d05, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1301543379}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7f2acee94637eae4bac4409721177d05, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1301543381}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7f2acee94637eae4bac4409721177d05, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1301543380}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7f2acee94637eae4bac4409721177d05, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1301543382}
   m_SourcePrefab: {fileID: 100100000, guid: 7f2acee94637eae4bac4409721177d05, type: 3}
 --- !u!1 &126845841
 GameObject:
@@ -2836,6 +2845,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -2877,6 +2888,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -2933,6 +2949,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
@@ -2947,6 +2964,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!1 &154938689
 GameObject:
   m_ObjectHideFlags: 0
@@ -3617,7 +3635,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1695809366156366356, guid: fad1fcfa1e3ee234389dd7130280322c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.5
+      value: 1.4377977
       objectReference: {fileID: 0}
     - target: {fileID: 1695809366156366356, guid: fad1fcfa1e3ee234389dd7130280322c, type: 3}
       propertyPath: m_LocalPosition.z
@@ -5628,6 +5646,137 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6408639118541892830, guid: 720aac66d92864d4e89f16f751d30569, type: 3}
   m_PrefabInstance: {fileID: 338629099}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &341995620
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 341995623}
+  - component: {fileID: 341995622}
+  - component: {fileID: 341995621}
+  m_Layer: 0
+  m_Name: Boss Key
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &341995621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 341995620}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4fc950797460be46ac38992823af42c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossKey
+  keyFrames:
+  - {fileID: 21300000, guid: 4c51657454e01974faaed73c4f5c450f, type: 3}
+  - {fileID: 21300000, guid: 0983048c55884fb4096f1773cb3be9e9, type: 3}
+  - {fileID: 21300000, guid: f651ad8a53d346c4ebff2f9e604009a7, type: 3}
+  - {fileID: 21300000, guid: 281263ff87930e6439a589aed394860d, type: 3}
+  - {fileID: 21300000, guid: 6d7a9b07cacd1a24ba92f41d1e20a5c3, type: 3}
+  - {fileID: 21300000, guid: 6e8b34aa4f1f5584ebbbd5f7ea5442e3, type: 3}
+  - {fileID: 21300000, guid: e4db5e12506f1c04e831216ba667fa05, type: 3}
+  framesPerSecond: 8
+  pickUpRange: 0.6
+  bobAmount: 0.08
+  hidingSpots:
+  - {x: 137.62376, y: 2.5}
+  - {x: 151.9792, y: 2.5}
+  - {x: 155.63394, y: 2.5}
+  - {x: 134.71603, y: 2.5}
+  - {x: 140.42953, y: 2.5}
+  - {x: 162.2428, y: 2.5}
+  - {x: 158.32129, y: 2.5}
+  - {x: 173.65018, y: 2.5}
+  - {x: 125.58121, y: 2.5}
+  - {x: 144, y: 2.5}
+  - {x: 148, y: 2.5}
+  - {x: 165.2702, y: 2.5}
+  keyColor: {r: 0.43612692, g: 0.5, b: 0.42787504, a: 1}
+  messageWhenFound: You found the cage key! Touch the boss's cage to open it.
+--- !u!212 &341995622
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 341995620}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 1101371759
+  m_SortingLayer: 2
+  m_SortingOrder: 2
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 4c51657454e01974faaed73c4f5c450f, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
+--- !u!4 &341995623
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 341995620}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 137.62376, y: 2.5, z: -1}
+  m_LocalScale: {x: 0.6, y: 0.6, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &342926880
 GameObject:
   m_ObjectHideFlags: 0
@@ -8682,6 +8831,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -8723,6 +8874,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -8779,6 +8935,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
@@ -8793,6 +8950,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!1 &530701218
 GameObject:
   m_ObjectHideFlags: 0
@@ -119276,6 +119434,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -119317,6 +119477,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -119373,6 +119538,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
@@ -119387,6 +119553,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!1 &683148766
 GameObject:
   m_ObjectHideFlags: 0
@@ -120824,6 +120991,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -120865,6 +121034,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -120921,6 +121095,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
@@ -120935,6 +121110,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!1001 &832199233
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -121386,6 +121562,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -121427,6 +121605,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -121483,6 +121666,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
@@ -121497,6 +121681,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!1 &849615968
 GameObject:
   m_ObjectHideFlags: 0
@@ -125843,6 +126028,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -125884,6 +126071,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -125940,6 +126132,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
@@ -125954,6 +126147,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!1 &1206378772
 GameObject:
   m_ObjectHideFlags: 0
@@ -127250,6 +127444,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -127294,6 +127490,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -127339,7 +127540,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   team: 1
-  maxHealth: 25
+  maxHealth: 50
   healAmount: 0
   healDelay: 0.5
   healDelayInCombat: 3
@@ -127349,12 +127550,13 @@ MonoBehaviour:
   onlyHurtBy: 1
   hasShield: 1
   shieldBrokenBy: 3
-  shieldDownTime: 8
+  shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
   hitBoxOffset: {x: 0, y: 0}
-  messageWhenBlocked: Its stone skin is too hard! Frost Shatter can crack it.
+  messageWhenBlocked: The stone shield blocks it! Crack it with Frost Shatter.
   messageWhenHurt: 
   messageWhenDefeated: 
   dropWhenDefeated: {fileID: 0}
@@ -127364,6 +127566,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!114 &1301543379
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127387,6 +127590,62 @@ MonoBehaviour:
   showSeconds: 5
   lettersPerSecond: 28
   heightAbove: 2.2
+--- !u!114 &1301543380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1301543372}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2268512029199941b8badca14ccde9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyThrower
+  projectile: {fileID: 3290885686987116109, guid: 0d577f374e5fdf64f92e293583f54b8c, type: 3}
+  throwRange: 9
+  closestRange: 1.2
+  throwEvery: 1.4
+  throwHeight: 0.7
+  throwSpeed: 9
+--- !u!114 &1301543381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1301543372}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: affc16c292253ef4a9e5ca206cab35b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossShieldLook
+  shieldStyle: 2
+  ringSize: 1.3
+  messageWhenBroken: The stone shield cracks apart! Hit him now!
+  messageWhenBack: The shield is back!
+--- !u!114 &1301543382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1301543372}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0780043d50ef7834c97d6e13cb1fc6e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RockRainSpell
+  rockPicture: {fileID: 21300000, guid: f5a85268770089b4c9a0156de9145ff9, type: 3}
+  rockScale: 2.2
+  damage: 4
+  castEvery: 5
+  castRange: 10
+  rockCount: 6
+  spreadWidth: 1.8
+  warningTime: 0.8
+  fallHeight: 5
+  messageFirstCast: The Stone Golem makes it rain rocks! Get out from under the marks!
 --- !u!1 &1306145420
 GameObject:
   m_ObjectHideFlags: 0
@@ -128829,6 +129088,248 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 165983237}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1381296151
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1381296157}
+  - component: {fileID: 1381296156}
+  - component: {fileID: 1381296155}
+  - component: {fileID: 1381296154}
+  - component: {fileID: 1381296153}
+  - component: {fileID: 1381296152}
+  m_Layer: 0
+  m_Name: Boss Cage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1381296152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381296151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b196ed8d3faa5749b51aab8e55be895, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CageLock
+  openRange: 0.1
+  messageWhenLocked: The cage is locked. The key is hidden up in the trees somewhere before the boss.
+  messageWhenOpened: The cage is open! The boss is free. Fight!
+--- !u!114 &1381296153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381296151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 880fb046c61441b3adc566147ab4dc63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterLooks
+  facingStyle: 1
+  spriteFacesRight: 1
+  faceLeftAngle: -90
+  faceRightAngle: 90
+  attackAnimations:
+  - attack
+  castAnimation: 
+  hurtAnimation: hit
+  defeatAnimation: die
+  idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
+  walkingSetting: isWalking
+  idleFrames: []
+  walkFrames: []
+  attackFrames: []
+  hurtFrames: []
+  defeatFrames: []
+  framesPerSecond: 8
+  hurtColor: {r: 1, g: 0.45, b: 0.45, a: 1}
+  shakeWhenHurt: 0
+  flinchCooldown: 1.5
+  shieldFrames: []
+  showHealthBar: 0
+  showRedFill: 0
+  fillSpeed: 3
+  showHealthNumber: 0
+  showMessages: 0
+  burnTime: 0
+  defeatedSprite: {fileID: 21300000, guid: 989db2ff6465404a81d775d4afbc5e8b, type: 3}
+  turnOffColliders: 1
+  fadeAfter: 2
+  fadeTime: 0.5
+--- !u!114 &1381296154
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381296151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 090f47b22ca849a295b4bb8cd537b4e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  team: 2
+  maxHealth: 1
+  healAmount: 0
+  healDelay: 0.5
+  healDelayInCombat: 3
+  combatTime: 4
+  chaserCombatRange: 3
+  onlyHurtByType: 0
+  onlyHurtBy: 1
+  hasShield: 0
+  shieldBrokenBy: 2
+  shieldDownTime: 6
+  lockedWithKey: 1
+  holding: {fileID: 1301543378}
+  makeHitBox: 0
+  hitBoxSize: {x: 0, y: 0}
+  hitBoxOffset: {x: 0, y: 0}
+  messageWhenBlocked: The cage is locked. The key is hidden up in the trees somewhere before the boss.
+  messageWhenHurt: 
+  messageWhenDefeated: 
+  dropWhenDefeated: {fileID: 0}
+  turnOffWhenDefeated: []
+  restartLevelWhenDefeated: 0
+  restartDelay: 3
+  whenDefeated:
+    m_PersistentCalls:
+      m_Calls: []
+  shieldUp: 0
+--- !u!61 &1381296155
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381296151}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0.625}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0}
+    oldSize: {x: 1.5, y: 1.25}
+    newSize: {x: 1.5, y: 1.25}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1.5, y: 1.25}
+  m_EdgeRadius: 0
+--- !u!212 &1381296156
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381296151}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 1101371759
+  m_SortingLayer: 2
+  m_SortingOrder: 3
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: ee1ed561c8c9483b89cb7e414cf37655, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1.5, y: 1.25}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
+--- !u!4 &1381296157
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381296151}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 179.32848, y: 0.8703657, z: -1}
+  m_LocalScale: {x: 1.4268535, y: 1.4268535, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1389245049
 GameObject:
@@ -130655,6 +131156,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -130696,6 +131199,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -130752,6 +131260,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
@@ -130766,6 +131275,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!1 &1492678439
 GameObject:
   m_ObjectHideFlags: 0
@@ -130885,6 +131395,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -130926,6 +131438,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -130982,6 +131499,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
@@ -130996,6 +131514,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!1001 &1523119013
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -136111,6 +136630,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -136152,6 +136673,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -136208,6 +136734,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
@@ -136222,6 +136749,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!1 &1950505270
 GameObject:
   m_ObjectHideFlags: 0
@@ -136636,6 +137164,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -136677,6 +137207,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -136733,6 +137268,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
@@ -136747,6 +137283,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!1 &1981092593
 GameObject:
   m_ObjectHideFlags: 0
@@ -137447,6 +137984,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -137488,6 +138027,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -137544,6 +138088,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
@@ -137558,6 +138103,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!1 &2017729014 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 7f2acee94637eae4bac4409721177d05, type: 3}
@@ -137585,6 +138131,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -137626,6 +138174,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -137682,6 +138235,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
@@ -137696,6 +138250,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!1 &2022574089
 GameObject:
   m_ObjectHideFlags: 0
@@ -138098,6 +138653,8 @@ MonoBehaviour:
   hurtAnimation: hit
   defeatAnimation: die
   idleAnimation: 
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: isWalking
   idleFrames: []
   walkFrames: []
@@ -138139,6 +138696,11 @@ MonoBehaviour:
   pauseAfterHit: 0.35
   useKeyboard: 0
   attackLow: 0
+  shootBolt: 0
+  boltSpeed: 9
+  boltRange: 4.5
+  boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 0}
   swingClip: {fileID: 0}
   hitClip: {fileID: 0}
@@ -138195,6 +138757,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
   hitBoxSize: {x: 0, y: 0}
@@ -138209,6 +138772,7 @@ MonoBehaviour:
   whenDefeated:
     m_PersistentCalls:
       m_Calls: []
+  shieldUp: 0
 --- !u!1 &2048771597
 GameObject:
   m_ObjectHideFlags: 0
@@ -138973,3 +139537,5 @@ SceneRoots:
   - {fileID: 1348408823}
   - {fileID: 1666868346}
   - {fileID: 203601091}
+  - {fileID: 1381296157}
+  - {fileID: 341995623}

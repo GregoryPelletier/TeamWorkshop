@@ -91,6 +91,11 @@ public class FrostCaster : MonoBehaviour
     void SpawnShard()
     {
         Vector3 spawnPoint = transform.position + new Vector3(spawnOffset.x * castDirection, spawnOffset.y, 0f);
+        Transform wandTip = WandBolt.FindWandTip(transform);
+        if (wandTip != null)
+        {
+            spawnPoint = new Vector3(wandTip.position.x, wandTip.position.y, 0f);   // out of the wand, as his arm pushes forward
+        }
         GameObject shardObject = new GameObject("Ice Shard");
         shardObject.transform.position = spawnPoint;
         SpriteRenderer shardRenderer = shardObject.AddComponent<SpriteRenderer>();

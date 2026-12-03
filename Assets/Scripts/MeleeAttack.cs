@@ -27,6 +27,16 @@ public class MeleeAttack : MonoBehaviour
     [Tooltip("Hit low, along the ground in front of the feet (the player sets this while crouching).")]
     public bool attackLow = false;
 
+    [Header("Wand (the mage)")]
+    [Tooltip("Instead of hitting close up, shoot a magic bolt from the wand tip (the WandTip bone).")]
+    public bool shootBolt = false;
+    public float boltSpeed = 9f;
+    [Tooltip("How far the bolt flies before it fizzles out.")]
+    public float boltRange = 4.5f;
+    public Color boltColor = new Color(0.8f, 0.5f, 1f, 1f);
+    [Tooltip("When he stands, the bolt flies at least this high above his feet, so it passes over small creatures. He has to crouch to hit them.")]
+    public float standingShotHeight = 0.58f;
+
     [Header("Melee Audio")]
     [SerializeField] private AudioSource attackAudioSource;
     [Tooltip("Sound played when the swing starts.")]
@@ -118,7 +128,11 @@ public class MeleeAttack : MonoBehaviour
     {
         IsAttacking = pauseAfterHit > 0f;
         yield return new WaitForSeconds(hitDelay);
-        if (myHealth == null || !myHealth.IsDefeated)
+        if (shootBolt && (myHealth == null || !myHealth.IsDefeated))
+        {
+            ShootWandBolt();
+        }
+        else if (myHealth == null || !myHealth.IsDefeated)
         {
             Team myTeam = myHealth != null ? myHealth.team : Team.Neutral;
             Bounds myBox = myHealth != null ? myHealth.BodyBounds() : new Bounds(transform.position, Vector3.one * 0.5f);
@@ -153,6 +167,34 @@ public class MeleeAttack : MonoBehaviour
             yield return new WaitForSeconds(pauseAfterHit);
         }
         IsAttacking = false;
+    }
+
+    // The wand shot: a bolt leaves the wand tip (or the front of the body if there is no wand).
+    void ShootWandBolt()
+    {
+        Team myTeam = myHealth != null ? myHealth.team : Team.Neutral;
+        float facingDirection = FacingDirection();
+        Transform wandTip = WandBolt.FindWandTip(transform);
+        Vector3 startSpot = transform.position + new Vector3(0.3f * facingDirection, 0.1f, 0f);
+        if (wandTip != null)
+        {
+            startSpot = wandTip.position;
+        }
+        SpriteRenderer mySprite = GetComponent<SpriteRenderer>();
+        int sortingLayer = mySprite != null ? mySprite.sortingLayerID : 0;
+        int sortingOrder = mySprite != null ? mySprite.sortingOrder + 6 : 6;
+        // the bolt only hits what is at its own height; standing, it flies high enough to pass over
+        // short creatures, so he has to crouch to hit them
+        PlayerMovement playerMove = GetComponent<PlayerMovement>();
+        if (playerMove != null && !playerMove.IsCrouching && myHealth != null)
+        {
+            float lowestBolt = myHealth.BodyBounds().min.y + standingShotHeight;
+            if (startSpot.y < lowestBolt)
+            {
+                startSpot.y = lowestBolt;
+            }
+        }
+        WandBolt.Shoot(startSpot, facingDirection, boltSpeed, boltRange, damage, damageType, myTeam, boltColor, sortingLayer, sortingOrder, startSpot.y, startSpot.x);
     }
 
     private void PlaySound(AudioClip clip)
