@@ -4,12 +4,16 @@ using UnityEngine.InputSystem;
 // The mage's magic shield. Hold Left Shift (or the gamepad's left shoulder button) to raise it.
 // While it is up a glowing bubble covers the mage and every hit is blocked: thrown fireballs and bones
 // break on it, and swings and bites do nothing. The mage stands still and cannot attack or cast.
-// It lasts Hold Seconds at most, then needs Rest Seconds before it can go up again.
+// It lasts Hold Seconds at most. When you let go of the key (or the time runs out) it keeps blocking
+// for Fade Seconds while the bubble fades away, and you can move and attack again during that time.
+// Then it needs Rest Seconds before it can go up again.
 public class PlayerShield : MonoBehaviour
 {
     [Tooltip("Longest time the shield can stay up in one go.")]
     public float holdSeconds = 3f;
-    [Tooltip("Seconds the shield needs to recover after it goes down.")]
+    [Tooltip("Seconds the shield keeps blocking after you let go of the key, while the bubble fades out.")]
+    public float fadeSeconds = 2.5f;
+    [Tooltip("Seconds the shield needs to recover after it has faded away.")]
     public float restSeconds = 1.5f;
     public Color bubbleColor = new Color(0.45f, 0.8f, 1f, 0.75f);
     [Tooltip("How much bigger than the mage's height the bubble is.")]
@@ -18,7 +22,10 @@ public class PlayerShield : MonoBehaviour
     public string shieldAnimation = "ShieldAnim";
     public string idleAnimation = "IdleAnim";
 
+    // true while the key is held (he stands still); false again while the bubble fades out
     public bool IsUp { get; private set; }
+    // true while it fades out after the key was let go: it still blocks, and he can move and attack
+    public bool IsFading { get; private set; }
 
     Health myHealth;
     MeleeAttack staffAttack;
@@ -27,6 +34,7 @@ public class PlayerShield : MonoBehaviour
     Renderer modelRenderer;
     float upTime;
     float readyTime;
+    float fadeStartTime;
     bool testHold;
 
     void Awake()
@@ -42,11 +50,15 @@ public class PlayerShield : MonoBehaviour
     {
         bool wantShield = testHold || ShieldKeyHeld();
         bool canShield = myHealth == null || !myHealth.IsDefeated;
-        if (wantShield && canShield && !IsUp && Time.time >= readyTime)
+        if (wantShield && canShield && !IsUp && !IsFading && Time.time >= readyTime)
         {
             RaiseShield();
         }
         else if (IsUp && (!wantShield || !canShield || Time.time - upTime >= holdSeconds))
+        {
+            StartFading();
+        }
+        else if (IsFading && (!canShield || Time.time - fadeStartTime >= fadeSeconds))
         {
             LowerShield();
         }
@@ -55,8 +67,11 @@ public class PlayerShield : MonoBehaviour
         {
             if (staffAttack != null)
             {
-                staffAttack.BusyFor(0.15f);   // no staff swings or spells while shielding
+                staffAttack.BusyFor(0.15f);   // no staff swings or spells while holding the shield up
             }
+        }
+        if (IsUp || IsFading)
+        {
             UpdateBubble();
         }
     }
@@ -80,9 +95,19 @@ public class PlayerShield : MonoBehaviour
         PlayState(shieldAnimation);
     }
 
+    // The key was let go: the shield keeps blocking while the bubble fades, and he can move and attack again.
+    void StartFading()
+    {
+        IsUp = false;
+        IsFading = true;
+        fadeStartTime = Time.time;
+        PlayState(idleAnimation);
+    }
+
     void LowerShield()
     {
         IsUp = false;
+        IsFading = false;
         readyTime = Time.time + restSeconds;
         if (myHealth != null)
         {
@@ -153,12 +178,16 @@ public class PlayerShield : MonoBehaviour
         bubbleTransform.position = new Vector3(bodyBox.center.x, bodyBox.center.y, transform.position.z - 0.1f);
         Vector3 parentScale = transform.lossyScale;
         bubbleTransform.localScale = new Vector3(bubbleWidth * pulseAmount / Mathf.Abs(parentScale.x), bubbleWidth * pulseAmount / Mathf.Abs(parentScale.y), 1f);
-        float timeLeft = 1f - (Time.time - upTime) / holdSeconds;
+        // full while held; after the key is let go it fades out, and flickers just before it is gone
         Color fadeColor = bubbleColor;
-        fadeColor.a = bubbleColor.a * Mathf.Lerp(0.35f, 1f, timeLeft);
-        if (timeLeft < 0.25f && Mathf.Repeat(Time.time * 10f, 1f) < 0.5f)
+        if (IsFading)
         {
-            fadeColor.a *= 0.4f;   // flickers just before it drops
+            float fadeLeft = 1f - (Time.time - fadeStartTime) / Mathf.Max(0.01f, fadeSeconds);
+            fadeColor.a = bubbleColor.a * Mathf.Clamp01(fadeLeft);
+            if (fadeLeft < 0.25f && Mathf.Repeat(Time.time * 10f, 1f) < 0.5f)
+            {
+                fadeColor.a *= 0.4f;
+            }
         }
         bubbleRenderer.color = fadeColor;
     }

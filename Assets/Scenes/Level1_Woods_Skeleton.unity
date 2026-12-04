@@ -68492,7 +68492,7 @@ CompositeCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_GeometryType: 0
+  m_GeometryType: 1
   m_GenerationType: 0
   m_EdgeRadius: 0
   m_ColliderPaths:
@@ -79101,7 +79101,7 @@ Transform:
   m_GameObject: {fileID: 1670855424}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 60.112274, y: 4.5, z: -1}
+  m_LocalPosition: {x: 81.91236, y: 2.5, z: -1}
   m_LocalScale: {x: 0.6, y: 0.6, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -79131,17 +79131,17 @@ MonoBehaviour:
   pickUpRange: 0.6
   bobAmount: 0.08
   hidingSpots:
-  - {x: 60.112274, y: 4.5}
   - {x: 81.91236, y: 2.5}
-  - {x: 54.602646, y: 2.5}
+  - {x: 78.35019, y: 2.5}
+  - {x: 72.78291, y: 3.25}
+  - {x: 60.112274, y: 4.5}
+  - {x: 63.117886, y: 2.5}
+  - {x: 56.995598, y: 3.25}
   - {x: 86.23879, y: 2.5}
   - {x: 50.70204, y: 2.5}
-  - {x: 63.117886, y: 2.5}
-  - {x: 78.35019, y: 2.5}
   - {x: 89.24005, y: 2.5}
-  - {x: 72.78291, y: 3.25}
-  - {x: 37.23715, y: 4}
-  - {x: 56.995598, y: 3.25}
+  - {x: 39.578568, y: 3.25}
+  - {x: 54.602646, y: 2.5}
   - {x: 47.56292, y: 4}
   - {x: 43.875, y: 4}
   - {x: 66.375, y: 4}

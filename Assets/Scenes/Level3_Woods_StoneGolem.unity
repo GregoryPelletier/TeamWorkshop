@@ -5058,6 +5058,58 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &282064843
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 282064844}
+  - component: {fileID: 282064845}
+  m_Layer: 0
+  m_Name: Stone Rain Spawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &282064844
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282064843}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1135774049}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &282064845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282064843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6adec9a88be9f824ab2ca3a14f6717d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StoneRainSpawner
+  smallStone: {fileID: 4450092358184066803, guid: d8b690fcd34764e4f9a7c880d2cc8f2a, type: 3}
+  mediumStone: {fileID: 842671308667655838, guid: b1582aff335b08c4d8009047a0dbd935, type: 3}
+  shortestGap: 0.7
+  longestGap: 1.4
+  startX: 0
+  stopX: 172
+  nearShare: 0.25
+  nearWidth: 1.5
 --- !u!1001 &293288701
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5688,18 +5740,17 @@ MonoBehaviour:
   pickUpRange: 0.6
   bobAmount: 0.08
   hidingSpots:
-  - {x: 137.62376, y: 2.5}
-  - {x: 151.9792, y: 2.5}
-  - {x: 155.63394, y: 2.5}
-  - {x: 134.71603, y: 2.5}
-  - {x: 140.42953, y: 2.5}
-  - {x: 162.2428, y: 2.5}
-  - {x: 158.32129, y: 2.5}
-  - {x: 173.65018, y: 2.5}
-  - {x: 125.58121, y: 2.5}
   - {x: 144, y: 2.5}
-  - {x: 148, y: 2.5}
+  - {x: 127.497284, y: 2.5}
+  - {x: 157.14035, y: 2.5}
+  - {x: 151.9792, y: 2.5}
+  - {x: 161.146, y: 2.5}
+  - {x: 140.42953, y: 2.5}
   - {x: 165.2702, y: 2.5}
+  - {x: 173.65018, y: 2.5}
+  - {x: 148, y: 2.5}
+  - {x: 134.71603, y: 2.5}
+  - {x: 137.62376, y: 2.5}
   keyColor: {r: 0.43612692, g: 0.5, b: 0.42787504, a: 1}
   messageWhenFound: You found the cage key! Touch the boss's cage to open it.
 --- !u!212 &341995622
@@ -5771,7 +5822,7 @@ Transform:
   m_GameObject: {fileID: 341995620}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 137.62376, y: 2.5, z: -1}
+  m_LocalPosition: {x: 144, y: 2.5, z: -1}
   m_LocalScale: {x: 0.6, y: 0.6, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -110572,7 +110623,7 @@ CompositeCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_GeometryType: 0
+  m_GeometryType: 1
   m_GenerationType: 0
   m_EdgeRadius: 0
   m_ColliderPaths:
@@ -125134,6 +125185,38 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParallaxBackground
   parallaxMultiplier: {x: 0.5, y: 0}
+--- !u!1 &1135774048
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1135774049}
+  m_Layer: 0
+  m_Name: Level Hazards
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1135774049
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135774048}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 282064844}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1136505760
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -139539,3 +139622,4 @@ SceneRoots:
   - {fileID: 203601091}
   - {fileID: 1381296157}
   - {fileID: 341995623}
+  - {fileID: 1135774049}

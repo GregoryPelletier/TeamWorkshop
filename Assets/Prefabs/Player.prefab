@@ -134,7 +134,7 @@ Rigidbody2D:
     m_Bits: 0
   m_Interpolate: 1
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 4
 --- !u!61 &1128052874765269091
 BoxCollider2D:
@@ -268,6 +268,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 0
   hitBoxSize: {x: 0, y: 0}
@@ -310,6 +311,7 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  standingShotHeight: 0.58
   attackAudioSource: {fileID: 348734602467451822}
   swingClip: {fileID: 8300000, guid: 14961ca17ed34b34183f7a437ed5bb73, type: 3}
   hitClip: {fileID: 8300000, guid: 4e5fd6db24c5aab45ba7a22ada7db6fd, type: 3}
@@ -337,6 +339,8 @@ MonoBehaviour:
   hurtAnimation: 
   defeatAnimation: DeathAnim
   idleAnimation: IdleAnim
+  crouchAttackAnimation: CrouchShootAnim
+  crouchAnimation: CrouchAnim
   walkingSetting: 
   idleFrames: []
   walkFrames: []
@@ -727,6 +731,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShield
   holdSeconds: 3
+  fadeSeconds: 2.5
   restSeconds: 1.5
   bubbleColor: {r: 0.45, g: 0.8, b: 1, a: 0.75}
   bubbleSize: 1.15

@@ -21,6 +21,8 @@ public class EnemyProjectile : MonoBehaviour
     [Tooltip("Optional: pictures to loop while it flies (a flickering fireball).")]
     public Sprite[] flyFrames = new Sprite[0];
     public float framesPerSecond = 12f;
+    [Tooltip("Tick to fly straight through the ground, stumps and walls (the flame balls that cross the screen).")]
+    public bool flyThroughWalls = false;
 
     Vector2 flyVelocity;
     bool isBroken;
@@ -136,7 +138,7 @@ public class EnemyProjectile : MonoBehaviour
             Break();
             return;
         }
-        if (!otherCollider.isTrigger)
+        if (!otherCollider.isTrigger && !flyThroughWalls)
         {
             Break();   // hits the ground or a wall
         }
