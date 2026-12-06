@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 8ca6e916743ed2a48a1870dd645a1639
+guid: e74f46c65c239d440966cb5f0f8b5f26
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1395563657518476770
-    second: NewGameBanner_0
+      213: 1985710940961914096
+    second: NewGameBanner2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,12 +115,12 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: NewGameBanner_0
+      name: NewGameBanner2_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1365
+        width: 1376
         height: 768
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2ed65d3a0c90e5310800000000000000
-      internalID: 1395563657518476770
+      spriteID: 0fc34ae7499ae8b10800000000000000
+      internalID: 1985710940961914096
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      NewGameBanner_0: 1395563657518476770
+      NewGameBanner2_0: 1985710940961914096
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
