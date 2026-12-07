@@ -1,0 +1,310 @@
+using UnityEngine;
+
+// The dragon in front of the castle: the last and biggest fight of the game.
+// It sits on the ground facing the player and takes turns between attacks:
+//   Fire Breath:  it rears back (a warning), then pours a sweeping stream of fire at the player
+//   Fireballs:    it spits a spread of three big fireballs
+//   Fire Rain:    below half health it rises into the air and fire falls all over the field
+// When its Health runs out, every castle light turns bright (CastleLight.BrightenAll) and the game is won.
+// Needs a Health on the same object. The model (3D or 2D) can be a child; Mouth is where fire comes out.
+public class DragonBoss : MonoBehaviour
+{
+    [Header("Parts")]
+    public Transform mouthSpot;
+    [Tooltip("The model to turn toward the player (leave empty to turn this object).")]
+    public Transform modelRoot;
+    public float faceLeftAngle = -90f;
+    public float faceRightAngle = 90f;
+    public Animator modelAnimator;
+    public string breathAnimation = "";
+    public string flyAnimation = "";
+    public string idleAnimation = "";
+    public string roarAnimation = "";
+    public string spitAnimation = "";
+    public string beatenAnimation = "";
+    [Tooltip("Seconds after the death animation starts to freeze the model on its last pose (0 = never).")]
+    public float beatenFreezeAfter = 0f;
+    [Tooltip("For models with no death animation: the dragon sinks and droops its head when beaten.")]
+    public bool slumpWhenBeaten = false;
+
+    [HideInInspector] public float lastSpitTime = -10f;
+
+    [Header("Fire")]
+    public EnemyProjectile breathFlame;
+    public EnemyProjectile bigFireball;
+    public EnemyProjectile fallingFire;
+
+    [Header("Timing")]
+    public float noticeRange = 16f;
+    public float restBetweenAttacks = 2.2f;
+    public float breathWarning = 1f;
+    public float breathSeconds = 2.4f;
+    public float flamesPerSecond = 14f;
+    public float breathSweep = 25f;
+
+    [Header("Flying (below half health)")]
+    public float flyHeight = 3.2f;
+    public float flySeconds = 6f;
+    public float fireRainEvery = 0.35f;
+    public float fieldHalfWidth = 9f;
+
+    [Header("When beaten")]
+    public string winMessage = "The dragon falls! Light returns to the castle!";
+    [Tooltip("Scene to load after the win (leave empty to stay).")]
+    public string nextSceneName = "";
+    public float nextSceneDelay = 8f;
+
+    enum DragonStep { Waiting, Resting, BreathWarning, Breathing, Spitting, Flying, Beaten }
+
+    DragonStep dragonStep = DragonStep.Waiting;
+
+    // read by DragonSprite to pick the right picture
+    public bool IsBreathing
+    {
+        get
+        {
+            return dragonStep == DragonStep.BreathWarning || dragonStep == DragonStep.Breathing || dragonStep == DragonStep.Spitting;
+        }
+    }
+    public bool IsFlying
+    {
+        get
+        {
+            return dragonStep == DragonStep.Flying;
+        }
+    }
+    public bool IsBeaten
+    {
+        get
+        {
+            return dragonStep == DragonStep.Beaten;
+        }
+    }
+    Health dragonHealth;
+    Transform playerTransform;
+    Vector3 groundSpot;
+    float stepUntil;
+    float nextFlameTime;
+    float breathStartAngle;
+    int attackCount;
+    bool hasFlown;
+    float idleAt = -1f;
+    Vector3 slumpSpot;
+    float winTime;
+
+    void Start()
+    {
+        dragonHealth = GetComponent<Health>();
+        groundSpot = transform.position;
+        if (modelRoot == null)
+        {
+            modelRoot = transform;
+        }
+        if (dragonHealth != null)
+        {
+            dragonHealth.WasDefeated += WhenBeaten;
+        }
+        PlayerMovement playerMovement = FindAnyObjectByType<PlayerMovement>();
+        if (playerMovement != null)
+        {
+            playerTransform = playerMovement.transform;
+        }
+    }
+
+    void Update()
+    {
+        if (dragonStep == DragonStep.Beaten)
+        {
+            if (slumpWhenBeaten && modelRoot != null && modelRoot != transform)
+            {
+                modelRoot.localPosition = Vector3.MoveTowards(modelRoot.localPosition, slumpSpot, Time.deltaTime * 1.2f);
+                Quaternion slumpTurn = Quaternion.Euler(0f, 0f, playerTransform != null && playerTransform.position.x > transform.position.x ? -24f : 24f) * Quaternion.Euler(0f, modelRoot.localEulerAngles.y, 0f);
+                modelRoot.localRotation = Quaternion.RotateTowards(modelRoot.localRotation, slumpTurn, Time.deltaTime * 30f);
+            }
+            if (!string.IsNullOrEmpty(nextSceneName) && Time.time >= winTime + nextSceneDelay)
+            {
+                ScreenFader.FadeAndLoad(nextSceneName, 1.5f);
+                nextSceneName = "";
+            }
+            return;
+        }
+        if (playerTransform == null || dragonHealth == null || dragonHealth.IsDefeated)
+        {
+            return;
+        }
+        FacePlayer();
+        float playerGap = Mathf.Abs(playerTransform.position.x - transform.position.x);
+        if (dragonStep == DragonStep.Waiting)
+        {
+            if (playerGap < noticeRange)
+            {
+                GameMessage.Show("The dragon roars! This is the fight of your life!", 4f);
+                PlayAnimation(roarAnimation);
+                StartResting(2f);
+                idleAt = Time.time + 2.5f;
+            }
+            return;
+        }
+        if (dragonStep == DragonStep.Resting && idleAt > 0f && Time.time >= idleAt)
+        {
+            idleAt = -1f;
+            PlayAnimation(idleAnimation);
+        }
+        if (dragonStep == DragonStep.Resting && Time.time >= stepUntil)
+        {
+            ChooseAttack();
+        }
+        else if (dragonStep == DragonStep.BreathWarning && Time.time >= stepUntil)
+        {
+            dragonStep = DragonStep.Breathing;
+            stepUntil = Time.time + breathSeconds;
+            breathStartAngle = Random.value < 0.5f ? -breathSweep : breathSweep;
+        }
+        else if (dragonStep == DragonStep.Breathing)
+        {
+            BreatheFire();
+            if (Time.time >= stepUntil)
+            {
+                StartResting(restBetweenAttacks);
+            }
+        }
+        else if (dragonStep == DragonStep.Flying)
+        {
+            FlyAndRainFire();
+        }
+    }
+
+    void ChooseAttack()
+    {
+        attackCount++;
+        bool hurtBadly = dragonHealth.maxHealth > 0 && dragonHealth.CurrentHealth <= dragonHealth.maxHealth / 2;
+        if (hurtBadly && (!hasFlown || attackCount % 4 == 0))
+        {
+            hasFlown = true;
+            dragonStep = DragonStep.Flying;
+            stepUntil = Time.time + flySeconds;
+            nextFlameTime = Time.time + 0.8f;
+            PlayAnimation(flyAnimation);
+            GameMessage.Show("The dragon takes to the sky! Fire is falling!", 3f);
+            return;
+        }
+        if (attackCount % 3 == 0 && bigFireball != null)
+        {
+            SpitFireballs();
+            StartResting(restBetweenAttacks);
+            PlayAnimation(spitAnimation);
+            idleAt = Time.time + 1.5f;
+            return;
+        }
+        dragonStep = DragonStep.BreathWarning;
+        stepUntil = Time.time + breathWarning;
+        PlayAnimation(breathAnimation);
+        GameMessage.Show("The dragon draws a deep breath...", breathWarning + 0.5f);
+    }
+
+    void StartResting(float restSeconds)
+    {
+        dragonStep = DragonStep.Resting;
+        stepUntil = Time.time + restSeconds;
+        idleAt = Time.time;
+    }
+
+    // A stream of flames from the mouth that sweeps across the player's side.
+    void BreatheFire()
+    {
+        if (breathFlame == null || Time.time < nextFlameTime)
+        {
+            return;
+        }
+        nextFlameTime = Time.time + 1f / flamesPerSecond;
+        Vector3 fireStart = mouthSpot != null ? mouthSpot.position : transform.position;
+        Vector2 toPlayer = (playerTransform.position + Vector3.up * 0.4f) - fireStart;
+        float breathShare = 1f - (stepUntil - Time.time) / breathSeconds;
+        float sweepAngle = Mathf.Lerp(breathStartAngle, -breathStartAngle, breathShare);
+        Vector2 aimDirection = Quaternion.Euler(0f, 0f, sweepAngle) * toPlayer.normalized;
+        EnemyProjectile oneFlame = Instantiate(breathFlame, fireStart, Quaternion.identity);
+        oneFlame.Launch(aimDirection);
+    }
+
+    void SpitFireballs()
+    {
+        lastSpitTime = Time.time;
+        Vector3 fireStart = mouthSpot != null ? mouthSpot.position : transform.position;
+        Vector2 toPlayer = ((playerTransform.position + Vector3.up * 0.5f) - fireStart).normalized;
+        for (int ballIndex = -1; ballIndex <= 1; ballIndex++)
+        {
+            Vector2 aimDirection = Quaternion.Euler(0f, 0f, ballIndex * 12f) * toPlayer;
+            EnemyProjectile oneBall = Instantiate(bigFireball, fireStart, Quaternion.identity);
+            oneBall.Launch(aimDirection);
+        }
+    }
+
+    // Up in the air the dragon drifts over the player while fire falls from the sky.
+    void FlyAndRainFire()
+    {
+        float flightLeft = stepUntil - Time.time;
+        float flightShare = 1f - flightLeft / flySeconds;
+        float liftShare = Mathf.Clamp01(Mathf.Min(flightShare, 1f - flightShare) * 4f);
+        float driftX = Mathf.Lerp(transform.position.x, playerTransform.position.x, Time.deltaTime * 0.6f);
+        if (flightLeft <= 1f)
+        {
+            driftX = Mathf.Lerp(transform.position.x, groundSpot.x, Time.deltaTime * 3f);
+        }
+        transform.position = new Vector3(driftX, groundSpot.y + flyHeight * liftShare, groundSpot.z);
+        if (fallingFire != null && Time.time >= nextFlameTime)
+        {
+            nextFlameTime = Time.time + fireRainEvery;
+            float dropX = playerTransform.position.x + Random.Range(-fieldHalfWidth * 0.5f, fieldHalfWidth * 0.5f);
+            Vector3 dropSpot = new Vector3(dropX, playerTransform.position.y + 7f, 0f);
+            EnemyProjectile oneDrop = Instantiate(fallingFire, dropSpot, Quaternion.identity);
+            oneDrop.Launch(Vector2.down);
+        }
+        if (flightLeft <= 0f)
+        {
+            transform.position = groundSpot;
+            StartResting(restBetweenAttacks);
+        }
+    }
+
+    void FacePlayer()
+    {
+        bool playerOnRight = playerTransform.position.x > transform.position.x;
+        float wantAngle = playerOnRight ? faceRightAngle : faceLeftAngle;
+        Quaternion wantTurn = Quaternion.Euler(0f, wantAngle, 0f);
+        modelRoot.localRotation = Quaternion.Slerp(modelRoot.localRotation, wantTurn, Time.deltaTime * 3f);
+    }
+
+    void PlayAnimation(string animationName)
+    {
+        if (modelAnimator != null && !string.IsNullOrEmpty(animationName))
+        {
+            modelAnimator.CrossFade(animationName, 0.15f);
+        }
+    }
+
+    void WhenBeaten()
+    {
+        dragonStep = DragonStep.Beaten;
+        winTime = Time.time;
+        transform.position = new Vector3(transform.position.x, groundSpot.y, transform.position.z);
+        CastleLight.BrightenAll();
+        GameMessage.Show(winMessage, 8f);
+        PlayAnimation(beatenAnimation);
+        if (modelRoot != null)
+        {
+            slumpSpot = modelRoot.localPosition + new Vector3(0f, -1.1f, 0f);
+        }
+        if (beatenFreezeAfter > 0f)
+        {
+            Invoke(nameof(FreezeModel), beatenFreezeAfter);
+        }
+    }
+
+    void FreezeModel()
+    {
+        if (modelAnimator != null)
+        {
+            modelAnimator.speed = 0f;
+        }
+    }
+}
