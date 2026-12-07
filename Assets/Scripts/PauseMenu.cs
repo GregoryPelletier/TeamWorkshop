@@ -302,7 +302,7 @@ public class PauseMenu : MonoBehaviour
     void RestartLevel()
     {
         SetPaused(false);
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        LoadingScreen.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     void QuitGame()
@@ -359,9 +359,9 @@ public class PauseMenu : MonoBehaviour
         "Defeat passed enemies: Ctrl+Alt+X"
     };
 
-    void DrawSpellControlsPanel(float panelLeft, float panelTop, float panelWidth, int smallSize)
+    float DrawSpellControlsPanel(float panelLeft, float panelTop, float panelWidth, int smallSize)
     {
-        float lineHeight = Screen.height * 0.045f;
+        float lineHeight = Screen.height * 0.042f;
         float padding = Screen.width * 0.012f;
 
         List<string> lines = new List<string>
@@ -403,6 +403,57 @@ public class PauseMenu : MonoBehaviour
             TextAnchor align = lines[i].StartsWith("---") ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             Rect rowArea = new Rect(panelLeft + padding, panelTop + padding * 0.5f + i * lineHeight, panelWidth - padding * 2f, lineHeight);
             ScreenText.Draw(rowArea, lines[i], smallSize, align, lineColor, false);
+        }
+
+        return (panelTop - headerHeight) + boxHeight;
+    }
+
+    void DrawAudioSettingsPanel(float panelLeft, float panelTop, float panelWidth, int smallSize)
+    {
+        float lineHeight = Screen.height * 0.04f;
+        float sliderHeight = Screen.height * 0.03f;
+        float padding = Screen.width * 0.012f;
+        float headerHeight = lineHeight * 1.1f;
+        float boxHeight = headerHeight + (lineHeight + sliderHeight) * 2f + padding * 2.5f;
+
+        Color oldColor = GUI.color;
+        GUI.color = new Color(0f, 0f, 0f, 0.55f);
+        GUI.DrawTexture(new Rect(panelLeft, panelTop, panelWidth, boxHeight), Texture2D.whiteTexture);
+        GUI.color = oldColor;
+
+        Rect headerArea = new Rect(panelLeft + padding, panelTop + padding * 0.4f, panelWidth - padding * 2f, headerHeight);
+        ScreenText.Draw(headerArea, "Audio Options", smallSize, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.3f), false);
+
+        float contentWidth = panelWidth - padding * 2f;
+        float cursorY = panelTop + headerHeight + padding * 0.5f;
+
+        // Music Volume Slider
+        float currentMusic = MusicVolumeManager.CurrentVolume;
+        string musicLabel = "Music Volume: " + Mathf.RoundToInt(currentMusic * 100f) + "%";
+        ScreenText.Draw(new Rect(panelLeft + padding, cursorY, contentWidth, lineHeight), musicLabel, smallSize, TextAnchor.MiddleLeft, Color.white, false);
+        cursorY += lineHeight;
+
+        float newMusic = GUI.HorizontalSlider(new Rect(panelLeft + padding, cursorY, contentWidth, sliderHeight), currentMusic, 0f, 1f);
+        if (!Mathf.Approximately(newMusic, currentMusic))
+        {
+            PlayerPrefs.SetFloat("MusicVolume", newMusic);
+            PlayerPrefs.Save();
+            MusicVolumeManager.ApplyVolumeToSceneMusic();
+        }
+        cursorY += sliderHeight + padding * 0.5f;
+
+        // SFX Volume Slider
+        float currentSfx = SFXVolumeManager.CurrentVolume;
+        string sfxLabel = "SFX Volume: " + Mathf.RoundToInt(currentSfx * 100f) + "%";
+        ScreenText.Draw(new Rect(panelLeft + padding, cursorY, contentWidth, lineHeight), sfxLabel, smallSize, TextAnchor.MiddleLeft, Color.white, false);
+        cursorY += lineHeight;
+
+        float newSfx = GUI.HorizontalSlider(new Rect(panelLeft + padding, cursorY, contentWidth, sliderHeight), currentSfx, 0f, 1f);
+        if (!Mathf.Approximately(newSfx, currentSfx))
+        {
+            PlayerPrefs.SetFloat("SFXVolume", newSfx);
+            PlayerPrefs.Save();
+            SFXVolumeManager.ApplyVolumeToSceneSFX();
         }
     }
 
@@ -559,11 +610,15 @@ public class PauseMenu : MonoBehaviour
         {
             QuitGame();
         }
-        Rect helpArea = new Rect(0f, buttonTop + buttonGap * (nextRow + 1.1f), Screen.width, Screen.height * 0.05f);
-        ScreenText.Draw(helpArea, "Unstuck moves you back to the last place you stood safely.", smallSize, TextAnchor.MiddleCenter, Color.white, false);
+        float helpTop = buttonTop + buttonGap * (nextRow + 0.85f);
+        float helpLineHeight = Screen.height * 0.032f;
+        ScreenText.Draw(new Rect(0f, helpTop, Screen.width, helpLineHeight), "Unstuck moves you back to", smallSize, TextAnchor.MiddleCenter, Color.white, false);
+        ScreenText.Draw(new Rect(0f, helpTop + helpLineHeight, Screen.width, helpLineHeight), "the last place you stood safely.", smallSize, TextAnchor.MiddleCenter, Color.white, false);
 
         float sidePanelWidth = Screen.width * 0.28f;
-        DrawSpellControlsPanel(buttonLeft - sidePanelWidth - Screen.width * 0.03f, buttonTop, sidePanelWidth, smallSize);
+        float leftPanelX = buttonLeft - sidePanelWidth - Screen.width * 0.03f;
+        float spellBoxBottom = DrawSpellControlsPanel(leftPanelX, buttonTop, sidePanelWidth, smallSize);
+        DrawAudioSettingsPanel(leftPanelX, spellBoxBottom + Screen.height * 0.02f, sidePanelWidth, smallSize);
         DrawKeysPanel("Controls", playerKeys, buttonLeft + buttonWidth + Screen.width * 0.03f, buttonTop, sidePanelWidth, smallSize);
     }
 }

@@ -147,12 +147,8 @@ public class ScreenFader : MonoBehaviour
         }
         blackAmount = 1f;
 
-        AsyncOperation sceneLoading = SceneManager.LoadSceneAsync(sceneName);
-        while (!sceneLoading.isDone)
-        {
-            yield return null;
-        }
-        GameMessage.Text = "";   // no leftover message from the last level
+        LoadingScreen.LoadScene(sceneName);
+        GameMessage.Text = "";   // no leftover message from the last scene
 
         fadeTimer = 0f;
         while (fadeTimer < fadeSeconds)

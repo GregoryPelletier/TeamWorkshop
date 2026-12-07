@@ -5,6 +5,6 @@ public class NewGameLoader : MonoBehaviour
 {
     public void LoadNewGame()
     {
-        SceneManager.LoadScene("Level1_Woods_Skeleton");
+        LoadingScreen.LoadScene("Level1_Woods_Skeleton");
     }
 }

@@ -26,6 +26,7 @@ GameObject:
   - component: {fileID: 2989875624409125617}
   - component: {fileID: 348734602467451822}
   - component: {fileID: 3331082202752829481}
+  - component: {fileID: 7176259244100720366}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -226,13 +227,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 3
   jumpForce: 5.4
+  jumpCutMultiplier: 0.5
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
   jumpClipLength: 0.875
   crouchHeight: 0.6
-  crouchAnimation: CrouchAnim
-  standAnimation: IdleAnim
   audioSource: {fileID: 2989875624409125617}
   footstepClips:
   - {fileID: 8300000, guid: 31155db378921de469b539d42494d813, type: 3}
@@ -438,10 +438,10 @@ MonoBehaviour:
   lightningDamage: 1
   lightningColor: {r: 1, g: 0.97, b: 0.65, a: 1}
   screenFlash: 0.25
-  spellAudioSource: {fileID: 0}
-  castClip: {fileID: 0}
-  lightningClip: {fileID: 0}
-  castVolume: 1
+  spellAudioSource: {fileID: 348734602467451822}
+  castClip: {fileID: 8300000, guid: 338f0a37467597e4590406c425ad6e4a, type: 3}
+  lightningClip: {fileID: 8300000, guid: 6547c4d0b3548b8489bc6258afb9eed3, type: 3}
+  castVolume: 0.858
 --- !u!114 &7451858235048339342
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -491,9 +491,9 @@ MonoBehaviour:
   shardLifetime: 1.5
   frostDamage: 0.5
   freezeSeconds: 1.2
-  spellAudioSource: {fileID: 0}
-  castClip: {fileID: 0}
-  shatterClip: {fileID: 0}
+  spellAudioSource: {fileID: 348734602467451822}
+  castClip: {fileID: 8300000, guid: 5705583d5e6978246aac7125f358423e, type: 3}
+  shatterClip: {fileID: 8300000, guid: 72139e36eb2a1a341a0b2841fcd28bd7, type: 3}
   castVolume: 1
   playSoundOnSpawn: 0
 --- !u!114 &1756936157112052981
@@ -521,8 +521,8 @@ MonoBehaviour:
   reachHeight: 0.9
   holdSeconds: 2
   squeezeEvery: 0.5
-  spellAudioSource: {fileID: 0}
-  castClip: {fileID: 0}
+  spellAudioSource: {fileID: 348734602467451822}
+  castClip: {fileID: 8300000, guid: 8c4a7342ad5f9134db34b4a745fe81a9, type: 3}
   castVolume: 1
 --- !u!82 &2989875624409125617
 AudioSource:
@@ -537,7 +537,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 0.436
+  m_Volume: 1
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -634,7 +634,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 0.691
+  m_Volume: 1
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -737,6 +737,19 @@ MonoBehaviour:
   bubbleSize: 1.15
   shieldAnimation: ShieldAnim
   idleAnimation: IdleAnim
+--- !u!114 &7176259244100720366
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5371667227270782811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc4172ac521185a4eab9069b7eb7fc9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SFXVolumeManager
+  sfxSlider: {fileID: 0}
 --- !u!1001 &1094171509559009241
 PrefabInstance:
   m_ObjectHideFlags: 0
