@@ -20,6 +20,10 @@ public class SpellInput : MonoBehaviour
     private FireballCaster fireballCaster;
     [SerializeField]
     private RainCaster rainCaster;
+    [SerializeField]
+    private FrostCaster frostCaster;
+    [SerializeField]
+    private RootCaster rootCaster;
     private void OnEnable()
     {
         castAction.action.Enable();
@@ -47,10 +51,37 @@ public class SpellInput : MonoBehaviour
     // Update is called once per frame
     private void Update()
     {
+        // Right mouse button: cast the spell picked with the mouse wheel (or keys 1 to 3)
         if (castAction.action.WasPressedThisFrame())
         {
-            Debug.Log("Cast pressed");
             CastSelectedSpell();
+        }
+
+        // B, N, M and comma each cast their own spell: slot 1, 2, 3 and 4
+        Keyboard keyboardInput = Keyboard.current;
+        if (keyboardInput != null)
+        {
+            if (keyboardInput.bKey.wasPressedThisFrame)
+            {
+                CastSpellInSlot(0);
+            }
+            if (keyboardInput.nKey.wasPressedThisFrame)
+            {
+                CastSpellInSlot(1);
+            }
+            if (keyboardInput.mKey.wasPressedThisFrame)
+            {
+                CastSpellInSlot(2);
+            }
+            if (keyboardInput.commaKey.wasPressedThisFrame)
+            {
+                CastSpellInSlot(3);
+            }
+            // key 4 picks the fourth spell (keys 1 to 3 come from the Input Actions below)
+            if (keyboardInput.digit4Key.wasPressedThisFrame)
+            {
+                spellTracker.SelectSpell(3);
+            }
         }
 
         if (spellOneAction.action.WasPressedThisFrame())
@@ -93,13 +124,38 @@ public class SpellInput : MonoBehaviour
             GameMessage.Show("You have not learned a spell yet. Defeat the mini boss to get one.");
             return;
         }
-        if (selectedSpell == "Fireball" && fireballCaster != null)
+        CastNamedSpell(selectedSpell);
+    }
+
+    // Casts the spell in this slot (0 = Level 1 spell, 1 = Level 2 spell, 2 = Level 3 spell) if it is learned.
+    private void CastSpellInSlot(int spellSlot)
+    {
+        string slotSpell = spellTracker.SpellNameIfUnlocked(spellSlot);
+        if (slotSpell == "")
+        {
+            GameMessage.Show("You have not learned that spell yet.");
+            return;
+        }
+        CastNamedSpell(slotSpell);
+    }
+
+    private void CastNamedSpell(string spellName)
+    {
+        if (spellName == "Fireball" && fireballCaster != null)
         {
             fireballCaster.Cast();
         }
-        else if (selectedSpell == "Rain" && rainCaster != null)
+        else if ((spellName == "Thunderstorm" || spellName == "Rain") && rainCaster != null)
         {
             rainCaster.Cast();
+        }
+        else if (spellName == "Frost Shatter" && frostCaster != null)
+        {
+            frostCaster.Cast();
+        }
+        else if (spellName == "Root Crush" && rootCaster != null)
+        {
+            rootCaster.Cast();
         }
     }
 }

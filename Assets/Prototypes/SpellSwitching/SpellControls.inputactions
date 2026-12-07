@@ -61,7 +61,7 @@
                 {
                     "name": "",
                     "id": "d53a4afd-99c8-4b63-845f-3d00b49294e9",
-                    "path": "<Mouse>/leftButton",
+                    "path": "<Mouse>/rightButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

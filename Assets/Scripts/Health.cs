@@ -5,8 +5,9 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
-// What kind of damage an attack does. A gate can be hurt only by Fire; a fire shield goes down to Water.
-public enum DamageType { Physical, Fire, Water }
+// What kind of damage an attack does. A gate can be hurt only by Fire; a fire shield goes down to Water;
+// a stone shield cracks under Frost. Earth is the Root Crush vines.
+public enum DamageType { Physical, Fire, Water, Frost, Earth }
 
 // Which side something is on. Attacks never hurt their own side,
 // and Neutral things (gates, cages) can only be hurt by the Player side.
@@ -47,6 +48,8 @@ public class Health : MonoBehaviour
     public float healDelayInCombat = 3f;
     [Tooltip("Counts as in combat for this many seconds after being hurt (and while an enemy is chasing it).")]
     public float combatTime = 4f;
+    [Tooltip("An enemy chasing this only counts as combat while it is this close (in units).")]
+    public float chaserCombatRange = 3f;
 
     [Header("What can hurt it")]
     [Tooltip("Tick to let only one kind of damage count, for example Fire for a wooden gate.")]
@@ -57,6 +60,10 @@ public class Health : MonoBehaviour
     public DamageType shieldBrokenBy = DamageType.Water;
     [Tooltip("Seconds the shield stays down.")]
     public float shieldDownTime = 6f;
+    [Tooltip("When ticked, every hit of the breaking type restarts the shield timer. When not ticked, the shield comes back on time no matter how many more hits it takes.")]
+    public bool shieldTimerResets = true;
+    [Tooltip("A locked cage: no attack can hurt it. It only opens with the boss key (see CageLock).")]
+    public bool lockedWithKey = false;
     [Tooltip("Something locked inside this (a boss in a cage): it cannot move, attack or be hurt until this is destroyed.")]
     public Health holding;
 
@@ -75,25 +82,41 @@ public class Health : MonoBehaviour
     [Tooltip("Something to switch on where this falls, like a spell orb.")]
     public GameObject dropWhenDefeated;
     [Tooltip("Scripts to switch off, like the player's movement.")]
-    public Behaviour[] turnOffWhenDefeated;
+    public Behaviour[] turnOffWhenDefeated = new Behaviour[0];
     public bool restartLevelWhenDefeated = false;
     public float restartDelay = 3f;
     public UnityEvent whenDefeated;
 
     // ---- for the other building blocks ----
     public static List<Health> All = new List<Health>();
+    public static bool playerInvincible = false;
     public event Action WasHurt;
     public event Action WasBlocked;
     public event Action WasDefeated;
+    public event Action WasRevived;
 
     public int CurrentHealth { get; private set; }
     public bool IsDefeated { get; private set; }
     public bool IsHeld { get; set; }
+    // Frozen by Frost Shatter or grabbed by Root Crush: it cannot move or attack, but it can still be hurt.
+    public bool IsStunned
+    {
+        get
+        {
+            return !IsDefeated && Time.time < stunnedUntil;
+        }
+    }
     public float LastHurtTime { get; private set; } = -100f;
     public Collider2D Body { get; private set; }
 
     float healTimer;
+    Vector3 homePosition;
     float shieldDownUntil = -100f;
+    float stunnedUntil = -100f;
+    // set by PlayerShield while the magic shield is up: every hit is blocked
+    [HideInInspector] public bool shieldUp;
+    // part of a health point taken by small hits (like Frost Shatter's half point), not yet a whole point
+    float damageOwed = 0f;
     float nextBlockedMessageTime;
 
     void OnEnable()
@@ -109,6 +132,7 @@ public class Health : MonoBehaviour
     void Awake()
     {
         CurrentHealth = maxHealth;
+        homePosition = transform.position;
         if (makeHitBox)
         {
             Body = MakeHitBox();
@@ -125,7 +149,7 @@ public class Health : MonoBehaviour
 
     public float HealthShare()
     {
-        return maxHealth <= 0 ? 0f : CurrentHealth / (float)maxHealth;
+        return maxHealth <= 0 ? 0f : Mathf.Max(0f, CurrentHealth - damageOwed) / maxHealth;
     }
 
     public Bounds BodyBounds()
@@ -139,13 +163,23 @@ public class Health : MonoBehaviour
 
     public bool ShieldUp()
     {
-        return hasShield && !IsDefeated && Time.time >= shieldDownUntil;
+        return hasShield && !IsDefeated && !IsHeld && Time.time >= shieldDownUntil;   // no shield while locked in a cage
     }
 
     // Seconds until the shield comes back (0 or less when it is already up).
     public float ShieldBackIn()
     {
         return shieldDownUntil - Time.time;
+    }
+
+    // Holds this still for a few seconds (a longer stun already running is kept).
+    public void Stun(float stunSeconds)
+    {
+        if (IsDefeated)
+        {
+            return;
+        }
+        stunnedUntil = Mathf.Max(stunnedUntil, Time.time + stunSeconds);
     }
 
     // True if an attack from this side is allowed to hurt this.
@@ -170,10 +204,33 @@ public class Health : MonoBehaviour
         {
             if (oneChaser.IsChasing && oneChaser.Target == this)
             {
-                combatNow = true;
+                float chaserGap = Mathf.Abs(oneChaser.transform.position.x - transform.position.x);
+                if (chaserGap <= chaserCombatRange)
+                {
+                    combatNow = true;
+                }
             }
         }
         return combatNow;
+    }
+
+    // For damage smaller than a whole point (for example 0.5). The parts add up:
+    // two half point hits take one whole health point. Returns true if the damage counted.
+    public bool TakePartDamage(float damageAmount, DamageType damageType, Team attackerTeam)
+    {
+        float owedBefore = damageOwed;
+        damageOwed += damageAmount;
+        int wholeDamage = Mathf.FloorToInt(damageOwed);
+        bool tookHit = TakeDamage(wholeDamage, damageType, attackerTeam);
+        if (tookHit)
+        {
+            damageOwed -= wholeDamage;
+        }
+        else
+        {
+            damageOwed = owedBefore;   // blocked, nothing taken
+        }
+        return tookHit;
     }
 
     // Returns true if the damage counted.
@@ -183,6 +240,20 @@ public class Health : MonoBehaviour
         {
             return false;
         }
+        if (team == Team.Player && playerInvincible)
+        {
+            return false;
+        }
+        if (lockedWithKey)
+        {
+            Blocked();
+            return false;
+        }
+        if (shieldUp)
+        {
+            Blocked();
+            return false;
+        }
         if (onlyHurtByType && damageType != onlyHurtBy)
         {
             Blocked();
@@ -190,7 +261,7 @@ public class Health : MonoBehaviour
         }
         if (hasShield)
         {
-            if (damageType == shieldBrokenBy)
+            if (damageType == shieldBrokenBy && (shieldTimerResets || ShieldUp()))
             {
                 shieldDownUntil = Time.time + shieldDownTime;
             }
@@ -241,7 +312,7 @@ public class Health : MonoBehaviour
         {
             return;
         }
-        if (CurrentHealth >= maxHealth)
+        if (CurrentHealth >= maxHealth && damageOwed <= 0f)
         {
             healTimer = 0f;
             return;
@@ -251,18 +322,73 @@ public class Health : MonoBehaviour
         if (healTimer >= waitForHealth)
         {
             healTimer = 0f;
+            damageOwed = 0f;
             CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + healAmount);
         }
+    }
+
+    // Brings this back at full health where it started, for example a mini boss
+    // that has to be beaten again when the player loses its spell.
+    public void Revive()
+    {
+        if (!IsDefeated)
+        {
+            return;
+        }
+        transform.position = homePosition;
+        if (!gameObject.activeSelf)
+        {
+            gameObject.SetActive(true);
+        }
+        IsDefeated = false;
+        CurrentHealth = maxHealth;
+        healTimer = 0f;
+        shieldDownUntil = -100f;
+        stunnedUntil = -100f;
+        damageOwed = 0f;
+        if (turnOffWhenDefeated != null)
+        {
+            foreach (Behaviour oneBehaviour in turnOffWhenDefeated)
+            {
+                if (oneBehaviour != null)
+                {
+                    oneBehaviour.enabled = true;
+                }
+            }
+        }
+        if (makeHitBox && Body != null)
+        {
+            Body.enabled = true;
+        }
+        if (WasRevived != null)
+        {
+            WasRevived();
+        }
+    }
+
+    // Defeats it at once, past any shield (used by the Ctrl+Alt+X cheat).
+    public void DefeatNow()
+    {
+        if (IsDefeated)
+        {
+            return;
+        }
+        CurrentHealth = 0;
+        Defeat();
     }
 
     void Defeat()
     {
         IsDefeated = true;
-        foreach (Behaviour oneBehaviour in turnOffWhenDefeated)
+        // older saved objects can have no list at all, which would stop the defeat here
+        if (turnOffWhenDefeated != null)
         {
-            if (oneBehaviour != null)
+            foreach (Behaviour oneBehaviour in turnOffWhenDefeated)
             {
-                oneBehaviour.enabled = false;
+                if (oneBehaviour != null)
+                {
+                    oneBehaviour.enabled = false;
+                }
             }
         }
         if (makeHitBox && Body != null)
@@ -280,7 +406,10 @@ public class Health : MonoBehaviour
             dropWhenDefeated.SetActive(true);
         }
         GameMessage.Show(messageWhenDefeated);
-        whenDefeated.Invoke();
+        if (whenDefeated != null)
+        {
+            whenDefeated.Invoke();
+        }
         if (WasDefeated != null)
         {
             WasDefeated();
@@ -304,7 +433,7 @@ public class Health : MonoBehaviour
         bool foundRenderer = false;
         foreach (Renderer partRenderer in GetComponentsInChildren<Renderer>())
         {
-            if (partRenderer is ParticleSystemRenderer || partRenderer.gameObject.name == "Cape")
+            if (partRenderer is ParticleSystemRenderer)
             {
                 continue;
             }

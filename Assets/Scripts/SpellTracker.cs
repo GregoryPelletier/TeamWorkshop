@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Keeps track of which spells the player owns and which one is selected.
@@ -10,6 +11,67 @@ public class SpellTracker : MonoBehaviour
     [SerializeField] private string[] sourceCreatures = { "", "Fire Imp", "Stone Golem" };
     [SerializeField] private bool[] spellUnlocked = { true, false, false };
     private int selectedIndex = 0;
+
+    // Secret spells stay off the spell list until the player has found them once.
+    [SerializeField] private string[] secretSpells = { "Root Crush" };
+    private HashSet<string> foundSecrets = new HashSet<string>();
+
+    // Spells the player has won for good (by beating the level's boss). They stay learned in every later level.
+    private static HashSet<string> keptSpells = new HashSet<string>();
+
+    private void Start()
+    {
+        // spells won in earlier levels are already learned here
+        for (int loopIndex = 0; loopIndex < spellNames.Length; loopIndex++)
+        {
+            if (keptSpells.Contains(spellNames[loopIndex]))
+            {
+                spellUnlocked[loopIndex] = true;
+            }
+            if (spellUnlocked[loopIndex])
+            {
+                foundSecrets.Add(spellNames[loopIndex]);
+            }
+        }
+        if (HasAnyUnlocked() && !spellUnlocked[selectedIndex])
+        {
+            SelectNextSpell(1);
+        }
+    }
+
+    // The spell is the player's for good: it can no longer be lost and it carries on to the next levels.
+    public void KeepSpell(string spellName)
+    {
+        keptSpells.Add(spellName);
+    }
+
+    public bool IsKept(string spellName)
+    {
+        return keptSpells.Contains(spellName);
+    }
+
+    // The name of the spell in this slot (0, 1 or 2), or "" if there is none or it is still locked.
+    public string SpellNameIfUnlocked(int spellSlot)
+    {
+        if (spellSlot < 0 || spellSlot >= spellNames.Length || !spellUnlocked[spellSlot])
+        {
+            return "";
+        }
+        return spellNames[spellSlot];
+    }
+
+    // Which slot (0, 1 or 2) holds this spell, or -1.
+    public int SlotOf(string spellName)
+    {
+        for (int loopIndex = 0; loopIndex < spellNames.Length; loopIndex++)
+        {
+            if (spellNames[loopIndex] == spellName)
+            {
+                return loopIndex;
+            }
+        }
+        return -1;
+    }
 
     // Called by a creature when it is defeated.
     public void CreatureDefeated(string creatureType)
@@ -25,6 +87,7 @@ public class SpellTracker : MonoBehaviour
                 else
                 {
                     spellUnlocked[loopIndex] = true;
+                    foundSecrets.Add(spellNames[loopIndex]);
                     Debug.Log("Spell stolen: " + spellNames[loopIndex] + " from " + creatureType + "!");
                 }
             }
@@ -39,6 +102,7 @@ public class SpellTracker : MonoBehaviour
             if (spellNames[loopIndex] == spellName)
             {
                 spellUnlocked[loopIndex] = true;
+                foundSecrets.Add(spellName);
                 selectedIndex = loopIndex;
                 Debug.Log("Spell unlocked: " + spellName);
                 return true;
@@ -50,6 +114,10 @@ public class SpellTracker : MonoBehaviour
     // Called when the player loses a spell (health too low).
     public void LockSpell(string spellName)
     {
+        if (keptSpells.Contains(spellName))
+        {
+            return;   // won for good, it cannot be lost any more
+        }
         for (int loopIndex = 0; loopIndex < spellNames.Length; loopIndex++)
         {
             if (spellNames[loopIndex] == spellName)
@@ -129,12 +197,38 @@ public class SpellTracker : MonoBehaviour
         Debug.Log("Selected spell: " + spellNames[selectedIndex]);
     }
 
+    // True for a secret spell the player has not found yet, so the list leaves it out.
+    private bool IsHiddenSecret(int spellSlot)
+    {
+        string spellName = spellNames[spellSlot];
+        if (foundSecrets.Contains(spellName))
+        {
+            return false;
+        }
+        foreach (string secretName in secretSpells)
+        {
+            if (secretName == spellName)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void OnGUI()
     {
-        GUI.skin.label.fontSize = 28;
+        // big enough to read on any screen, with an outline and a dark panel (see ScreenText)
+        int spellSize = ScreenText.SizeFor(0.04f);
+        float screenMargin = Screen.height * 0.025f;
+        float lineHeight = spellSize * 1.55f;
+        int lineNumber = 0;
 
         for (int loopIndex = 0; loopIndex < spellNames.Length; loopIndex++)
         {
+            if (IsHiddenSecret(loopIndex))
+            {
+                continue;   // a secret nobody has found yet
+            }
             string linePrefix = "";
             if (loopIndex == selectedIndex)
             {
@@ -148,7 +242,58 @@ public class SpellTracker : MonoBehaviour
             }
 
             string labelText = linePrefix + spellNames[loopIndex] + " " + spellStatus;
-            GUI.Label(new Rect(20, 20 + loopIndex * 35, 500, 35), labelText);
+            Color lineColor = new Color(0.75f, 0.75f, 0.75f);
+            if (spellUnlocked[loopIndex])
+            {
+                lineColor = Color.white;
+            }
+            if (loopIndex == selectedIndex)
+            {
+                lineColor = new Color(1f, 0.85f, 0.3f);
+            }
+            Rect lineArea = new Rect(screenMargin, screenMargin + lineNumber * lineHeight, Screen.width * 0.5f, lineHeight);
+            ScreenText.Draw(lineArea, labelText, spellSize, TextAnchor.MiddleLeft, lineColor, true);
+            lineNumber++;
+        }
+    }
+
+    public int SpellCount => Mathf.Min(spellNames.Length, spellUnlocked.Length);
+
+    public string GetSpellName(int slot)
+    {
+        if (slot < 0 || slot >= spellNames.Length)
+        {
+            return "";
+        }
+        return spellNames[slot];
+    }
+
+    public bool IsSpellUnlocked(int slot)
+    {
+        return slot >= 0 && slot < spellUnlocked.Length && spellUnlocked[slot];
+    }
+
+    // Used by the pause menu debug panel to toggle any spell on or off (even kept or secret spells).
+    public void SetSpellUnlockedDebug(int slot, bool unlocked)
+    {
+        if (slot < 0 || slot >= SpellCount)
+        {
+            return;
+        }
+        string spellName = spellNames[slot];
+        spellUnlocked[slot] = unlocked;
+        if (unlocked)
+        {
+            foundSecrets.Add(spellName);
+            selectedIndex = slot;
+        }
+        else
+        {
+            keptSpells.Remove(spellName);
+            if (HasAnyUnlocked() && !spellUnlocked[selectedIndex])
+            {
+                SelectNextSpell(1);
+            }
         }
     }
 }

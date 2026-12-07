@@ -21,10 +21,35 @@ public class MeleeAttack : MonoBehaviour
     public float pauseAfterHit = 0f;
 
     [Header("Player only")]
-    [Tooltip("Attack with J or the right mouse button.")]
+    [Tooltip("Attack with V or the left mouse button.")]
     public bool useKeyboard = false;
 
+    [Tooltip("Hit low, along the ground in front of the feet (the player sets this while crouching).")]
+    public bool attackLow = false;
+
+    [Header("Wand (the mage)")]
+    [Tooltip("Instead of hitting close up, shoot a magic bolt from the wand tip (the WandTip bone).")]
+    public bool shootBolt = false;
+    public float boltSpeed = 9f;
+    [Tooltip("How far the bolt flies before it fizzles out.")]
+    public float boltRange = 4.5f;
+    public Color boltColor = new Color(0.8f, 0.5f, 1f, 1f);
+    [Tooltip("When he stands, the bolt flies at least this high above his feet, so it passes over small creatures. He has to crouch to hit them.")]
+    public float standingShotHeight = 0.58f;
+
+    [Header("Melee Audio")]
+    [SerializeField] private AudioSource attackAudioSource;
+    [Tooltip("Sound played when the swing starts.")]
+    [SerializeField] private AudioClip swingClip;
+    [Tooltip("Optional impact sound played when the swing hits a target.")]
+    [SerializeField] private AudioClip hitClip;
+    [SerializeField, Range(0f, 1f)] private float attackVolume = 1f;
+
     public bool IsAttacking { get; private set; }
+
+    // The player cannot start a staff attack or a spell before this time.
+    // Spells use it too, so switching between the staff and a spell is no faster than one of them.
+    public float BusyUntil { get; private set; }
 
     Health myHealth;
     CharacterLooks myLooks;
@@ -34,6 +59,10 @@ public class MeleeAttack : MonoBehaviour
     {
         myHealth = GetComponent<Health>();
         myLooks = GetComponent<CharacterLooks>();
+        if (attackAudioSource == null)
+        {
+            attackAudioSource = GetComponent<AudioSource>();
+        }
     }
 
     void Update()
@@ -44,8 +73,8 @@ public class MeleeAttack : MonoBehaviour
         }
         Keyboard keyboardInput = Keyboard.current;
         Mouse mouseInput = Mouse.current;
-        bool attackPressed = (keyboardInput != null && keyboardInput.jKey.wasPressedThisFrame) ||
-                             (mouseInput != null && mouseInput.rightButton.wasPressedThisFrame);
+        bool attackPressed = (keyboardInput != null && keyboardInput.vKey.wasPressedThisFrame) ||
+                             (mouseInput != null && mouseInput.leftButton.wasPressedThisFrame);
         if (attackPressed)
         {
             TryAttack();
@@ -55,21 +84,35 @@ public class MeleeAttack : MonoBehaviour
     // Starts an attack if the cooldown is over. Returns true if it started.
     public bool TryAttack()
     {
-        if (Time.time < nextAttackTime || IsAttacking)
+        if (Time.time < nextAttackTime || IsAttacking || !FreeToAct())
         {
             return false;
         }
-        if (myHealth != null && (myHealth.IsDefeated || myHealth.IsHeld))
+        if (myHealth != null && (myHealth.IsDefeated || myHealth.IsHeld || myHealth.IsStunned))
         {
             return false;
         }
         nextAttackTime = Time.time + cooldown;
+        BusyFor(cooldown);
         if (myLooks != null)
         {
             myLooks.PlayAttack();
         }
+        PlaySound(swingClip);
         StartCoroutine(SwingLands());
         return true;
+    }
+
+    // True when no staff attack or spell is still going.
+    public bool FreeToAct()
+    {
+        return Time.time >= BusyUntil;
+    }
+
+    // Blocks new staff attacks and spells for a number of seconds (spells call this when cast).
+    public void BusyFor(float busySeconds)
+    {
+        BusyUntil = Mathf.Max(BusyUntil, Time.time + busySeconds);
     }
 
     float FacingDirection()
@@ -85,21 +128,38 @@ public class MeleeAttack : MonoBehaviour
     {
         IsAttacking = pauseAfterHit > 0f;
         yield return new WaitForSeconds(hitDelay);
-        if (myHealth == null || !myHealth.IsDefeated)
+        if (shootBolt && (myHealth == null || !myHealth.IsDefeated))
+        {
+            ShootWandBolt();
+        }
+        else if (myHealth == null || !myHealth.IsDefeated)
         {
             Team myTeam = myHealth != null ? myHealth.team : Team.Neutral;
             Bounds myBox = myHealth != null ? myHealth.BodyBounds() : new Bounds(transform.position, Vector3.one * 0.5f);
             float facingDirection = FacingDirection();
             Vector2 hitCenter = new Vector2(myBox.center.x + facingDirection * (myBox.extents.x + reach / 2f), myBox.center.y);
             Vector2 hitSize = new Vector2(reach, myBox.size.y);
+            if (attackLow)
+            {
+                // a low sweep: from just below the feet to a little above them, reaching a bit further
+                float sweepReach = reach * 1.3f;
+                hitCenter = new Vector2(myBox.center.x + facingDirection * (myBox.extents.x + sweepReach / 2f), myBox.min.y + 0.1f);
+                hitSize = new Vector2(sweepReach, 0.35f);
+            }
             HashSet<Health> alreadyHit = new HashSet<Health>();
+            bool landedHit = false;
             foreach (Collider2D touchedCollider in Physics2D.OverlapBoxAll(hitCenter, hitSize, 0f))
             {
                 Health touchedHealth = touchedCollider.GetComponentInParent<Health>();
                 if (touchedHealth != null && touchedHealth != myHealth && alreadyHit.Add(touchedHealth))
                 {
                     touchedHealth.TakeDamage(damage, damageType, myTeam);
+                    landedHit = true;
                 }
+            }
+            if (landedHit)
+            {
+                PlaySound(hitClip);
             }
         }
         if (pauseAfterHit > 0f)
@@ -107,5 +167,42 @@ public class MeleeAttack : MonoBehaviour
             yield return new WaitForSeconds(pauseAfterHit);
         }
         IsAttacking = false;
+    }
+
+    // The wand shot: a bolt leaves the wand tip (or the front of the body if there is no wand).
+    void ShootWandBolt()
+    {
+        Team myTeam = myHealth != null ? myHealth.team : Team.Neutral;
+        float facingDirection = FacingDirection();
+        Transform wandTip = WandBolt.FindWandTip(transform);
+        Vector3 startSpot = transform.position + new Vector3(0.3f * facingDirection, 0.1f, 0f);
+        if (wandTip != null)
+        {
+            startSpot = wandTip.position;
+        }
+        SpriteRenderer mySprite = GetComponent<SpriteRenderer>();
+        int sortingLayer = mySprite != null ? mySprite.sortingLayerID : 0;
+        int sortingOrder = mySprite != null ? mySprite.sortingOrder + 6 : 6;
+        // the bolt only hits what is at its own height; standing, it flies high enough to pass over
+        // short creatures, so he has to crouch to hit them
+        PlayerMovement playerMove = GetComponent<PlayerMovement>();
+        if (playerMove != null && !playerMove.IsCrouching && myHealth != null)
+        {
+            float lowestBolt = myHealth.BodyBounds().min.y + standingShotHeight;
+            if (startSpot.y < lowestBolt)
+            {
+                startSpot.y = lowestBolt;
+            }
+        }
+        WandBolt.Shoot(startSpot, facingDirection, boltSpeed, boltRange, damage, damageType, myTeam, boltColor, sortingLayer, sortingOrder, startSpot.y, startSpot.x);
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (attackAudioSource != null && clip != null)
+        {
+            attackAudioSource.pitch = 1f;
+            attackAudioSource.PlayOneShot(clip, attackVolume);
+        }
     }
 }

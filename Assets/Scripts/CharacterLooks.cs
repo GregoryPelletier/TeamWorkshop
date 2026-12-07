@@ -24,6 +24,9 @@ public class CharacterLooks : MonoBehaviour
     public string defeatAnimation = "die";
     [Tooltip("A state to go back to after an attack (the player). Leave empty if the Animator does this itself.")]
     public string idleAnimation = "";
+    [Tooltip("The player only: the attack played while crouching, and the state to go back to after it.")]
+    public string crouchAttackAnimation = "CrouchShootAnim";
+    public string crouchAnimation = "CrouchAnim";
     [Tooltip("A true/false Animator setting that is on while walking.")]
     public string walkingSetting = "isWalking";
 
@@ -39,6 +42,8 @@ public class CharacterLooks : MonoBehaviour
     public Color hurtColor = new Color(1f, 0.45f, 0.45f);
     [Tooltip("Shake a little when hit (a cage).")]
     public bool shakeWhenHurt = false;
+    [Tooltip("Seconds before a hit can make this flinch again (play its hurt animation). Hits in between only flash it, and a hit never stops an attack that has started, so it cannot be kept stunned.")]
+    public float flinchCooldown = 1.5f;
 
     [Header("Shield (shown while the Health's shield is up)")]
     public Sprite[] shieldFrames;
@@ -70,9 +75,12 @@ public class CharacterLooks : MonoBehaviour
     SpriteRenderer spriteRenderer;
     SpriteRenderer shieldSprite;
     Material fillMaterial;
+    Renderer fillModel;   // the 3D model being filled, if there is one (its own height is used)
     Color normalColor = Color.white;
     bool facingRight = true;
     float hurtTimer;
+    float nextFlinchTime;
+    float attackStartTime = -100f;
     float shakeTimer;
     Vector3 shakeHome;
     float shownRedAmount;
@@ -98,6 +106,13 @@ public class CharacterLooks : MonoBehaviour
                 fillMaterial = spriteRenderer.material;
             }
         }
+        // a 3D model (the AnimeBoy mage) fills with red instead of the hidden sprite
+        SkinnedMeshRenderer modelRenderer = GetComponentInChildren<SkinnedMeshRenderer>();
+        if (showRedFill && modelRenderer != null && modelRenderer.enabled && modelRenderer.material.HasProperty("_FillLevel"))
+        {
+            fillMaterial = modelRenderer.material;
+            fillModel = modelRenderer;
+        }
         facingRight = !IsFacingLeftNow();
         PlayFrames(idleFrames, true);
     }
@@ -113,6 +128,7 @@ public class CharacterLooks : MonoBehaviour
             myHealth.WasHurt += WhenHurt;
             myHealth.WasBlocked += WhenBlocked;
             myHealth.WasDefeated += WhenDefeated;
+            myHealth.WasRevived += WhenRevived;
         }
     }
 
@@ -123,6 +139,7 @@ public class CharacterLooks : MonoBehaviour
             myHealth.WasHurt -= WhenHurt;
             myHealth.WasBlocked -= WhenBlocked;
             myHealth.WasDefeated -= WhenDefeated;
+            myHealth.WasRevived -= WhenRevived;
         }
     }
 
@@ -206,17 +223,37 @@ public class CharacterLooks : MonoBehaviour
 
     public void PlayAttack()
     {
-        if (attackAnimations != null && attackAnimations.Length > 0)
+        if (IsCrouchingNow() && HasState(crouchAttackAnimation))
+        {
+            PlayNamed(crouchAttackAnimation);   // shoots from one knee
+        }
+        else if (attackAnimations != null && attackAnimations.Length > 0)
         {
             PlayNamed(attackAnimations[attackNumber % attackAnimations.Length]);
             attackNumber = attackNumber + 1;
         }
+        attackStartTime = Time.time;
         PlayFrames(attackFrames, false);
     }
 
     public void PlayCast()
     {
         PlayNamed(castAnimation);
+    }
+
+    bool IsCrouchingNow()
+    {
+        PlayerMovement playerMover = GetComponent<PlayerMovement>();
+        return playerMover != null && playerMover.IsCrouching;
+    }
+
+    bool HasState(string stateName)
+    {
+        if (modelAnimator == null || string.IsNullOrEmpty(stateName) || modelAnimator.runtimeAnimatorController == null)
+        {
+            return false;
+        }
+        return modelAnimator.HasState(0, Animator.StringToHash(stateName));
     }
 
     bool HasSetting(string settingName, AnimatorControllerParameterType settingType)
@@ -269,7 +306,14 @@ public class CharacterLooks : MonoBehaviour
         yield return new WaitForSeconds(Mathf.Clamp(animationLength, 0.2f, 1.2f));
         if (myHealth == null || !myHealth.IsDefeated)
         {
-            modelAnimator.Play(idleAnimation, 0, 0f);
+            if (IsCrouchingNow() && HasState(crouchAnimation))
+            {
+                modelAnimator.Play(crouchAnimation, 0, 1f);   // still holding down: stay on one knee
+            }
+            else
+            {
+                modelAnimator.Play(idleAnimation, 0, 0f);
+            }
         }
         backToIdle = null;
     }
@@ -334,6 +378,13 @@ public class CharacterLooks : MonoBehaviour
         {
             return;
         }
+        // only the colour flash: still flinching from the last hit, or in the middle of an attack
+        bool isAttacking = Time.time - attackStartTime < 0.6f;
+        if (Time.time < nextFlinchTime || isAttacking)
+        {
+            return;
+        }
+        nextFlinchTime = Time.time + flinchCooldown;
         PlayNamed(hurtAnimation);
         if (hurtFrames != null && hurtFrames.Length > 0 && currentFrames != attackFrames)
         {
@@ -356,6 +407,25 @@ public class CharacterLooks : MonoBehaviour
         UpdateHurtLook();
         UpdateShield();
         UpdateRedFill();
+        UpdateStunned();
+    }
+
+    // A 3D model stands frozen still while it is stunned (Frost Shatter or Root Crush).
+    void UpdateStunned()
+    {
+        if (modelAnimator == null || myHealth == null || myHealth.team == Team.Player)
+        {
+            return;
+        }
+        float wantedSpeed = 1f;
+        if (myHealth.IsStunned)
+        {
+            wantedSpeed = 0f;
+        }
+        if (modelAnimator.speed != wantedSpeed)
+        {
+            modelAnimator.speed = wantedSpeed;
+        }
     }
 
     void UpdateHurtLook()
@@ -447,6 +517,31 @@ public class CharacterLooks : MonoBehaviour
         StartCoroutine(GoAway());
     }
 
+    // Health brought it back: show it alive again, standing and at full colour.
+    void WhenRevived()
+    {
+        StopAllCoroutines();
+        backToIdle = null;
+        hurtTimer = 0f;
+        if (turnOffColliders)
+        {
+            foreach (Collider2D oneCollider in GetComponentsInChildren<Collider2D>(true))
+            {
+                oneCollider.enabled = true;
+            }
+        }
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.color = normalColor;
+        }
+        if (modelAnimator != null)
+        {
+            modelAnimator.Rebind();
+            modelAnimator.Update(0f);
+        }
+        PlayFrames(idleFrames, true);
+    }
+
     IEnumerator GoAway()
     {
         transform.position = shakeTimer > 0f ? shakeHome : transform.position;
@@ -511,6 +606,10 @@ public class CharacterLooks : MonoBehaviour
         float wantedRedAmount = myHealth.IsDefeated ? 1f : 1f - myHealth.HealthShare();
         shownRedAmount = Mathf.MoveTowards(shownRedAmount, wantedRedAmount, fillSpeed * Time.deltaTime);
         Bounds bodyBounds = myHealth.BodyBounds();
+        if (fillModel != null)
+        {
+            bodyBounds = fillModel.bounds;
+        }
         float feetHeight = bodyBounds.min.y - 0.05f;
         float headTop = bodyBounds.max.y + 0.05f;
         float fillHeight = shownRedAmount <= 0f ? -10000f : Mathf.Lerp(feetHeight, headTop, shownRedAmount);
@@ -525,18 +624,25 @@ public class CharacterLooks : MonoBehaviour
         }
         if (myHealth != null && showHealthNumber)
         {
-            GUIStyle smallText = new GUIStyle(GUI.skin.label) { fontSize = 14 };
-            GUI.Label(new Rect(20f, Screen.height - 40f, 300f, 22f), "Health " + myHealth.CurrentHealth + " / " + myHealth.maxHealth, smallText);
+            // the player's health in the bottom left corner, red when it is low
+            int healthSize = ScreenText.SizeFor(0.045f);
+            float screenMargin = Screen.height * 0.025f;
+            Color healthColor = myHealth.HealthShare() <= 0.34f ? new Color(1f, 0.35f, 0.35f) : Color.white;
+            Rect healthArea = new Rect(screenMargin, Screen.height - screenMargin - healthSize * 1.4f, Screen.width * 0.5f, healthSize * 1.4f);
+            ScreenText.Draw(healthArea, "Health " + myHealth.CurrentHealth + " / " + myHealth.maxHealth, healthSize, TextAnchor.LowerLeft, healthColor, true);
             if (myHealth.IsDefeated)
             {
-                GUIStyle bigText = new GUIStyle(GUI.skin.label) { fontSize = 36, alignment = TextAnchor.MiddleCenter };
-                GUI.Label(new Rect(0f, Screen.height / 2f - 30f, Screen.width, 60f), "Defeated", bigText);
+                int defeatedSize = ScreenText.SizeFor(0.1f);
+                Rect defeatedArea = new Rect(0f, Screen.height * 0.4f, Screen.width, defeatedSize * 1.5f);
+                ScreenText.Draw(defeatedArea, "Defeated", defeatedSize, TextAnchor.MiddleCenter, new Color(1f, 0.3f, 0.3f), true);
             }
         }
         if (showMessages && GameMessage.TimeLeft > 0f)
         {
-            GUIStyle messageText = new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
-            GUI.Label(new Rect(0f, 100f, Screen.width, 40f), GameMessage.Text, messageText);
+            // messages across the upper middle of the screen, in a soft yellow
+            int messageSize = ScreenText.SizeFor(0.042f);
+            Rect messageArea = new Rect(0f, Screen.height * 0.26f, Screen.width, messageSize * 1.6f);
+            ScreenText.Draw(messageArea, GameMessage.Text, messageSize, TextAnchor.MiddleCenter, new Color(1f, 0.93f, 0.55f), true);
         }
     }
 
@@ -553,8 +659,8 @@ public class CharacterLooks : MonoBehaviour
         {
             return;
         }
-        float barWidth = 50f;
-        float barHeight = 6f;
+        float barWidth = Mathf.Max(50f, Screen.height * 0.07f);
+        float barHeight = Mathf.Max(6f, Screen.height * 0.011f);
         Rect backRect = new Rect(barPoint.x - barWidth / 2f, Screen.height - barPoint.y - barHeight, barWidth, barHeight);
         GUI.color = Color.black;
         GUI.DrawTexture(backRect, Texture2D.whiteTexture);
