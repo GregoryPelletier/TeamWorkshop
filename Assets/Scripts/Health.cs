@@ -60,6 +60,8 @@ public class Health : MonoBehaviour
     public DamageType shieldBrokenBy = DamageType.Water;
     [Tooltip("Seconds the shield stays down.")]
     public float shieldDownTime = 6f;
+    [Tooltip("When ticked, every hit of the breaking type restarts the shield timer. When not ticked, the shield comes back on time no matter how many more hits it takes.")]
+    public bool shieldTimerResets = true;
     [Tooltip("A locked cage: no attack can hurt it. It only opens with the boss key (see CageLock).")]
     public bool lockedWithKey = false;
     [Tooltip("Something locked inside this (a boss in a cage): it cannot move, attack or be hurt until this is destroyed.")]
@@ -259,7 +261,7 @@ public class Health : MonoBehaviour
         }
         if (hasShield)
         {
-            if (damageType == shieldBrokenBy)
+            if (damageType == shieldBrokenBy && (shieldTimerResets || ShieldUp()))
             {
                 shieldDownUntil = Time.time + shieldDownTime;
             }

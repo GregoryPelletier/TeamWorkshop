@@ -14,6 +14,8 @@ public class BossShieldLook : MonoBehaviour
     public ShieldStyle shieldStyle = ShieldStyle.Bone;
     [Tooltip("How much bigger than the boss's height the ring is.")]
     public float ringSize = 1.3f;
+    [Tooltip("Size the ring to the hit box instead of the picture (for pictures with lots of empty space around the creature).")]
+    public bool fitToHitBox = false;
     [Tooltip("Shown when the shield breaks.")]
     public string messageWhenBroken = "The shield breaks! Hit the boss now!";
     [Tooltip("Shown when the shield comes back.")]
@@ -91,7 +93,7 @@ public class BossShieldLook : MonoBehaviour
     void PlaceRing()
     {
         Bounds bodyBox = bossHealth.BodyBounds();
-        if (modelRenderer != null && modelRenderer != ringRenderer)
+        if (!fitToHitBox && modelRenderer != null && modelRenderer != ringRenderer)
         {
             bodyBox = modelRenderer.bounds;
         }

@@ -7,11 +7,15 @@ public class Fireball : MonoBehaviour
     public float damage = 10f;
     public float lifetime = 3f;   // auto-destroy so stray fireballs never pile up
 
+    // Set by SpellUpgrade when the player earns the Fireball upgrade in the castle: bigger and stronger fireballs.
+    public static float upgradeScale = 1f;
+
     // Called by the caster right after Instantiate.
     public void Init(Vector2 flyDirection)
     {
         var fireballBody = GetComponent<Rigidbody2D>();
         fireballBody.linearVelocity = flyDirection.normalized * speed;   // Unity 6. Older versions: fireballBody.velocity
+        transform.localScale *= Mathf.Lerp(1f, upgradeScale, 0.6f);
 
         // flip the sprite if the fireball is going left
         if (flyDirection.x < 0f)
@@ -39,7 +43,7 @@ public class Fireball : MonoBehaviour
             {
                 return;
             }
-            hitHealth.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(damage)), DamageType.Fire, Team.Player);
+            hitHealth.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(damage * upgradeScale)), DamageType.Fire, Team.Player);
             Destroy(gameObject);   // fireball is used up on impact
             return;
         }
