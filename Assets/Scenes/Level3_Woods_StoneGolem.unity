@@ -2949,6 +2949,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
@@ -9129,6 +9130,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
@@ -119732,6 +119734,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
@@ -121289,6 +121292,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
@@ -121860,6 +121864,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
@@ -126358,6 +126363,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
@@ -127777,6 +127783,7 @@ MonoBehaviour:
   hasShield: 1
   shieldBrokenBy: 3
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
@@ -127848,6 +127855,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossShieldLook
   shieldStyle: 2
   ringSize: 1.3
+  fitToHitBox: 0
   messageWhenBroken: The stone shield cracks apart! Hit him now!
   messageWhenBack: The shield is back!
 --- !u!114 &1301543382
@@ -129420,6 +129428,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 1
   holding: {fileID: 1301543378}
   makeHitBox: 0
@@ -131486,6 +131495,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
@@ -131725,6 +131735,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
@@ -133906,7 +133917,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelChanger
   startWhen: 0
-  nextSceneName: Dragons Toll
+  nextSceneName: Level4_castle
   fadeSeconds: 0.75
   bossToDefeat: {fileID: 1301543378}
   lockedMessage: Defeat the boss to move on.
@@ -136960,6 +136971,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
@@ -137494,6 +137506,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
@@ -138314,6 +138327,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
@@ -138461,6 +138475,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1
@@ -138983,6 +138998,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 1

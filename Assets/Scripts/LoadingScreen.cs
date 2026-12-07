@@ -146,7 +146,7 @@ public class LoadingScreen : MonoBehaviour
         barBgRect.sizeDelta = Vector2.zero;
 
         // Bar fill area
-        GameObject fillAreaObj = new GameObject("FillArea");
+        GameObject fillAreaObj = new GameObject("FillArea", typeof(RectTransform));
         fillAreaObj.transform.SetParent(sliderObj.transform, false);
         RectTransform fillAreaRect = fillAreaObj.GetComponent<RectTransform>();
         fillAreaRect.anchorMin = Vector2.zero;
