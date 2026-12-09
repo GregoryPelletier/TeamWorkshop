@@ -42,6 +42,11 @@ public class DragonBoss : MonoBehaviour
     public float flamesPerSecond = 14f;
     public float breathSweep = 25f;
 
+    [Tooltip("Seconds of the bite before the fireballs fly out (so they leave the open mouth).")]
+    public float biteSeconds = 0.3f;
+    [Tooltip("Seconds the dragon roars when it first sees the mage.")]
+    public float roarSeconds = 1.8f;
+
     [Header("Flying (below half health)")]
     public float flyHeight = 3.2f;
     public float flySeconds = 6f;
@@ -63,7 +68,52 @@ public class DragonBoss : MonoBehaviour
     {
         get
         {
-            return dragonStep == DragonStep.BreathWarning || dragonStep == DragonStep.Breathing || dragonStep == DragonStep.Spitting;
+            return dragonStep == DragonStep.BreathWarning || dragonStep == DragonStep.Breathing;
+        }
+    }
+    // rearing back before the fire (the warning)
+    public bool IsBreathWarning
+    {
+        get
+        {
+            return dragonStep == DragonStep.BreathWarning;
+        }
+    }
+    // fire is coming out right now
+    public bool IsBreathingFire
+    {
+        get
+        {
+            return dragonStep == DragonStep.Breathing;
+        }
+    }
+    public bool IsSpitting
+    {
+        get
+        {
+            return dragonStep == DragonStep.Spitting;
+        }
+    }
+    public bool IsRoaring
+    {
+        get
+        {
+            return Time.time < roarUntil;
+        }
+    }
+    // the last part of a flight, coming back down
+    public bool IsLanding
+    {
+        get
+        {
+            return dragonStep == DragonStep.Flying && stepUntil - Time.time <= landingSeconds;
+        }
+    }
+    public float BreathWarningSeconds
+    {
+        get
+        {
+            return breathWarning;
         }
     }
     public bool IsFlying
@@ -91,6 +141,8 @@ public class DragonBoss : MonoBehaviour
     float idleAt = -1f;
     Vector3 slumpSpot;
     float winTime;
+    float roarUntil = -1f;
+    const float landingSeconds = 0.6f;
 
     void Start()
     {
@@ -115,6 +167,12 @@ public class DragonBoss : MonoBehaviour
     {
         if (dragonStep == DragonStep.Beaten)
         {
+            // beaten in the air: it drops to the ground instead of jumping there
+            if (transform.position.y > groundSpot.y)
+            {
+                float fallY = Mathf.MoveTowards(transform.position.y, groundSpot.y, Time.deltaTime * 6f);
+                transform.position = new Vector3(transform.position.x, fallY, transform.position.z);
+            }
             if (slumpWhenBeaten && modelRoot != null && modelRoot != transform)
             {
                 modelRoot.localPosition = Vector3.MoveTowards(modelRoot.localPosition, slumpSpot, Time.deltaTime * 1.2f);
@@ -140,8 +198,9 @@ public class DragonBoss : MonoBehaviour
             {
                 GameMessage.Show("The dragon roars! This is the fight of your life!", 4f);
                 PlayAnimation(roarAnimation);
-                StartResting(2f);
-                idleAt = Time.time + 2.5f;
+                roarUntil = Time.time + roarSeconds;
+                StartResting(roarSeconds + 0.4f);
+                idleAt = Time.time + roarSeconds + 0.5f;
             }
             return;
         }
@@ -168,6 +227,13 @@ public class DragonBoss : MonoBehaviour
                 StartResting(restBetweenAttacks);
             }
         }
+        else if (dragonStep == DragonStep.Spitting && Time.time >= stepUntil)
+        {
+            // the mouth is open now: out come the fireballs
+            SpitFireballs();
+            StartResting(restBetweenAttacks);
+            idleAt = Time.time + 1.2f;
+        }
         else if (dragonStep == DragonStep.Flying)
         {
             FlyAndRainFire();
@@ -190,10 +256,11 @@ public class DragonBoss : MonoBehaviour
         }
         if (attackCount % 3 == 0 && bigFireball != null)
         {
-            SpitFireballs();
-            StartResting(restBetweenAttacks);
+            // the bite starts first; the fireballs come out when its mouth is open
+            dragonStep = DragonStep.Spitting;
+            stepUntil = Time.time + biteSeconds;
+            lastSpitTime = Time.time;
             PlayAnimation(spitAnimation);
-            idleAt = Time.time + 1.5f;
             return;
         }
         dragonStep = DragonStep.BreathWarning;
@@ -228,7 +295,6 @@ public class DragonBoss : MonoBehaviour
 
     void SpitFireballs()
     {
-        lastSpitTime = Time.time;
         Vector3 fireStart = mouthSpot != null ? mouthSpot.position : transform.position;
         Vector2 toPlayer = ((playerTransform.position + Vector3.up * 0.5f) - fireStart).normalized;
         for (int ballIndex = -1; ballIndex <= 1; ballIndex++)
@@ -286,7 +352,6 @@ public class DragonBoss : MonoBehaviour
     {
         dragonStep = DragonStep.Beaten;
         winTime = Time.time;
-        transform.position = new Vector3(transform.position.x, groundSpot.y, transform.position.z);
         CastleLight.BrightenAll();
         GameMessage.Show(winMessage, 8f);
         PlayAnimation(beatenAnimation);

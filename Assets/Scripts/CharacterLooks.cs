@@ -629,7 +629,11 @@ public class CharacterLooks : MonoBehaviour
             float screenMargin = Screen.height * 0.025f;
             Color healthColor = myHealth.HealthShare() <= 0.34f ? new Color(1f, 0.35f, 0.35f) : Color.white;
             Rect healthArea = new Rect(screenMargin, Screen.height - screenMargin - healthSize * 1.4f, Screen.width * 0.5f, healthSize * 1.4f);
-            ScreenText.Draw(healthArea, "Health " + myHealth.CurrentHealth + " / " + myHealth.maxHealth, healthSize, TextAnchor.LowerLeft, healthColor, true);
+            // the HUD box shows health now (this text is only used if the HUD is missing)
+            if (!PlayerHud.IsShowing)
+            {
+                ScreenText.Draw(healthArea, "Health " + myHealth.CurrentHealth + " / " + myHealth.maxHealth, healthSize, TextAnchor.LowerLeft, healthColor, true);
+            }
             if (myHealth.IsDefeated)
             {
                 int defeatedSize = ScreenText.SizeFor(0.1f);

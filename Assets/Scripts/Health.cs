@@ -240,10 +240,6 @@ public class Health : MonoBehaviour
         {
             return false;
         }
-        if (team == Team.Player && playerInvincible)
-        {
-            return false;
-        }
         if (lockedWithKey)
         {
             Blocked();
@@ -278,7 +274,12 @@ public class Health : MonoBehaviour
         {
             WasHurt();
         }
-        if (CurrentHealth <= 0)
+        if (CurrentHealth <= 0 && team == Team.Player && playerInvincible)
+        {
+            // invincible: the health bar still shows what the hits took, but the player cannot be beaten
+            CurrentHealth = 0;
+        }
+        else if (CurrentHealth <= 0)
         {
             Defeat();
         }
@@ -325,6 +326,19 @@ public class Health : MonoBehaviour
             damageOwed = 0f;
             CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + healAmount);
         }
+    }
+
+    // Adds health (from a heart pickup), never over the max. Returns how much was really added.
+    public int GainHealth(int healthAmount)
+    {
+        if (IsDefeated)
+        {
+            return 0;
+        }
+        int healthBefore = CurrentHealth;
+        CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + healthAmount);
+        damageOwed = 0f;
+        return CurrentHealth - healthBefore;
     }
 
     // Brings this back at full health where it started, for example a mini boss
@@ -406,6 +420,10 @@ public class Health : MonoBehaviour
             dropWhenDefeated.SetActive(true);
         }
         GameMessage.Show(messageWhenDefeated);
+        if (team == Team.Enemy)
+        {
+            PowerPickup.MaybeDropFrom(this);   // sometimes a mana crystal
+        }
         if (whenDefeated != null)
         {
             whenDefeated.Invoke();

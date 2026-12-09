@@ -233,6 +233,8 @@ MonoBehaviour:
     m_Bits: 8
   jumpClipLength: 0.875
   crouchHeight: 0.6
+  crouchAnimation: CrouchAnim
+  standAnimation: IdleAnim
   audioSource: {fileID: 2989875624409125617}
   footstepClips:
   - {fileID: 8300000, guid: 31155db378921de469b539d42494d813, type: 3}
@@ -268,6 +270,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 0
@@ -336,7 +339,7 @@ MonoBehaviour:
   - AttackDefault1
   - AttackDefault2
   castAnimation: AttackCastBall
-  hurtAnimation: 
+  hurtAnimation: HurtAnim
   defeatAnimation: DeathAnim
   idleAnimation: IdleAnim
   crouchAttackAnimation: CrouchShootAnim
@@ -377,7 +380,7 @@ MonoBehaviour:
   fireballPrefab: {fileID: 3369195110237270493, guid: 7e78633fe7b5d3f4da0e8281111b2bda, type: 3}
   cooldown: 0.6
   castLockTime: 0.6
-  manaCost: 20
+  manaCost: 15
   maxMana: 100
   manaRegenPerSecond: 10
   spawnOffset: {x: 0.35, y: -0.2}

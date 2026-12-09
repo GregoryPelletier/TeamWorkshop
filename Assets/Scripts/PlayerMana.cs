@@ -1,0 +1,164 @@
+using UnityEngine;
+
+// The player's mana: one pool that every spell takes from.
+// It refills slowly over time and from mana crystals (PowerPickup). If a spell costs more than what is left,
+// the spell does not happen: the mana bar flashes red, a fizzle plays and a message says how much is needed.
+// What is left carries on to the next level (LevelChanger calls CarryToNextLevel). Starting a level again
+// after being defeated, or a new game, starts with a full pool.
+// It is added to the player by code (PlayerMana.For), so no level or prefab needs setting up.
+public class PlayerMana : MonoBehaviour
+{
+    public float maxMana = 100f;
+    [Tooltip("Mana back each second (1 / 60 = one mana a minute).")]
+    public float refillPerSecond = 1f / 60f;
+    [Tooltip("Seconds after casting before mana starts to refill.")]
+    public float refillDelay = 1f;
+
+    public float Mana { get; private set; }
+    // the last change, for the HUD: how much (spent is below 0) and when
+    public float LastChange { get; private set; }
+    public float LastChangeTime { get; private set; } = -100f;
+    // when the player last tried a spell without enough mana, for the HUD
+    public float LastShortTime { get; private set; } = -100f;
+
+    static float carriedMana = -1f;
+    float refillAfter;
+    float nextShortMessage;
+
+    // The player's mana pool (made the first time it is asked for).
+    public static PlayerMana For(GameObject playerObject)
+    {
+        PlayerMana playerMana = playerObject.GetComponent<PlayerMana>();
+        if (playerMana == null)
+        {
+            playerMana = playerObject.AddComponent<PlayerMana>();
+        }
+        return playerMana;
+    }
+
+    void Awake()
+    {
+        Mana = maxMana;
+        if (carriedMana >= 0f)
+        {
+            Mana = Mathf.Min(maxMana, carriedMana);
+            carriedMana = -1f;
+        }
+    }
+
+    // Called just before the next level loads, so the mana left comes along.
+    public static void CarryToNextLevel()
+    {
+        PlayerMovement playerMovement = FindAnyObjectByType<PlayerMovement>();
+        if (playerMovement != null)
+        {
+            carriedMana = For(playerMovement.gameObject).Mana;
+        }
+    }
+
+    void Update()
+    {
+        if (Mana < maxMana && Time.time >= refillAfter)
+        {
+            Mana = Mathf.Min(maxMana, Mana + refillPerSecond * Time.deltaTime);
+        }
+    }
+
+    // Takes the mana for a spell. Returns false (and lets the player know) if there is not enough.
+    public bool TrySpend(float manaCost, string spellName)
+    {
+        if (manaCost <= 0f)
+        {
+            return true;
+        }
+        if (Mana < manaCost && Health.playerInvincible)
+        {
+            // invincible: the spell always casts, and the bar still shows the mana going down (to 0 at the least)
+            float manaBefore = Mana;
+            Mana = 0f;
+            refillAfter = Time.time + refillDelay;
+            NoteChange(-Mathf.Max(manaBefore, 0.01f));
+            return true;
+        }
+        if (Mana < manaCost)
+        {
+            LastShortTime = Time.time;
+            if (Time.time >= nextShortMessage)
+            {
+                nextShortMessage = Time.time + 1.5f;
+                GameMessage.Show("Not enough mana for " + spellName + " (needs " + Mathf.RoundToInt(manaCost) + ")", 2f);
+                PlaySound("ManaFizzle", 0.8f);
+            }
+            return false;
+        }
+        Mana -= manaCost;
+        refillAfter = Time.time + refillDelay;
+        NoteChange(-manaCost);
+        return true;
+    }
+
+    // Adds mana (from a crystal). Never goes over the max. Returns how much was really added.
+    public float Gain(float manaAmount)
+    {
+        float manaBefore = Mana;
+        Mana = Mathf.Min(maxMana, Mana + manaAmount);
+        float manaAdded = Mana - manaBefore;
+        if (manaAdded > 0f)
+        {
+            NoteChange(manaAdded);
+        }
+        return manaAdded;
+    }
+
+    void NoteChange(float changeAmount)
+    {
+        // changes close together add up into one number on the HUD
+        if (Time.time - LastChangeTime < 0.6f && Mathf.Sign(changeAmount) == Mathf.Sign(LastChange))
+        {
+            LastChange += changeAmount;
+        }
+        else
+        {
+            LastChange = changeAmount;
+        }
+        LastChangeTime = Time.time;
+    }
+
+    // What a spell costs, read from its caster on the player (0 if this level does not have it).
+    public float CostOf(string spellName)
+    {
+        if (spellName == "Fireball")
+        {
+            FireballCaster fireballCaster = GetComponent<FireballCaster>();
+            return fireballCaster != null ? fireballCaster.manaCost : 0f;
+        }
+        if (spellName == "Thunderstorm" || spellName == "Rain")
+        {
+            RainCaster rainCaster = GetComponent<RainCaster>();
+            return rainCaster != null ? rainCaster.manaCost : 0f;
+        }
+        if (spellName == "Frost Shatter")
+        {
+            FrostCaster frostCaster = GetComponent<FrostCaster>();
+            return frostCaster != null ? frostCaster.manaCost : 0f;
+        }
+        if (spellName == "Root Crush")
+        {
+            RootCaster rootCaster = GetComponent<RootCaster>();
+            return rootCaster != null ? rootCaster.manaCost : 0f;
+        }
+        return 0f;
+    }
+
+    // Plays a short sound from Assets/Resources/Sounds at the sound effects volume.
+    public static void PlaySound(string soundName, float soundVolume)
+    {
+        AudioClip soundClip = Resources.Load<AudioClip>("Sounds/" + soundName);
+        Camera mainCamera = Camera.main;
+        if (soundClip == null || mainCamera == null)
+        {
+            return;
+        }
+        AudioSource.PlayClipAtPoint(soundClip, mainCamera.transform.position, soundVolume * SFXVolumeManager.CurrentVolume);
+    }
+}

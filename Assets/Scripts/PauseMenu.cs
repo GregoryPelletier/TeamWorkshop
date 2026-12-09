@@ -520,6 +520,11 @@ public class PauseMenu : MonoBehaviour
         if (GUI.Button(new Rect(panelLeft, rowTop, panelWidth, rowHeight), invincibleLabel, smallButtonStyle))
         {
             Health.playerInvincible = !Health.playerInvincible;
+            // turning it off with no health left: back to 1 health so the next hit is not a surprise defeat
+            if (!Health.playerInvincible && playerHealth != null && playerHealth.CurrentHealth <= 0)
+            {
+                playerHealth.GainHealth(1);
+            }
         }
         rowTop += rowGap;
         // same as the Ctrl+Alt+X cheat; closes the menu so the "defeated" note shows
@@ -553,7 +558,11 @@ public class PauseMenu : MonoBehaviour
         if (!isPaused)
         {
             Rect hintArea = new Rect(0f, Screen.height * 0.01f, Screen.width - Screen.width * 0.01f, Screen.height * 0.05f);
-            ScreenText.Draw(hintArea, "Esc: Menu", smallSize, TextAnchor.UpperRight, new Color(1f, 1f, 1f, 0.7f), false);
+            // the HUD box shows the Esc hint now (this one is only used if the HUD is missing)
+            if (!PlayerHud.IsShowing)
+            {
+                ScreenText.Draw(hintArea, "Esc: Menu", smallSize, TextAnchor.UpperRight, new Color(1f, 1f, 1f, 0.7f), false);
+            }
             if (Health.playerInvincible)
             {
                 Rect invincibleArea = new Rect(0f, Screen.height * 0.05f, Screen.width - Screen.width * 0.01f, Screen.height * 0.05f);

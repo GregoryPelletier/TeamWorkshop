@@ -39,6 +39,8 @@ public class FrostCaster : MonoBehaviour
     [Tooltip("Checked: plays when the ice shard fires. Unchecked: plays immediately when you press cast.")]
     [SerializeField] private bool playSoundOnSpawn = false;
 
+    [Tooltip("Mana each cast takes from the player's mana (see PlayerMana).")]
+    public float manaCost = 25f;
     float nextCastTime;
     float castDirection = 1f;
     Health casterHealth;
@@ -67,6 +69,10 @@ public class FrostCaster : MonoBehaviour
         // no casting in the middle of a staff attack (stops switching between the two to attack faster)
         MeleeAttack staffAttack = GetComponent<MeleeAttack>();
         if (staffAttack != null && !staffAttack.FreeToAct())
+        {
+            return;
+        }
+        if (!PlayerMana.For(gameObject).TrySpend(manaCost, "Frost Shatter"))
         {
             return;
         }

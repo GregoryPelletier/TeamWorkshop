@@ -9,9 +9,8 @@ public class FireballCaster : MonoBehaviour
     public float cooldown = 0.6f;
     [Tooltip("Seconds after casting before the player can attack with the staff or cast again.")]
     public float castLockTime = 0.6f;
-    public float manaCost = 20f;
-    public float maxMana = 100f;
-    public float manaRegenPerSecond = 10f;
+    [Tooltip("Mana each cast takes from the player's mana (see PlayerMana).")]
+    public float manaCost = 15f;
     public Vector2 spawnOffset = new Vector2(0.6f, 0.2f);
     [Tooltip("Cast with F or the left mouse button. Turn off when SpellInput does the casting.")]
     public bool listenForKeys = true;
@@ -27,14 +26,12 @@ public class FireballCaster : MonoBehaviour
     [Tooltip("Checked: plays when the fireball appears. Unchecked: plays immediately when you press cast.")]
     [SerializeField] private bool playSoundOnSpawn = false;
 
-    public float Mana { get; private set; }
     float nextCastTime;
     float facingDirection = 1f;   // 1 = right, -1 = left
     Animator castAnimator;
 
     void Start()
     {
-        Mana = maxMana;
         castAnimator = GetComponentInChildren<Animator>();   // on the 3D model under the player
         if (audioSource == null)
         {
@@ -68,8 +65,6 @@ public class FireballCaster : MonoBehaviour
             facingDirection = 1f;
         }
 
-        Mana = Mathf.Min(maxMana, Mana + manaRegenPerSecond * Time.deltaTime);
-
         if (!listenForKeys)
         {
             return;
@@ -89,10 +84,6 @@ public class FireballCaster : MonoBehaviour
         {
             return;
         }
-        if (Mana < manaCost)
-        {
-            return;
-        }
         Health casterHealth = GetComponent<Health>();
         if (casterHealth != null && casterHealth.IsDefeated)
         {
@@ -105,7 +96,10 @@ public class FireballCaster : MonoBehaviour
             return;
         }
 
-        Mana -= manaCost;
+        if (!PlayerMana.For(gameObject).TrySpend(manaCost, "Fireball"))
+        {
+            return;
+        }
         nextCastTime = Time.time + cooldown;
         if (staffAttack != null)
         {

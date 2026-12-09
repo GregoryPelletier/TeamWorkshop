@@ -16,10 +16,17 @@ public class PlayerMovement : MonoBehaviour
     private Animator playerAnimator;
     private float moveInput;
 
-    [Tooltip("Hold the down arrow or S to crouch: the player stops, ducks down to this share of its height and attacks low.")]
+    [Tooltip("Hold the down arrow or S to crouch: the player stops, kneels, and its collider shrinks to this share of its height (so it can duck under things) and attacks low.")]
     public float crouchHeight = 0.6f;
+    [Tooltip("The Animator state played while crouching, and the one to go back to when standing up.")]
+    public string crouchAnimation = "CrouchAnim";
+    public string standAnimation = "IdleAnim";
+    private BoxCollider2D bodyBox;
+    private Vector2 standSize;
+    private Vector2 standOffset;
     public bool IsCrouching { get; private set; }
     private MeleeAttack meleeAttack;
+    private PlayerShield playerShield;
 
     [Header("Movement Audio")]
     [SerializeField] private AudioSource audioSource;
@@ -36,8 +43,15 @@ public class PlayerMovement : MonoBehaviour
     {
         playerBody = GetComponent<Rigidbody2D>();
         playerCollider = GetComponent<Collider2D>();
+        bodyBox = GetComponent<BoxCollider2D>();
+        if (bodyBox != null)
+        {
+            standSize = bodyBox.size;
+            standOffset = bodyBox.offset;
+        }
         playerAnimator = GetComponentInChildren<Animator>(); // Finds Animator on AnimeBoy Model
         meleeAttack = GetComponent<MeleeAttack>();
+        playerShield = GetComponent<PlayerShield>();
 
         if (audioSource == null)
         {
@@ -68,7 +82,8 @@ public class PlayerMovement : MonoBehaviour
         {
             SetCrouching(wantCrouch);
         }
-        float walkInput = IsCrouching ? 0f : moveInput;
+        bool shieldHeld = playerShield != null && playerShield.IsUp;
+        float walkInput = (IsCrouching || shieldHeld) ? 0f : moveInput;   // no walking while crouched or shielding
 
         playerBody.linearVelocity = new Vector2(walkInput * moveSpeed, playerBody.linearVelocity.y);
 
@@ -77,15 +92,15 @@ public class PlayerMovement : MonoBehaviour
         playerAnimator.SetBool("isGrounded", grounded);
         playerAnimator.SetFloat("yVelocity", playerBody.linearVelocity.y);
 
-        // Flip character
-        float bodyHeight = IsCrouching ? crouchHeight : 1f;
+        // Flip character to face left (-1) or right (1). Only the x flips, so the mage is never squashed.
+        // (the player can still turn around while crouched)
         if (moveInput > 0.01f)
         {
-            transform.localScale = new Vector3(1, bodyHeight, 1);
+            transform.localScale = new Vector3(1, 1, 1);
         }
         else if (moveInput < -0.01f)
         {
-            transform.localScale = new Vector3(-1, bodyHeight, 1);
+            transform.localScale = new Vector3(-1, 1, 1);
         }
 
         // Landing sound
@@ -112,22 +127,39 @@ public class PlayerMovement : MonoBehaviour
         wasGrounded = grounded;
     }
 
+    // Kneels down or stands back up. Only the collider gets shorter (feet stay on the ground);
+    // the 3D model keeps its size and plays the kneeling animation.
     void SetCrouching(bool crouchNow)
     {
-        float feetHeight = playerCollider.bounds.min.y;
         IsCrouching = crouchNow;
-        Vector3 crouchScale = transform.localScale;
-        crouchScale.y = crouchNow ? crouchHeight : 1f;
-        transform.localScale = crouchScale;
-        Physics2D.SyncTransforms();
-        transform.position += new Vector3(0f, feetHeight - playerCollider.bounds.min.y, 0f);
+        if (bodyBox != null)
+        {
+            float bottomEdge = standOffset.y - standSize.y * 0.5f;
+            float boxHeight = crouchNow ? standSize.y * crouchHeight : standSize.y;
+            bodyBox.size = new Vector2(standSize.x, boxHeight);
+            bodyBox.offset = new Vector2(standOffset.x, bottomEdge + boxHeight * 0.5f);
+        }
         if (meleeAttack != null)
         {
             meleeAttack.attackLow = crouchNow;
         }
+        PlayState(crouchNow ? crouchAnimation : standAnimation);
         if (crouchNow)
         {
             PlaySound(crouchClip, 0.95f, 1.05f);
+        }
+    }
+
+    void PlayState(string stateName)
+    {
+        if (playerAnimator == null || string.IsNullOrEmpty(stateName) || playerAnimator.runtimeAnimatorController == null)
+        {
+            return;
+        }
+        int stateHash = Animator.StringToHash(stateName);
+        if (playerAnimator.HasState(0, stateHash))
+        {
+            playerAnimator.CrossFade(stateHash, 0.08f, 0);
         }
     }
 

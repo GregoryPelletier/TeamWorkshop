@@ -33,6 +33,11 @@ public class SpellPickup : MonoBehaviour
 
     bool HealthTooLow(Health playerHealth)
     {
+        // no spells are lost while the player is invincible (Manager menu)
+        if (Health.playerInvincible && playerHealth.team == Team.Player)
+        {
+            return false;
+        }
         return loseSpellAtHealth > 0f && playerHealth.HealthShare() <= loseSpellAtHealth;
     }
 

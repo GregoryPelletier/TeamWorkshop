@@ -42,6 +42,8 @@ public class RainCaster : MonoBehaviour
     [SerializeField] private AudioClip lightningClip;
     [SerializeField, Range(0f, 1f)] private float castVolume = 1f;
 
+    [Tooltip("Mana each cast takes from the player's mana (see PlayerMana).")]
+    public float manaCost = 35f;
     float nextCastTime;
     Health casterHealth;
     CharacterLooks casterLooks;
@@ -69,6 +71,10 @@ public class RainCaster : MonoBehaviour
         // no casting in the middle of a staff attack (stops switching between the two to attack faster)
         MeleeAttack staffAttack = GetComponent<MeleeAttack>();
         if (staffAttack != null && !staffAttack.FreeToAct())
+        {
+            return;
+        }
+        if (!PlayerMana.For(gameObject).TrySpend(manaCost, "Thunderstorm"))
         {
             return;
         }
