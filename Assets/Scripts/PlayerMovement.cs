@@ -76,7 +76,9 @@ public class PlayerMovement : MonoBehaviour
         }
 
         // Crouch (Down Arrow or S)
-        bool downHeld = Keyboard.current != null && (Keyboard.current.downArrowKey.isPressed || Keyboard.current.sKey.isPressed);
+        bool downHeld =
+    (Keyboard.current != null && (Keyboard.current.downArrowKey.isPressed || Keyboard.current.sKey.isPressed)) ||
+    (Gamepad.current != null && (Gamepad.current.leftStick.down.isPressed || Gamepad.current.dpad.down.isPressed));
         bool wantCrouch = downHeld && (IsCrouching || grounded);
         if (wantCrouch != IsCrouching)
         {

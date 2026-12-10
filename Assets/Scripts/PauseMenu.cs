@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// The pause menu. Press Esc (or P) in any level to open it.
+// The pause menu. Press Esc, P, or Gamepad Start in any level to open it.
 //   Resume        goes back to the game.
 //   Unstuck       moves the player back to the last safe spot they stood on.
 // Secret: Ctrl+Alt+Shift+Esc (or Ctrl+Alt+Shift+Q) opens the Manager menu (spell switches, Invincible, Defeat Passed Enemies).
@@ -37,7 +37,14 @@ public class PauseMenu : MonoBehaviour
     string shownNote = "";
     float noteUntil;
 
+    // Gamepad navigation state (0..3 = Resume/Unstuck/Restart/Quit, 4 = Music slider, 5 = SFX slider)
+    int pauseIndex;
+    int managerIndex;
+    float nextNavTime;
+    float nextSliderStepTime;
+
     static readonly string[] QuickCastKeys = { "B", "N", "M", "," };
+    static readonly Color FocusHighlightColor = new Color(1f, 0.85f, 0.3f, 0.95f);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void MakeMenu()
@@ -102,14 +109,21 @@ public class PauseMenu : MonoBehaviour
             return;
         }
         Keyboard keyboardInput = Keyboard.current;
-        bool menuPressed = keyboardInput != null && (keyboardInput.escapeKey.wasPressedThisFrame || keyboardInput.pKey.wasPressedThisFrame);
+        Gamepad gamepadInput = Gamepad.current;
+
+        bool menuPressed =
+            (keyboardInput != null && (keyboardInput.escapeKey.wasPressedThisFrame || keyboardInput.pKey.wasPressedThisFrame)) ||
+            (gamepadInput != null && gamepadInput.startButton.wasPressedThisFrame);
+
+        bool gamepadBackPressed = gamepadInput != null && gamepadInput.buttonEast.wasPressedThisFrame;
+
         // Windows can keep Esc for itself while Alt is held, so Q works the same way (Backspace is taken by Unity's Rendering Debugger)
         bool secretPressed = keyboardInput != null && (keyboardInput.escapeKey.wasPressedThisFrame || keyboardInput.qKey.wasPressedThisFrame) && SecretKeysHeld(keyboardInput);
         if (secretPressed)
         {
             OpenManager();
         }
-        else if (menuPressed && managerOpen)
+        else if ((menuPressed || gamepadBackPressed) && managerOpen)
         {
             CloseManager();
         }
@@ -117,12 +131,22 @@ public class PauseMenu : MonoBehaviour
         {
             SetPaused(!isPaused);
         }
+        else if (isPaused && gamepadBackPressed)
+        {
+            SetPaused(false);
+        }
+
+        if (isPaused && gamepadInput != null)
+        {
+            HandleGamepadNavigation(gamepadInput);
+        }
+
         if (!isPaused && keyboardInput != null && CheatPressed(keyboardInput))
         {
             DefeatPassedEnemies();
         }
         // the player's scripts come back one frame after the menu closes,
-        // so the click on a menu button does not also swing the staff
+        // so the click or button press on a menu button does not also swing the staff
         if (!isPaused && pausedScripts.Count > 0 && Time.frameCount > resumeFrame)
         {
             foreach (Behaviour playerScript in pausedScripts)
@@ -138,6 +162,193 @@ public class PauseMenu : MonoBehaviour
         {
             nextSaveTime = Time.time + saveEvery;
             SaveSafeSpot();
+        }
+    }
+
+    int GetVerticalMove(Gamepad pad)
+    {
+        bool upJustPressed = pad.dpad.up.wasPressedThisFrame;
+        bool downJustPressed = pad.dpad.down.wasPressedThisFrame;
+        if (upJustPressed)
+        {
+            nextNavTime = Time.unscaledTime + 0.35f;
+            return -1;
+        }
+        if (downJustPressed)
+        {
+            nextNavTime = Time.unscaledTime + 0.35f;
+            return 1;
+        }
+
+        float stickY = pad.leftStick.y.ReadValue();
+        bool heldUp = pad.dpad.up.isPressed || stickY > 0.55f;
+        bool heldDown = pad.dpad.down.isPressed || stickY < -0.55f;
+
+        if (!heldUp && !heldDown)
+        {
+            nextNavTime = 0f;
+            return 0;
+        }
+        if (Time.unscaledTime >= nextNavTime)
+        {
+            nextNavTime = Time.unscaledTime + 0.18f;
+            return heldUp ? -1 : 1;
+        }
+        return 0;
+    }
+
+    float GetHorizontalHold(Gamepad pad)
+    {
+        if (pad.dpad.left.wasPressedThisFrame)
+        {
+            nextSliderStepTime = Time.unscaledTime + 0.3f;
+            return -1f;
+        }
+        if (pad.dpad.right.wasPressedThisFrame)
+        {
+            nextSliderStepTime = Time.unscaledTime + 0.3f;
+            return 1f;
+        }
+
+        float stickX = pad.leftStick.x.ReadValue();
+        bool heldLeft = pad.dpad.left.isPressed || stickX < -0.45f;
+        bool heldRight = pad.dpad.right.isPressed || stickX > 0.45f;
+
+        if (!heldLeft && !heldRight)
+        {
+            nextSliderStepTime = 0f;
+            return 0f;
+        }
+        if (Time.unscaledTime >= nextSliderStepTime)
+        {
+            nextSliderStepTime = Time.unscaledTime + 0.08f;
+            return heldLeft ? -1f : 1f;
+        }
+        return 0f;
+    }
+
+    void HandleGamepadNavigation(Gamepad pad)
+    {
+        int verticalDir = GetVerticalMove(pad);
+        bool submitPressed = pad.buttonSouth.wasPressedThisFrame;
+
+        if (managerOpen)
+        {
+            int spellCount = (playerSpells != null && playerSpells.SpellCount > 0) ? playerSpells.SpellCount : 0;
+            // Items: [0..spellCount-1] spells, (if spellCount>0: Unlock All, Lock All), Invincible, Defeat Passed Enemies, Back
+            int totalManagerItems = (spellCount > 0 ? spellCount + 2 : 0) + 3;
+            if (verticalDir != 0)
+            {
+                managerIndex = (managerIndex + verticalDir + totalManagerItems) % totalManagerItems;
+            }
+            if (submitPressed)
+            {
+                ActivateManagerItem(managerIndex, spellCount);
+            }
+            return;
+        }
+
+        // Main Pause Menu: 0=Resume, 1=Unstuck, 2=Restart Level, 3=Quit Game, 4=Music Slider, 5=SFX Slider
+        const int totalPauseItems = 6;
+        if (verticalDir != 0)
+        {
+            pauseIndex = (pauseIndex + verticalDir + totalPauseItems) % totalPauseItems;
+        }
+
+        // Allow Left/Right to jump between the center column (0..3) and the Audio sliders (4..5)
+        if (pauseIndex <= 3 && (pad.dpad.left.wasPressedThisFrame || pad.leftStick.left.wasPressedThisFrame))
+        {
+            pauseIndex = 4;
+        }
+        else if (pauseIndex >= 4)
+        {
+            float sliderDelta = GetHorizontalHold(pad) * 0.05f;
+            if (!Mathf.Approximately(sliderDelta, 0f))
+            {
+                if (pauseIndex == 4)
+                {
+                    float updatedMusic = Mathf.Clamp01(MusicVolumeManager.CurrentVolume + sliderDelta);
+                    PlayerPrefs.SetFloat("MusicVolume", updatedMusic);
+                    PlayerPrefs.Save();
+                    MusicVolumeManager.ApplyVolumeToSceneMusic();
+                }
+                else
+                {
+                    float updatedSfx = Mathf.Clamp01(SFXVolumeManager.CurrentVolume + sliderDelta);
+                    PlayerPrefs.SetFloat("SFXVolume", updatedSfx);
+                    PlayerPrefs.Save();
+                    SFXVolumeManager.ApplyVolumeToSceneSFX();
+                }
+            }
+        }
+
+        if (submitPressed)
+        {
+            switch (pauseIndex)
+            {
+                case 0:
+                    SetPaused(false);
+                    break;
+                case 1:
+                    Unstuck();
+                    break;
+                case 2:
+                    RestartLevel();
+                    break;
+                case 3:
+                    QuitGame();
+                    break;
+            }
+        }
+    }
+
+    void ActivateManagerItem(int index, int spellCount)
+    {
+        int cursor = index;
+        if (spellCount > 0)
+        {
+            if (cursor < spellCount)
+            {
+                bool unlocked = playerSpells.IsSpellUnlocked(cursor);
+                playerSpells.SetSpellUnlockedDebug(cursor, !unlocked);
+                return;
+            }
+            cursor -= spellCount;
+            if (cursor == 0)
+            {
+                for (int i = 0; i < spellCount; i++)
+                {
+                    playerSpells.SetSpellUnlockedDebug(i, true);
+                }
+                return;
+            }
+            if (cursor == 1)
+            {
+                for (int i = 0; i < spellCount; i++)
+                {
+                    playerSpells.SetSpellUnlockedDebug(i, false);
+                }
+                return;
+            }
+            cursor -= 2;
+        }
+
+        if (cursor == 0)
+        {
+            Health.playerInvincible = !Health.playerInvincible;
+            if (!Health.playerInvincible && playerHealth != null && playerHealth.CurrentHealth <= 0)
+            {
+                playerHealth.GainHealth(1);
+            }
+        }
+        else if (cursor == 1)
+        {
+            DefeatPassedEnemies();
+            SetPaused(false);
+        }
+        else if (cursor == 2)
+        {
+            CloseManager();
         }
     }
 
@@ -171,6 +382,7 @@ public class PauseMenu : MonoBehaviour
         managerFromPause = isPaused;
         SetPaused(true);
         managerOpen = true;
+        managerIndex = 0;
     }
 
     // Back (or Esc) goes back to wherever the Manager menu was opened from: the pause menu or the game.
@@ -251,6 +463,10 @@ public class PauseMenu : MonoBehaviour
         }
         isPaused = wantPaused;
         managerOpen = false;
+        pauseIndex = 0;
+        managerIndex = 0;
+        nextNavTime = 0f;
+        nextSliderStepTime = 0f;
         Time.timeScale = isPaused ? 0f : 1f;
         if (isPaused)
         {
@@ -315,6 +531,22 @@ public class PauseMenu : MonoBehaviour
 #endif
     }
 
+    void DrawFocusOutline(Rect targetRect)
+    {
+        if (Gamepad.current == null)
+        {
+            return;
+        }
+        float border = Mathf.Max(3f, Screen.height * 0.005f);
+        Color oldColor = GUI.color;
+        GUI.color = FocusHighlightColor;
+        GUI.DrawTexture(new Rect(targetRect.x - border, targetRect.y - border, targetRect.width + border * 2f, border), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(targetRect.x - border, targetRect.yMax, targetRect.width + border * 2f, border), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(targetRect.x - border, targetRect.y, border, targetRect.height), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(targetRect.xMax, targetRect.y, border, targetRect.height), Texture2D.whiteTexture);
+        GUI.color = oldColor;
+    }
+
     // A dark box with a yellow title and one line per key, like the Spell Controls box.
     void DrawKeysPanel(string panelTitle, string[] keyLines, float panelLeft, float panelTop, float panelWidth, int smallSize)
     {
@@ -342,12 +574,12 @@ public class PauseMenu : MonoBehaviour
 
     static readonly string[] playerKeys =
     {
-        "Move: A / D or Left / Right",
-        "Jump: Space",
-        "Kneel: S or Down (hold)",
-        "Wand shot: Left Click or V",
-        "Shield: Shift (hold) / Left Bumper",
-        "Menu: Esc or P"
+        "Move: A / D or Left Stick",
+        "Jump: Space or A / Cross",
+        "Kneel: S / Down (hold)",
+        "Wand shot: Click, V, or X / Sq",
+        "Shield: Shift / Left Bumper",
+        "Menu: Esc, P, or Start"
     };
 
     static readonly string[] managerKeys =
@@ -366,8 +598,8 @@ public class PauseMenu : MonoBehaviour
 
         List<string> lines = new List<string>
         {
-            "Cast Selected: Right Click",
-            "Switch Spell: 1-4 / Scroll",
+            "Cast Selected: Right Click / B / RT",
+            "Switch Spell: 1-4 / Scroll / RB / R-Stick",
             "--- Quick Cast ---"
         };
 
@@ -427,30 +659,42 @@ public class PauseMenu : MonoBehaviour
         float contentWidth = panelWidth - padding * 2f;
         float cursorY = panelTop + headerHeight + padding * 0.5f;
 
-        // Music Volume Slider
+        // Music Volume Slider (pauseIndex == 4)
         float currentMusic = MusicVolumeManager.CurrentVolume;
         string musicLabel = "Music Volume: " + Mathf.RoundToInt(currentMusic * 100f) + "%";
-        ScreenText.Draw(new Rect(panelLeft + padding, cursorY, contentWidth, lineHeight), musicLabel, smallSize, TextAnchor.MiddleLeft, Color.white, false);
+        Rect musicFocusRect = new Rect(panelLeft + padding * 0.6f, cursorY, panelWidth - padding * 1.2f, lineHeight + sliderHeight);
+        if (pauseIndex == 4)
+        {
+            DrawFocusOutline(musicFocusRect);
+        }
+        ScreenText.Draw(new Rect(panelLeft + padding, cursorY, contentWidth, lineHeight), musicLabel, smallSize, TextAnchor.MiddleLeft, pauseIndex == 4 ? FocusHighlightColor : Color.white, false);
         cursorY += lineHeight;
 
         float newMusic = GUI.HorizontalSlider(new Rect(panelLeft + padding, cursorY, contentWidth, sliderHeight), currentMusic, 0f, 1f);
         if (!Mathf.Approximately(newMusic, currentMusic))
         {
+            pauseIndex = 4;
             PlayerPrefs.SetFloat("MusicVolume", newMusic);
             PlayerPrefs.Save();
             MusicVolumeManager.ApplyVolumeToSceneMusic();
         }
         cursorY += sliderHeight + padding * 0.5f;
 
-        // SFX Volume Slider
+        // SFX Volume Slider (pauseIndex == 5)
         float currentSfx = SFXVolumeManager.CurrentVolume;
         string sfxLabel = "SFX Volume: " + Mathf.RoundToInt(currentSfx * 100f) + "%";
-        ScreenText.Draw(new Rect(panelLeft + padding, cursorY, contentWidth, lineHeight), sfxLabel, smallSize, TextAnchor.MiddleLeft, Color.white, false);
+        Rect sfxFocusRect = new Rect(panelLeft + padding * 0.6f, cursorY, panelWidth - padding * 1.2f, lineHeight + sliderHeight);
+        if (pauseIndex == 5)
+        {
+            DrawFocusOutline(sfxFocusRect);
+        }
+        ScreenText.Draw(new Rect(panelLeft + padding, cursorY, contentWidth, lineHeight), sfxLabel, smallSize, TextAnchor.MiddleLeft, pauseIndex == 5 ? FocusHighlightColor : Color.white, false);
         cursorY += lineHeight;
 
         float newSfx = GUI.HorizontalSlider(new Rect(panelLeft + padding, cursorY, contentWidth, sliderHeight), currentSfx, 0f, 1f);
         if (!Mathf.Approximately(newSfx, currentSfx))
         {
+            pauseIndex = 5;
             PlayerPrefs.SetFloat("SFXVolume", newSfx);
             PlayerPrefs.Save();
             SFXVolumeManager.ApplyVolumeToSceneSFX();
@@ -476,6 +720,8 @@ public class PauseMenu : MonoBehaviour
         smallButtonStyle.fontSize = ScreenText.SizeFor(0.024f);
         smallButtonStyle.fontStyle = FontStyle.Bold;
 
+        int itemCursor = 0;
+
         // spell switches
         if (playerSpells != null && playerSpells.SpellCount > 0)
         {
@@ -486,26 +732,48 @@ public class PauseMenu : MonoBehaviour
                 string spellName = playerSpells.GetSpellName(spellIndex);
                 bool spellUnlocked = playerSpells.IsSpellUnlocked(spellIndex);
                 string spellLabel = spellName + (spellUnlocked ? ": ON" : ": OFF");
-                if (GUI.Button(new Rect(panelLeft, rowTop, panelWidth, rowHeight), spellLabel, smallButtonStyle))
+                Rect spellRect = new Rect(panelLeft, rowTop, panelWidth, rowHeight);
+                if (managerIndex == itemCursor)
                 {
+                    DrawFocusOutline(spellRect);
+                }
+                if (GUI.Button(spellRect, spellLabel, smallButtonStyle))
+                {
+                    managerIndex = itemCursor;
                     playerSpells.SetSpellUnlockedDebug(spellIndex, !spellUnlocked);
                 }
+                itemCursor++;
                 rowTop += rowGap;
             }
-            if (GUI.Button(new Rect(panelLeft, rowTop, halfWidth, rowHeight), "Unlock All", smallButtonStyle))
+            Rect unlockAllRect = new Rect(panelLeft, rowTop, halfWidth, rowHeight);
+            if (managerIndex == itemCursor)
             {
+                DrawFocusOutline(unlockAllRect);
+            }
+            if (GUI.Button(unlockAllRect, "Unlock All", smallButtonStyle))
+            {
+                managerIndex = itemCursor;
                 for (int spellIndex = 0; spellIndex < playerSpells.SpellCount; spellIndex++)
                 {
                     playerSpells.SetSpellUnlockedDebug(spellIndex, true);
                 }
             }
-            if (GUI.Button(new Rect(panelLeft + halfWidth + smallGap, rowTop, halfWidth, rowHeight), "Lock All", smallButtonStyle))
+            itemCursor++;
+
+            Rect lockAllRect = new Rect(panelLeft + halfWidth + smallGap, rowTop, halfWidth, rowHeight);
+            if (managerIndex == itemCursor)
             {
+                DrawFocusOutline(lockAllRect);
+            }
+            if (GUI.Button(lockAllRect, "Lock All", smallButtonStyle))
+            {
+                managerIndex = itemCursor;
                 for (int spellIndex = 0; spellIndex < playerSpells.SpellCount; spellIndex++)
                 {
                     playerSpells.SetSpellUnlockedDebug(spellIndex, false);
                 }
             }
+            itemCursor++;
             rowTop += rowGap * 1.9f;
         }
 
@@ -517,8 +785,14 @@ public class PauseMenu : MonoBehaviour
         {
             invincibleLabel = "Invincible: On";
         }
-        if (GUI.Button(new Rect(panelLeft, rowTop, panelWidth, rowHeight), invincibleLabel, smallButtonStyle))
+        Rect invincibleRect = new Rect(panelLeft, rowTop, panelWidth, rowHeight);
+        if (managerIndex == itemCursor)
         {
+            DrawFocusOutline(invincibleRect);
+        }
+        if (GUI.Button(invincibleRect, invincibleLabel, smallButtonStyle))
+        {
+            managerIndex = itemCursor;
             Health.playerInvincible = !Health.playerInvincible;
             // turning it off with no health left: back to 1 health so the next hit is not a surprise defeat
             if (!Health.playerInvincible && playerHealth != null && playerHealth.CurrentHealth <= 0)
@@ -526,17 +800,31 @@ public class PauseMenu : MonoBehaviour
                 playerHealth.GainHealth(1);
             }
         }
+        itemCursor++;
         rowTop += rowGap;
+
         // same as the Ctrl+Alt+X cheat; closes the menu so the "defeated" note shows
-        if (GUI.Button(new Rect(panelLeft, rowTop, panelWidth, rowHeight), "Defeat Passed Enemies", smallButtonStyle))
+        Rect defeatRect = new Rect(panelLeft, rowTop, panelWidth, rowHeight);
+        if (managerIndex == itemCursor)
         {
+            DrawFocusOutline(defeatRect);
+        }
+        if (GUI.Button(defeatRect, "Defeat Passed Enemies", smallButtonStyle))
+        {
+            managerIndex = itemCursor;
             DefeatPassedEnemies();
             SetPaused(false);
             return;
         }
+        itemCursor++;
         rowTop += rowGap * 1.5f;
 
-        if (GUI.Button(new Rect(panelLeft, rowTop, panelWidth, rowHeight), "Back", smallButtonStyle))
+        Rect backRect = new Rect(panelLeft, rowTop, panelWidth, rowHeight);
+        if (managerIndex == itemCursor)
+        {
+            DrawFocusOutline(backRect);
+        }
+        if (GUI.Button(backRect, "Back", smallButtonStyle))
         {
             CloseManager();
         }
@@ -561,7 +849,7 @@ public class PauseMenu : MonoBehaviour
             // the HUD box shows the Esc hint now (this one is only used if the HUD is missing)
             if (!PlayerHud.IsShowing)
             {
-                ScreenText.Draw(hintArea, "Esc: Menu", smallSize, TextAnchor.UpperRight, new Color(1f, 1f, 1f, 0.7f), false);
+                ScreenText.Draw(hintArea, "Esc / Start: Menu", smallSize, TextAnchor.UpperRight, new Color(1f, 1f, 1f, 0.7f), false);
             }
             if (Health.playerInvincible)
             {
@@ -601,24 +889,36 @@ public class PauseMenu : MonoBehaviour
         buttonStyle.fontSize = ScreenText.SizeFor(0.032f);
         buttonStyle.fontStyle = FontStyle.Bold;
 
-        if (GUI.Button(new Rect(buttonLeft, buttonTop, buttonWidth, buttonHeight), "Resume", buttonStyle))
+        Rect resumeRect = new Rect(buttonLeft, buttonTop, buttonWidth, buttonHeight);
+        if (pauseIndex == 0) DrawFocusOutline(resumeRect);
+        if (GUI.Button(resumeRect, "Resume", buttonStyle))
         {
             SetPaused(false);
         }
-        if (GUI.Button(new Rect(buttonLeft, buttonTop + buttonGap, buttonWidth, buttonHeight), "Unstuck", buttonStyle))
+
+        Rect unstuckRect = new Rect(buttonLeft, buttonTop + buttonGap, buttonWidth, buttonHeight);
+        if (pauseIndex == 1) DrawFocusOutline(unstuckRect);
+        if (GUI.Button(unstuckRect, "Unstuck", buttonStyle))
         {
             Unstuck();
         }
+
         int nextRow = 2;
-        if (GUI.Button(new Rect(buttonLeft, buttonTop + buttonGap * nextRow, buttonWidth, buttonHeight), "Restart Level", buttonStyle))
+        Rect restartRect = new Rect(buttonLeft, buttonTop + buttonGap * nextRow, buttonWidth, buttonHeight);
+        if (pauseIndex == 2) DrawFocusOutline(restartRect);
+        if (GUI.Button(restartRect, "Restart Level", buttonStyle))
         {
             RestartLevel();
         }
+
         nextRow = nextRow + 1;
-        if (GUI.Button(new Rect(buttonLeft, buttonTop + buttonGap * nextRow, buttonWidth, buttonHeight), "Quit Game", buttonStyle))
+        Rect quitRect = new Rect(buttonLeft, buttonTop + buttonGap * nextRow, buttonWidth, buttonHeight);
+        if (pauseIndex == 3) DrawFocusOutline(quitRect);
+        if (GUI.Button(quitRect, "Quit Game", buttonStyle))
         {
             QuitGame();
         }
+
         float helpTop = buttonTop + buttonGap * (nextRow + 0.85f);
         float helpLineHeight = Screen.height * 0.032f;
         ScreenText.Draw(new Rect(0f, helpTop, Screen.width, helpLineHeight), "Unstuck moves you back to", smallSize, TextAnchor.MiddleCenter, Color.white, false);

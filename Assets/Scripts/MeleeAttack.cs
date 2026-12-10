@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // A close up attack (a staff, a sword, claws, a bite) for any character.
-// The player uses the keys; an enemy's ChaseAI calls TryAttack when it is close enough.
+// The player uses the keys or gamepad; an enemy's ChaseAI calls TryAttack when it is close enough.
 // It hurts everything on the other side inside a box just in front of the character.
 public class MeleeAttack : MonoBehaviour
 {
@@ -21,7 +21,7 @@ public class MeleeAttack : MonoBehaviour
     public float pauseAfterHit = 0f;
 
     [Header("Player only")]
-    [Tooltip("Attack with V or the left mouse button.")]
+    [Tooltip("Attack with V, the left mouse button, or Gamepad X / Square.")]
     public bool useKeyboard = false;
 
     [Tooltip("Hit low, along the ground in front of the feet (the player sets this while crouching).")]
@@ -71,8 +71,10 @@ public class MeleeAttack : MonoBehaviour
         }
         Keyboard keyboardInput = Keyboard.current;
         Mouse mouseInput = Mouse.current;
+        Gamepad gamepadInput = Gamepad.current;
         bool attackPressed = (keyboardInput != null && keyboardInput.vKey.wasPressedThisFrame) ||
-                             (mouseInput != null && mouseInput.leftButton.wasPressedThisFrame);
+                             (mouseInput != null && mouseInput.leftButton.wasPressedThisFrame) ||
+                             (gamepadInput != null && gamepadInput.buttonWest.wasPressedThisFrame);
         if (attackPressed)
         {
             TryAttack();
