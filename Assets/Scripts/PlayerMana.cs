@@ -9,8 +9,8 @@ using UnityEngine;
 public class PlayerMana : MonoBehaviour
 {
     public float maxMana = 100f;
-    [Tooltip("Mana back each second (1 / 60 = one mana a minute).")]
-    public float refillPerSecond = 1f / 60f;
+    [Tooltip("Mana back each second (1 / 8 = one mana every 8 seconds).")]
+    public float refillPerSecond = 1f / 8f;
     [Tooltip("Seconds after casting before mana starts to refill.")]
     public float refillDelay = 1f;
 

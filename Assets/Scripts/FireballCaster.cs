@@ -158,6 +158,7 @@ public class FireballCaster : MonoBehaviour
             fireballSprite.sortingOrder = casterSprite.sortingOrder + 1;
         }
         fireballObject.GetComponent<Fireball>().Init(new Vector2(facingDirection, 0f));
+        SpellAim.SettleAt(fireballObject, SpellAim.ShotHeight(gameObject));   // levels out where it hits enemies
 
         if (playSoundOnSpawn)
         {

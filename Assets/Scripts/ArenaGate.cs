@@ -17,6 +17,8 @@ public class ArenaGate : MonoBehaviour
     public float messageRange = 4f;
     [Tooltip("Seconds the gate takes to sink into the ground.")]
     public float openTime = 1f;
+    [Tooltip("Rise up out of the way instead of sinking down (like a castle portcullis).")]
+    public bool opensUpward = false;
 
     [Header("Use something else as the gate (optional)")]
     [Tooltip("Drag in something half buried in the ground (like a tree stump). While the gate is shut, it lifts up out of the ground. When the gate opens, it sinks back down to where it started. The gate's own picture is hidden, but its collider still blocks the way.")]
@@ -103,7 +105,8 @@ public class ArenaGate : MonoBehaviour
                 // the stand in sinks back down to where it started
                 standInLook.position = Vector3.Lerp(liftedPosition, restPosition, openShare);
             }
-            transform.position = closedPosition + Vector3.down * gateHeight * openShare;
+            Vector3 openWay = opensUpward ? Vector3.up : Vector3.down;
+            transform.position = closedPosition + openWay * gateHeight * openShare;
             if (gateRenderer != null)
             {
                 Color gateColor = gateRenderer.color;

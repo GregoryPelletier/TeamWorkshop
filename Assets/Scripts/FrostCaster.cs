@@ -117,6 +117,7 @@ public class FrostCaster : MonoBehaviour
         shardBody.gravityScale = 0f;
         shardBody.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         shardBody.linearVelocity = new Vector2(castDirection * shardSpeed, 0f);
+        SpellAim.SettleAt(shardObject, SpellAim.ShotHeight(gameObject));   // levels out where it hits enemies
         CircleCollider2D shardCollider = shardObject.AddComponent<CircleCollider2D>();
         shardCollider.isTrigger = true;
         shardCollider.radius = 0.12f;

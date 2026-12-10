@@ -1,12 +1,10 @@
 using UnityEngine;
 
 // A crate, barrel or pot that breaks when the player hits it (staff or any spell).
-// It bursts into pieces and drops a mana crystal, and sometimes a heart too.
+// It bursts into pieces and drops a mana crystal.
 // Needs a SpriteRenderer and a Health (team Neutral, Max Health 1 or 2) on the same object.
 public class BreakableProp : MonoBehaviour
 {
-    [Tooltip("Share of the time it also drops a heart (0.4 = 40%).")]
-    public float heartChance = 0.4f;
     public int pieceCount = 6;
 
     Health propHealth;
@@ -34,10 +32,6 @@ public class BreakableProp : MonoBehaviour
     {
         Vector3 propMiddle = propPicture != null ? propPicture.bounds.center : transform.position;
         PowerPickup.Drop(PowerPickup.PickupKind.Mana, propMiddle);
-        if (Random.value < heartChance)
-        {
-            PowerPickup.Drop(PowerPickup.PickupKind.Health, propMiddle);
-        }
         if (propPicture != null)
         {
             for (int pieceNumber = 0; pieceNumber < pieceCount; pieceNumber++)

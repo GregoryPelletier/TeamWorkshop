@@ -2,7 +2,7 @@ using UnityEngine;
 
 // A glowing mana crystal or heart lying in the level. Walk into it to get mana (or health) back,
 // never more than the max. Enemies sometimes drop a crystal when beaten, and breakable crates and
-// barrels (BreakableProp) drop them too. Made by code with PowerPickup.Drop, so it needs no prefab.
+// jars (BreakableProp) drop them too. Made by code with PowerPickup.Drop, so it needs no prefab.
 public class PowerPickup : MonoBehaviour
 {
     public enum PickupKind { Mana, Health }

@@ -6286,7 +6286,7 @@ GameObject:
   - component: {fileID: 362292805}
   - component: {fileID: 362292804}
   m_Layer: 0
-  m_Name: Breakable Barrel1 6
+  m_Name: Breakable Jar 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6302,7 +6302,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 69, y: 0.9516369, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -6319,7 +6319,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c887f6d80b7856244ba06b5782e89fd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
-  heartChance: 0.4
   pieceCount: 6
 --- !u!114 &362292805
 MonoBehaviour:
@@ -6411,8 +6410,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: f52ce4852e2bde345a0d8d676e2e644e, type: 3}
-  m_Color: {r: 0.68, g: 0.84, b: 0.86, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 8ed88c47331ea324eb1c0f93c6cbdd82, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -8048,7 +8047,7 @@ GameObject:
   - component: {fileID: 471828894}
   - component: {fileID: 471828893}
   m_Layer: 0
-  m_Name: Breakable Box1 1
+  m_Name: Breakable Jar 5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8064,7 +8063,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.5, y: 0.95162225, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -8081,7 +8080,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c887f6d80b7856244ba06b5782e89fd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
-  heartChance: 0.4
   pieceCount: 6
 --- !u!114 &471828894
 MonoBehaviour:
@@ -8173,8 +8171,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 75a894b9516b7e549b312e7d7057a47c, type: 3}
-  m_Color: {r: 0.68, g: 0.84, b: 0.86, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 8ed88c47331ea324eb1c0f93c6cbdd82, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -11037,7 +11035,7 @@ GameObject:
   - component: {fileID: 618531948}
   - component: {fileID: 618531947}
   m_Layer: 0
-  m_Name: Breakable Box1 3
+  m_Name: Breakable Jar 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11053,7 +11051,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 28.5, y: 0.9516307, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -11070,7 +11068,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c887f6d80b7856244ba06b5782e89fd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
-  heartChance: 0.4
   pieceCount: 6
 --- !u!114 &618531948
 MonoBehaviour:
@@ -11162,8 +11159,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 75a894b9516b7e549b312e7d7057a47c, type: 3}
-  m_Color: {r: 0.68, g: 0.84, b: 0.86, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 8ed88c47331ea324eb1c0f93c6cbdd82, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -120710,7 +120707,7 @@ GameObject:
   - component: {fileID: 730352835}
   - component: {fileID: 730352834}
   m_Layer: 0
-  m_Name: Breakable Barrel1 8
+  m_Name: Breakable Jar 8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -120726,7 +120723,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 100, y: 0.951627, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -120743,7 +120740,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c887f6d80b7856244ba06b5782e89fd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
-  heartChance: 0.4
   pieceCount: 6
 --- !u!114 &730352835
 MonoBehaviour:
@@ -120835,8 +120831,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: f52ce4852e2bde345a0d8d676e2e644e, type: 3}
-  m_Color: {r: 0.68, g: 0.84, b: 0.86, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 8ed88c47331ea324eb1c0f93c6cbdd82, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -121149,7 +121145,7 @@ GameObject:
   - component: {fileID: 764584666}
   - component: {fileID: 764584665}
   m_Layer: 0
-  m_Name: Breakable Barrel1 4
+  m_Name: Breakable Jar 7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121165,7 +121161,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 38.5, y: 0.9516157, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -121182,7 +121178,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c887f6d80b7856244ba06b5782e89fd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
-  heartChance: 0.4
   pieceCount: 6
 --- !u!114 &764584666
 MonoBehaviour:
@@ -121274,8 +121269,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: f52ce4852e2bde345a0d8d676e2e644e, type: 3}
-  m_Color: {r: 0.68, g: 0.84, b: 0.86, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 8ed88c47331ea324eb1c0f93c6cbdd82, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -125328,7 +125323,7 @@ GameObject:
   - component: {fileID: 1052175989}
   - component: {fileID: 1052175988}
   m_Layer: 0
-  m_Name: Breakable Box1 7
+  m_Name: Breakable Jar 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -125344,7 +125339,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 86.5, y: 0.9516301, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -125361,7 +125356,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c887f6d80b7856244ba06b5782e89fd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
-  heartChance: 0.4
   pieceCount: 6
 --- !u!114 &1052175989
 MonoBehaviour:
@@ -125453,8 +125447,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 75a894b9516b7e549b312e7d7057a47c, type: 3}
-  m_Color: {r: 0.68, g: 0.84, b: 0.86, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 8ed88c47331ea324eb1c0f93c6cbdd82, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -126493,7 +126487,7 @@ GameObject:
   - component: {fileID: 1142233308}
   - component: {fileID: 1142233307}
   m_Layer: 0
-  m_Name: Breakable Box1 5
+  m_Name: Breakable Jar 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126509,7 +126503,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 53.9, y: 0.95163, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -126526,7 +126520,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c887f6d80b7856244ba06b5782e89fd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
-  heartChance: 0.4
   pieceCount: 6
 --- !u!114 &1142233308
 MonoBehaviour:
@@ -126618,8 +126611,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 75a894b9516b7e549b312e7d7057a47c, type: 3}
-  m_Color: {r: 0.68, g: 0.84, b: 0.86, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 8ed88c47331ea324eb1c0f93c6cbdd82, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -137261,7 +137254,7 @@ GameObject:
   - component: {fileID: 1889571977}
   - component: {fileID: 1889571976}
   m_Layer: 0
-  m_Name: Breakable Barrel1 2
+  m_Name: Breakable Jar 6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -137277,7 +137270,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 16.5, y: 0.95161605, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -137294,7 +137287,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c887f6d80b7856244ba06b5782e89fd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
-  heartChance: 0.4
   pieceCount: 6
 --- !u!114 &1889571977
 MonoBehaviour:
@@ -137386,8 +137378,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: f52ce4852e2bde345a0d8d676e2e644e, type: 3}
-  m_Color: {r: 0.68, g: 0.84, b: 0.86, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 8ed88c47331ea324eb1c0f93c6cbdd82, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0

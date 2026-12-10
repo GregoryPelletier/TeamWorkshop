@@ -328,6 +328,26 @@ public class Health : MonoBehaviour
         }
     }
 
+    // Where it started (a boss walks back here when the player falls back, see BossFightReset).
+    public Vector3 HomePosition
+    {
+        get
+        {
+            return homePosition;
+        }
+    }
+
+    // Back to full health (not if it is already beaten).
+    public void RefillHealth()
+    {
+        if (IsDefeated)
+        {
+            return;
+        }
+        CurrentHealth = maxHealth;
+        damageOwed = 0f;
+    }
+
     // Adds health (from a heart pickup), never over the max. Returns how much was really added.
     public int GainHealth(int healthAmount)
     {
