@@ -2,14 +2,29 @@ using UnityEngine;
 
 public class CreditsUnroll : MonoBehaviour
 {
-    Animator anim;
+    public Animator anim;
 
     void OnEnable()
     {
-        anim = GetComponent<Animator>();
-        if (anim != null)
-        {
-            anim.Play("Unroll");
-        }
+        if (anim == null)
+            anim = GetComponent<Animator>();
+
+        anim.Play("Unroll");
+    }
+
+    public void CloseScroll()
+    {
+        Debug.Log("CloseScroll was called!");
+
+        if (anim == null)
+            anim = GetComponent<Animator>();
+
+        anim.Play("RollUp");
+        Invoke("HidePanel", 0.6f);
+    }
+
+    void HidePanel()
+    {
+        gameObject.SetActive(false);
     }
 }
