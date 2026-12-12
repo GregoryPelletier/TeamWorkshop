@@ -9,8 +9,10 @@ public class SpellPickup : MonoBehaviour
 {
     [Tooltip("The spell you learn, exactly as it is named in the player's SpellTracker (for example Fireball or Thunderstorm).")]
     public string spellName = "Fireball";
-    [Tooltip("Lose the spell when the player's health drops to this share (0.2 = 20%). 0 = never.")]
+    [Tooltip("Lose the spell when the player's health drops to this share (0.2 = 20%). 0 = never. Only used when Spell Can Be Lost is ticked.")]
     public float loseSpellAtHealth = 0.2f;
+    [Tooltip("Ticked: low health takes the spell away and the mini boss comes back. Off (the default): once learned, the spell stays learned.")]
+    public bool spellCanBeLost = false;
     [Tooltip("The mini boss that drops this orb. When the spell is lost it comes back, and the orb waits until it is beaten again. Leave empty to put the orb back instead.")]
     public Health respawnWhenLost;
     [Tooltip("The level's boss. Once it is beaten, the spell is the player's for good and carries on to the next levels.")]
@@ -33,6 +35,10 @@ public class SpellPickup : MonoBehaviour
 
     bool HealthTooLow(Health playerHealth)
     {
+        if (!spellCanBeLost)
+        {
+            return false;
+        }
         // no spells are lost while the player is invincible (Manager menu)
         if (Health.playerInvincible && playerHealth.team == Team.Player)
         {

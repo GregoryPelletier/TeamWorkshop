@@ -2,8 +2,8 @@ using UnityEngine;
 
 // A piece of castle furniture that comes alive when the player walks close (Level 4 playtest feedback).
 // Chairs, tables, the throne and the silver statues (suits of armor) hop over and hit the player.
-// Bookshelves stay where they are and throw books. Every attack flashes red first as a warning.
-// When one is knocked down to 1 health it slides back to its spot and stays still for good.
+// Bookshelves stay where they are and throw books (each book appears at the screen edge, waits a second, then flies).
+// They can't be killed: knocked down to 1 health, one gives 25 mana, slides back to its spot and stays plain furniture for good.
 // If the player runs far away, it goes back to its spot and falls asleep again (it can wake up again).
 // Needs a Health on the same object. While asleep the Health is switched off, so spells, gates
 // and enemy counts all ignore it.
@@ -130,11 +130,11 @@ public class LivingDecoration : MonoBehaviour
             SlideHome();
             return;
         }
-        // knocked down to 1 health (or past it): it gives up and goes back to its spot for good
+        // knocked down to 1 health (or past it): it can't be killed. It gives 25 mana, goes back to its spot
+        // and turns back into plain furniture for good.
         if (myHealth.IsDefeated || myHealth.CurrentHealth <= 1)
         {
-            stayAsleep = true;
-            GoHome();
+            GiveUp();
             return;
         }
         if (targetPlayer == null || targetPlayer.IsDefeated || !PlayerIsNear(targetPlayer, sleepRange))
@@ -223,51 +223,39 @@ public class LivingDecoration : MonoBehaviour
 
     // ---------------- throwing ----------------
 
+    // The book appears at the edge of the screen on the shelf's side, waits a second, then flies at the player.
     void ThrowAtPlayer(Health targetPlayer)
     {
         Bounds myBox = myHealth.BodyBounds();
         Vector3 targetSpot = targetPlayer.BodyBounds().center;
         float playerGap = Mathf.Abs(targetSpot.x - myBox.center.x);
         transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(stateTimer * 3f) * 2f);
-        if (attackWaiting)
-        {
-            Shake(0.05f);
-            if (Time.time >= warningUntil)
-            {
-                attackWaiting = false;
-                nextAttackTime = Time.time + throwEvery;
-                ThrowOneThing(targetSpot);
-            }
-            return;
-        }
         if (playerGap <= throwRange && Time.time >= nextAttackTime && thrownThings != null && thrownThings.Length > 0)
         {
-            attackWaiting = true;
-            warningUntil = Time.time + warningTime;
+            nextAttackTime = Time.time + EnemyProjectile.WaitSeconds + throwEvery;
+            EnemyProjectile chosenThing = thrownThings[Random.Range(0, thrownThings.Length)];
+            if (chosenThing != null)
+            {
+                EnemyProjectile.ThrowFromScreenEdge(chosenThing, myBox.center.x, targetPlayer, throwSpeed, 0f);
+            }
         }
-    }
-
-    void ThrowOneThing(Vector3 targetSpot)
-    {
-        EnemyProjectile chosenThing = thrownThings[Random.Range(0, thrownThings.Length)];
-        if (chosenThing == null)
-        {
-            return;
-        }
-        Bounds myBox = myHealth.BodyBounds();
-        float sideDirection = Mathf.Sign(targetSpot.x - myBox.center.x);
-        Vector3 startSpot = new Vector3(myBox.center.x + myBox.extents.x * 0.6f * sideDirection, Mathf.Lerp(myBox.min.y, myBox.max.y, Random.Range(0.4f, 0.9f)), 0f);
-        EnemyProjectile thrownBook = Instantiate(chosenThing, startSpot, Quaternion.identity);
-        thrownBook.gameObject.SetActive(true);
-        thrownBook.flySpeed = throwSpeed;
-        Vector2 aimGap = (Vector2)(targetSpot - startSpot);
-        float flyTime = Mathf.Max(0.25f, Mathf.Abs(aimGap.x) / throwSpeed);
-        float fallSpeed = thrownBook.arcGravity * 9.81f;
-        float upSpeed = aimGap.y / flyTime + 0.5f * fallSpeed * flyTime;
-        thrownBook.LaunchWithVelocity(new Vector2(throwSpeed * sideDirection, upSpeed));
     }
 
     // ---------------- waking, sleeping and going home ----------------
+
+    // Drops a mana crystal worth 25 (whatever the player's mana is), then slides home and stays still for good.
+    void GiveUp()
+    {
+        stayAsleep = true;
+        attackWaiting = false;
+        Vector3 dropSpot = myRenderer != null ? myRenderer.bounds.center : transform.position;
+        PowerPickup manaCrystal = PowerPickup.Drop(PowerPickup.PickupKind.Mana, dropSpot);
+        manaCrystal.giveAmount = ManaWhenBeaten;
+        manaCrystal.growsWithNeed = false;
+        GoHome();
+    }
+
+    const float ManaWhenBeaten = 25f;
 
     void WakeUp()
     {

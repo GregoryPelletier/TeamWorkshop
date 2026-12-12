@@ -1,21 +1,30 @@
 using UnityEngine;
 
 // A glowing mana crystal or heart lying in the level. Walk into it to get mana (or health) back,
-// never more than the max. Enemies sometimes drop a crystal when beaten, and breakable crates and
+// never more than the max. Every beaten enemy drops a crystal, and breakable crates and
 // jars (BreakableProp) drop them too. Made by code with PowerPickup.Drop, so it needs no prefab.
 public class PowerPickup : MonoBehaviour
 {
     public enum PickupKind { Mana, Health }
 
     public PickupKind pickupKind = PickupKind.Mana;
-    [Tooltip("Mana (or health points) it gives.")]
+    [Tooltip("Mana (or health points) it gives. Mana crystals that grow with need work it out when picked up.")]
     public float giveAmount = 10f;
+    [Tooltip("Tick for a mana crystal that gives more the emptier the player's mana is (see ManaForNeed).")]
+    public bool growsWithNeed = true;
+    [Tooltip("Most mana a crystal that grows with need can give (0 = no limit). Crystals from beaten enemies get the level's limit.")]
+    public float mostMana = 0f;
     public float pickupDistance = 0.6f;
     [Tooltip("Seconds before it fades away (0 = it stays).")]
     public float lastsFor = 25f;
 
-    // share of beaten enemies that drop a mana crystal (0.35 = about one in three)
-    public static float enemyDropChance = 0.35f;
+    // The mana a crystal gives when picked up: half of what the player is missing, but never under 5.
+    // Nearly empty (100 missing) gives 50, half full gives 25, nearly full gives 5.
+    public static float ManaForNeed(PlayerMana playerMana)
+    {
+        float missingMana = playerMana.maxMana - playerMana.Mana;
+        return Mathf.Max(5f, Mathf.Round(missingMana * 0.5f));
+    }
 
     SpriteRenderer pickupPicture;
     Transform playerTransform;
@@ -36,19 +45,35 @@ public class PowerPickup : MonoBehaviour
         return newPickup;
     }
 
-    // Called by Health when an enemy is beaten: sometimes it drops a crystal.
+    // The most mana a crystal from a beaten enemy gives in this level: 40 in the castle, and 5 less
+    // for each level before it (35 in Level 3, 30 in Level 2, 25 in Level 1).
+    public static float KillManaLimit()
+    {
+        string levelName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.ToLower();
+        if (levelName.Contains("level1"))
+        {
+            return 25f;
+        }
+        if (levelName.Contains("level2"))
+        {
+            return 30f;
+        }
+        if (levelName.Contains("level3"))
+        {
+            return 35f;
+        }
+        return 40f;
+    }
+
+    // Called by Health when an enemy is beaten: every beaten enemy drops a mana crystal.
     public static void MaybeDropFrom(Health beatenEnemy)
     {
         if (beatenEnemy.GetComponent<LivingDecoration>() != null)
         {
-            return;   // living furniture goes back to sleep instead of being beaten
+            return;   // living furniture gives its own 25 mana when it goes back to sleep
         }
-        // big enemies (bosses) always drop one
-        bool alwaysDrops = beatenEnemy.maxHealth >= 20;
-        if (alwaysDrops || Random.value < enemyDropChance)
-        {
-            Drop(PickupKind.Mana, beatenEnemy.transform.position + Vector3.up * 0.6f);
-        }
+        PowerPickup manaCrystal = Drop(PickupKind.Mana, beatenEnemy.transform.position + Vector3.up * 0.6f);
+        manaCrystal.mostMana = KillManaLimit();
     }
 
     void Start()
@@ -134,7 +159,13 @@ public class PowerPickup : MonoBehaviour
         }
         if (pickupKind == PickupKind.Mana)
         {
-            float manaAdded = PlayerMana.For(playerTransform.gameObject).Gain(giveAmount);
+            PlayerMana playerMana = PlayerMana.For(playerTransform.gameObject);
+            float manaToGive = growsWithNeed ? ManaForNeed(playerMana) : giveAmount;
+            if (growsWithNeed && mostMana > 0f)
+            {
+                manaToGive = Mathf.Min(manaToGive, mostMana);
+            }
+            float manaAdded = playerMana.Gain(manaToGive);
             GameMessage.Show(manaAdded > 0f ? "+" + Mathf.RoundToInt(manaAdded) + " mana" : "Your mana is already full", 1.5f);
         }
         else

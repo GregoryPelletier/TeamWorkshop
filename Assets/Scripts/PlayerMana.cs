@@ -9,8 +9,8 @@ using UnityEngine;
 public class PlayerMana : MonoBehaviour
 {
     public float maxMana = 100f;
-    [Tooltip("Mana back each second (1 / 8 = one mana every 8 seconds).")]
-    public float refillPerSecond = 1f / 8f;
+    [Tooltip("Mana back each second (1 = one mana every second).")]
+    public float refillPerSecond = 1f;
     [Tooltip("Seconds after casting before mana starts to refill.")]
     public float refillDelay = 1f;
 
@@ -141,6 +141,11 @@ public class PlayerMana : MonoBehaviour
         {
             FrostCaster frostCaster = GetComponent<FrostCaster>();
             return frostCaster != null ? frostCaster.manaCost : 0f;
+        }
+        if (spellName == "Shield")
+        {
+            PlayerShield playerShield = GetComponent<PlayerShield>();
+            return playerShield != null ? playerShield.manaCost : 0f;
         }
         if (spellName == "Root Crush")
         {

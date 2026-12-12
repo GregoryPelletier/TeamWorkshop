@@ -1,0 +1,15 @@
+# Credits for Joel Medina. Fill this in with everything you made or used.
+# How this file works: lines that start with # are notes and are never shown in the game.
+# The first shown line is the name at the top. A line that ends with a colon (:) is shown as a heading.
+# Every other line is shown as it is. Leave a blank line between groups.
+# Git shows you added these, so they may need credits: the main menu art and banners
+# (Sprites/*Banner.png, Credits.png, volume bar pictures), the main menu video
+# (Dragons_Toll_Main_Menu_Loop_60FPS.mp4), Sprites/FireSpell and TextMesh Pro.
+# Example lines:
+#   Main menu:
+#   Menu banners and buttons: made for Dragon's Toll
+#   Font: Liberation Sans (SIL Open Font License)
+Joel Medina
+
+What I did:
+(fill in)

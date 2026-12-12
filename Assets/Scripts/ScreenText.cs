@@ -38,7 +38,7 @@ public static class ScreenText
         }
 
         // the black outline: the text drawn a few pixels off in every direction
-        float outlineWidth = Mathf.Max(1f, fontSize / 14f);
+        float outlineWidth = Mathf.Max(1f, fontSize / 24f);   // a thin outline, so the letters stay easy to read
         textStyle.normal.textColor = new Color(0f, 0f, 0f, textColor.a);
         for (int stepX = -1; stepX <= 1; stepX++)
         {

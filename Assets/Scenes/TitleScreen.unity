@@ -391,6 +391,7 @@ GameObject:
   - component: {fileID: 207673862}
   - component: {fileID: 207673863}
   - component: {fileID: 207673864}
+  - component: {fileID: 207673865}
   m_Layer: 0
   m_Name: CreditsPanel
   m_TagString: Untagged
@@ -558,6 +559,25 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &207673865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 207673858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c390053f71caac243a800a1adf54233c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CreditsCrawl
+  areaBottomLeft: {x: 0.2, y: 0.19}
+  areaTopRight: {x: 0.8, y: 0.345}
+  scrollSpeed: 35
+  startDelay: 1
+  textSize: 26
+  textColor: {r: 1, g: 0.88, b: 0.6, a: 1}
+  headingColor: {r: 1, g: 0.72, b: 0.25, a: 1}
 --- !u!1 &239971478
 GameObject:
   m_ObjectHideFlags: 0

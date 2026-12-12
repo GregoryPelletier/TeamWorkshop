@@ -2,16 +2,17 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Falling back from a boss fight: if the player runs back out of the boss's area (back through the gate
-// before it) or simply gets far enough away from the boss, the fight is called off. If either one was
-// hurt, the player and the boss both go back to full health, and the boss walks back to where it started.
-// Works on every level by itself (made by code), for every creature with "Boss" in its name and the dragon.
+// Catching a breath in a boss fight: if the mage backs far enough away from a boss, mini boss or the dragon
+// that he stops being in combat (so his own health comes back quickly), that boss gets its health back too,
+// at the same speed (the same share of its health each second). The mage's own health and healing are
+// not changed at all. Works on every level by itself (made by code), for every creature with "Boss" in its
+// name and the dragon.
 public class BossFightReset : MonoBehaviour
 {
     [Tooltip("The fight starts when the player comes this close to a boss.")]
     public float fightRange = 9f;
-    [Tooltip("The fight is called off when the player gets this far from the boss.")]
-    public float fallBackRange = 16f;
+    [Tooltip("The boss heals only while the player is at least this far away (and out of combat, so healing quickly).")]
+    public float fallBackRange = 10f;
 
     static BossFightReset resetInstance;
 
@@ -19,6 +20,9 @@ public class BossFightReset : MonoBehaviour
     readonly List<Health> bossList = new List<Health>();
     readonly Dictionary<Health, float> fightGateX = new Dictionary<Health, float>();
     readonly HashSet<Health> bossesFighting = new HashSet<Health>();
+    readonly Dictionary<Health, float> healOwed = new Dictionary<Health, float>();
+    readonly HashSet<Health> toldHealing = new HashSet<Health>();
+    const float CheckEvery = 0.2f;
     float nextCheckTime;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -58,6 +62,8 @@ public class BossFightReset : MonoBehaviour
         bossList.Clear();
         fightGateX.Clear();
         bossesFighting.Clear();
+        healOwed.Clear();
+        toldHealing.Clear();
         PlayerMovement playerMovement = FindAnyObjectByType<PlayerMovement>();
         playerHealth = playerMovement != null ? playerMovement.GetComponent<Health>() : null;
         if (playerHealth == null)
@@ -109,7 +115,7 @@ public class BossFightReset : MonoBehaviour
         {
             return;
         }
-        nextCheckTime = Time.time + 0.2f;
+        nextCheckTime = Time.time + CheckEvery;
         Vector2 playerSpot = playerHealth.transform.position;
         foreach (Health oneBoss in bossList)
         {
@@ -124,41 +130,41 @@ public class BossFightReset : MonoBehaviour
                 if (bossGap <= fightRange)
                 {
                     bossesFighting.Add(oneBoss);
+                    toldHealing.Remove(oneBoss);
                 }
                 continue;
             }
-            bool backThroughGate = playerSpot.x < fightGateX[oneBoss] - 0.5f;
-            if (backThroughGate || bossGap > fallBackRange)
+            bool backedOff = bossGap >= fallBackRange && !playerHealth.InCombat() && !playerHealth.IsDefeated;
+            if (backedOff)
             {
-                bossesFighting.Remove(oneBoss);
-                CallOffFight(oneBoss);
+                HealBoss(oneBoss);
             }
         }
     }
 
-    // The player fell back: both are healed (if anyone was hurt), and the boss goes back to its spot.
-    void CallOffFight(Health oneBoss)
+    // The boss gets back the same share of its health each second as the mage does out of combat.
+    void HealBoss(Health oneBoss)
     {
-        bool anyoneHurt = playerHealth.CurrentHealth < playerHealth.maxHealth || oneBoss.CurrentHealth < oneBoss.maxHealth;
-        if (!anyoneHurt || playerHealth.IsDefeated)
+        if (oneBoss.CurrentHealth >= oneBoss.maxHealth)
         {
             return;
         }
-        playerHealth.RefillHealth();
-        oneBoss.RefillHealth();
-        // walkers go back home; the dragon keeps flying its own way
-        if (oneBoss.GetComponent<DragonBoss>() == null)
+        float playerShare = playerHealth.healAmount > 0 && playerHealth.healDelay > 0f ? playerHealth.healAmount / playerHealth.healDelay / playerHealth.maxHealth : 1f / 3f;
+        float owedNow = 0f;
+        healOwed.TryGetValue(oneBoss, out owedNow);
+        owedNow += playerShare * oneBoss.maxHealth * CheckEvery;
+        int wholePoints = Mathf.FloorToInt(owedNow);
+        if (wholePoints > 0)
         {
-            Vector3 homeSpot = oneBoss.HomePosition;
-            oneBoss.transform.position = homeSpot;
-            Rigidbody2D bossBody = oneBoss.GetComponent<Rigidbody2D>();
-            if (bossBody != null)
-            {
-                bossBody.position = homeSpot;
-                bossBody.linearVelocity = Vector2.zero;
-            }
+            oneBoss.GainHealth(wholePoints);
+            owedNow -= wholePoints;
         }
-        string bossName = oneBoss.name.Replace("BOSS", "Boss").Replace("FireImp", "Fire Imp").Replace("StoneGolem", "Stone Golem");
-        GameMessage.Show("You fell back. You and the " + bossName + " are back to full health.", 3f);
+        healOwed[oneBoss] = owedNow;
+        if (!toldHealing.Contains(oneBoss))
+        {
+            toldHealing.Add(oneBoss);
+            string bossName = oneBoss.name.Replace("BOSS", "Boss").Replace("FireImp", "Fire Imp").Replace("StoneGolem", "Stone Golem").Replace("Dragon Boss", "Dragon");
+            GameMessage.Show("You backed off to heal, and the " + bossName + " is healing too!", 3f);
+        }
     }
 }

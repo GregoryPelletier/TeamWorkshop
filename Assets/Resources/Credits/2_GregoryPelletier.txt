@@ -1,0 +1,36 @@
+# Credits for Gregory Pelletier.
+# How this file works: lines that start with # are notes and are never shown in the game.
+# The first shown line is the name at the top. A line that ends with a colon (:) is shown as a heading.
+# Every other line is shown as it is. Leave a blank line between groups.
+Gregory Pelletier
+
+Characters and models:
+
+Mage: "Animeboy" Ornate White Attire Boy Character free 3D model by FERUL
+https://www.cgtrader.com/designers/ferul?utm_source=credit&utm_source=credit_item_page
+
+Lava Imp: "Lava Imp" by blackmanticor (Sketchfab), CC BY-NC-ND 4.0
+Stone Golem: "Boss Monster" from Sketchfab
+
+Skeleton animations: "Skeleton Animations" by Kevin Iglesias
+Rigging: Mixamo by Adobe
+Boss and mini boss crowns: made for Dragon's Toll
+
+Level 4 art:
+Wraith sprites and animations: Originum (originum.itch.io)
+Dragon: "Dragon Pixel Art Character Sprite Sheets Pack" by Craftpix.net
+Knights: "Free Knight Character Sprites Pixel Art" by Craftpix.net
+Castle outside, furniture and silver statues: made for Dragon's Toll
+
+Levels 1 to 3 art:
+Creatures, bosses, traps, jars and gates: made for Dragon's Toll
+
+Sounds:
+Crate break, mana fizzle and pickup chime: made for Dragon's Toll
+
+Tools:
+Unity, Blender, Sketchfab For Unity, glTFast
+
+AI assistant:
+Claude by Anthropic
+testing and art help

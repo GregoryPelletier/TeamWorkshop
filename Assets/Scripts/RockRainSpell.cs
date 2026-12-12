@@ -1,9 +1,9 @@
 using UnityEngine;
 
 // The Stone Golem boss's spell: he makes it rain rocks on the player.
-// Dark marks show on the ground where the rocks will land, then the rocks drop from the sky.
+// The rocks appear at the top of the screen, wait there for a second, then drop on the player.
 // Getting hit takes Damage health (once per cast). He can cast it from far away or right up close.
-// The mage's shield blocks it, or step out from under the marks.
+// The mage's shield blocks it, or step out from under the rocks.
 [RequireComponent(typeof(Health))]
 public class RockRainSpell : MonoBehaviour
 {
@@ -25,7 +25,7 @@ public class RockRainSpell : MonoBehaviour
     public float warningTime = 0.8f;
     [Tooltip("How high above the ground the rocks start falling.")]
     public float fallHeight = 5f;
-    public string messageFirstCast = "The Stone Golem makes it rain rocks! Get out from under the marks!";
+    public string messageFirstCast = "The Stone Golem makes it rain rocks! Watch the top of the screen!";
 
     Health myHealth;
     Health playerHealth;
@@ -38,6 +38,7 @@ public class RockRainSpell : MonoBehaviour
     {
         myHealth = GetComponent<Health>();
         myLooks = GetComponent<CharacterLooks>();
+        warningTime = EnemyProjectile.WaitSeconds;   // the rocks wait at the top of the screen this long
         nextCastTime = Time.time + castEvery * 0.6f;
     }
 

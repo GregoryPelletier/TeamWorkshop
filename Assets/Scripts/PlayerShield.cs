@@ -4,13 +4,15 @@ using UnityEngine.InputSystem;
 // The mage's magic shield. Hold Left Shift (or the gamepad's left shoulder button) to raise it.
 // While it is up a glowing bubble covers the mage and every hit is blocked: thrown fireballs and bones
 // break on it, and swings and bites do nothing. The mage stands still and cannot attack or cast.
-// It lasts Hold Seconds at most. When you let go of the key (or the time runs out) it keeps blocking
+// Raising it takes Mana Cost (1) mana. It lasts Hold Seconds (5) at most. When you let go of the key (or the time runs out) it keeps blocking
 // for Fade Seconds while the bubble fades away, and you can move and attack again during that time.
 // Then it needs Rest Seconds before it can go up again.
 public class PlayerShield : MonoBehaviour
 {
     [Tooltip("Longest time the shield can stay up in one go.")]
-    public float holdSeconds = 3f;
+    public float holdSeconds = 5f;
+    [Tooltip("Mana it takes to raise the shield.")]
+    public float manaCost = 1f;
     [Tooltip("Seconds the shield keeps blocking after you let go of the key, while the bubble fades out.")]
     public float fadeSeconds = 2.5f;
     [Tooltip("Seconds the shield needs to recover after it has faded away.")]
@@ -52,7 +54,14 @@ public class PlayerShield : MonoBehaviour
         bool canShield = myHealth == null || !myHealth.IsDefeated;
         if (wantShield && canShield && !IsUp && !IsFading && Time.time >= readyTime)
         {
-            RaiseShield();
+            if (testHold || PlayerMana.For(gameObject).TrySpend(manaCost, "Shield"))
+            {
+                RaiseShield();
+            }
+            else
+            {
+                readyTime = Time.time + 0.5f;   // not enough mana: try again in a moment
+            }
         }
         else if (IsUp && (!wantShield || !canShield || Time.time - upTime >= holdSeconds))
         {

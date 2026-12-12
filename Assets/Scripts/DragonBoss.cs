@@ -59,7 +59,7 @@ public class DragonBoss : MonoBehaviour
     public string nextSceneName = "";
     public float nextSceneDelay = 8f;
 
-    enum DragonStep { Waiting, Resting, BreathWarning, Breathing, Spitting, Flying, Beaten }
+    enum DragonStep { Waiting, Resting, BreathWarning, Breathing, SpitWarning, Spitting, Flying, Beaten }
 
     DragonStep dragonStep = DragonStep.Waiting;
 
@@ -227,6 +227,14 @@ public class DragonBoss : MonoBehaviour
                 StartResting(restBetweenAttacks);
             }
         }
+        else if (dragonStep == DragonStep.SpitWarning && Time.time >= stepUntil)
+        {
+            // the warning is over: the bite starts, and the fireballs come out when its mouth is open
+            dragonStep = DragonStep.Spitting;
+            stepUntil = Time.time + biteSeconds;
+            lastSpitTime = Time.time;
+            PlayAnimation(spitAnimation);
+        }
         else if (dragonStep == DragonStep.Spitting && Time.time >= stepUntil)
         {
             // the mouth is open now: out come the fireballs
@@ -256,7 +264,7 @@ public class DragonBoss : MonoBehaviour
         }
         if (attackCount % 3 == 0 && bigFireball != null)
         {
-            // the bite starts first; the fireballs come out when its mouth is open
+            // the bite, then the fireballs (they appear at the screen edge, wait a second, then fly)
             dragonStep = DragonStep.Spitting;
             stepUntil = Time.time + biteSeconds;
             lastSpitTime = Time.time;
@@ -293,15 +301,18 @@ public class DragonBoss : MonoBehaviour
         oneFlame.Launch(aimDirection);
     }
 
+    // three fireballs, each appearing at the edge of the screen on the dragon's side, waiting a second, then flying at the mage
     void SpitFireballs()
     {
-        Vector3 fireStart = mouthSpot != null ? mouthSpot.position : transform.position;
-        Vector2 toPlayer = ((playerTransform.position + Vector3.up * 0.5f) - fireStart).normalized;
+        Health targetPlayer = playerTransform != null ? playerTransform.GetComponent<Health>() : null;
+        if (targetPlayer == null || bigFireball == null)
+        {
+            return;
+        }
         for (int ballIndex = -1; ballIndex <= 1; ballIndex++)
         {
-            Vector2 aimDirection = Quaternion.Euler(0f, 0f, ballIndex * 12f) * toPlayer;
-            EnemyProjectile oneBall = Instantiate(bigFireball, fireStart, Quaternion.identity);
-            oneBall.Launch(aimDirection);
+            EnemyProjectile oneBall = EnemyProjectile.ThrowFromScreenEdge(bigFireball, transform.position.x, targetPlayer, 0f, ballIndex * 12f);
+            oneBall.transform.position += Vector3.up * (ballIndex * 0.45f);
         }
     }
 
@@ -321,9 +332,8 @@ public class DragonBoss : MonoBehaviour
         {
             nextFlameTime = Time.time + fireRainEvery;
             float dropX = playerTransform.position.x + Random.Range(-fieldHalfWidth * 0.5f, fieldHalfWidth * 0.5f);
-            Vector3 dropSpot = new Vector3(dropX, playerTransform.position.y + 7f, 0f);
-            EnemyProjectile oneDrop = Instantiate(fallingFire, dropSpot, Quaternion.identity);
-            oneDrop.Launch(Vector2.down);
+            // the fire appears at the top of the screen, waits a second, then falls
+            EnemyProjectile.DropFromScreenTop(fallingFire, dropX);
         }
         if (flightLeft <= 0f)
         {

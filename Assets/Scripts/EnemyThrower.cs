@@ -2,6 +2,8 @@ using UnityEngine;
 
 // Lets an enemy throw things at the player (a Fire Imp throwing fireballs, a skeleton throwing bones).
 // Add it to the enemy and drag a prefab that has an EnemyProjectile on it into Projectile.
+// Every throw appears at the edge of the screen on the enemy's side, waits there for a second (the player's
+// chance to get ready), then flies straight at the player (see EnemyProjectile.ThrowFromScreenEdge).
 public class EnemyThrower : MonoBehaviour
 {
     public EnemyProjectile projectile;
@@ -30,15 +32,16 @@ public class EnemyThrower : MonoBehaviour
 
     void Update()
     {
-        if (projectile == null || Time.time < nextThrowTime)
+        if (projectile == null)
         {
             return;
         }
-        if (myHealth != null && (myHealth.IsDefeated || myHealth.IsHeld || myHealth.IsStunned))
-        {
-            return;
-        }
+        bool cannotThrow = myHealth != null && (myHealth.IsDefeated || myHealth.IsHeld || myHealth.IsStunned);
         Health targetPlayer = FindPlayer();
+        if (Time.time < nextThrowTime || cannotThrow)
+        {
+            return;
+        }
         if (targetPlayer == null || targetPlayer.IsDefeated)
         {
             return;
@@ -49,42 +52,13 @@ public class EnemyThrower : MonoBehaviour
         {
             return;
         }
-        nextThrowTime = Time.time + throwEvery;
-        ThrowAt(targetSpot, playerGap);
-    }
-
-    void ThrowAt(Vector3 targetSpot, float playerGap)
-    {
-        float sideDirection = Mathf.Sign(targetSpot.x - transform.position.x);
+        nextThrowTime = Time.time + EnemyProjectile.WaitSeconds + throwEvery;
         if (myLooks != null)
         {
-            myLooks.Face(sideDirection > 0f);
+            myLooks.Face(targetSpot.x > transform.position.x);
             myLooks.PlayAttack();
         }
-        // starts at the enemy's front edge, high up its body
-        Vector3 startSpot = transform.position;
-        if (myHealth != null)
-        {
-            Bounds bodyBox = myHealth.BodyBounds();
-            startSpot = new Vector3(bodyBox.center.x + bodyBox.extents.x * sideDirection, Mathf.Lerp(bodyBox.min.y, bodyBox.max.y, throwHeight), 0f);
-        }
-        EnemyProjectile thrownThing = Instantiate(projectile, startSpot, Quaternion.identity);
-        thrownThing.gameObject.SetActive(true);
-        if (throwSpeed > 0f)
-        {
-            thrownThing.flySpeed = throwSpeed;
-        }
-        Vector2 aimGap = (Vector2)(targetSpot - startSpot);
-        if (thrownThing.arcGravity <= 0f)
-        {
-            thrownThing.Launch(aimGap);
-            return;
-        }
-        // a lobbed throw: work out the upward speed so the arc lands on the player
-        float flyTime = Mathf.Max(0.2f, Mathf.Abs(aimGap.x) / thrownThing.flySpeed);
-        float fallSpeed = thrownThing.arcGravity * 9.81f;
-        float upSpeed = aimGap.y / flyTime + 0.5f * fallSpeed * flyTime;
-        thrownThing.LaunchWithVelocity(new Vector2(thrownThing.flySpeed * sideDirection, upSpeed));
+        EnemyProjectile.ThrowFromScreenEdge(projectile, transform.position.x, targetPlayer, throwSpeed, 0f);
     }
 
     Health FindPlayer()

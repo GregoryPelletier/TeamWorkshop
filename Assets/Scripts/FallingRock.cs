@@ -38,6 +38,7 @@ public class FallingRock : MonoBehaviour
 
     void Start()
     {
+        shakeTime = EnemyProjectile.WaitSeconds;   // waits a second (shaking) before it drops, like every falling thing
         hangPosition = rockRenderer.transform.position;
         Vector2 rayStart = hangPosition + Vector3.down * 0.3f;
         RaycastHit2D groundHit = Physics2D.Raycast(rayStart, Vector2.down, 20f, groundLayer);

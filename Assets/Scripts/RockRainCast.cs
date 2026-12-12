@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // One cast of the Stone Golem's Rock Rain (made by RockRainSpell, never placed by hand).
-// It shows the marks, drops the rocks, and hurts the player once if any rock hits.
+// Each rock appears at the top of the screen, waits there, then drops. It hurts the player once if any rock hits.
 public class RockRainCast : MonoBehaviour
 {
     public Health playerHealth;
@@ -12,7 +12,6 @@ public class RockRainCast : MonoBehaviour
     {
         public Transform rockTransform;
         public SpriteRenderer rockRenderer;
-        public SpriteRenderer markRenderer;
         public Vector3 landSpot;
         public float dropTime;
         public float fallSpeed;
@@ -33,29 +32,21 @@ public class RockRainCast : MonoBehaviour
         oneRock.spinSpeed = Random.Range(-360f, 360f);
         lastDropTime = Mathf.Max(lastDropTime, oneRock.dropTime);
 
-        GameObject markObject = new GameObject("Rock Mark");
-        markObject.transform.SetParent(transform, false);
-        markObject.transform.position = new Vector3(landSpot.x, landSpot.y + 0.03f, 0f);
-        markObject.transform.localScale = new Vector3(rockScale * 0.35f, rockScale * 0.35f, 1f);
-        oneRock.markRenderer = markObject.AddComponent<SpriteRenderer>();
-        oneRock.markRenderer.sprite = markPicture;
-
         GameObject rockObject = new GameObject("Falling Rock");
         rockObject.transform.SetParent(transform, false);
-        rockObject.transform.position = new Vector3(landSpot.x, landSpot.y + fallHeight, 0f);
+        // it appears just inside the top of the screen and waits there until its drop time
+        rockObject.transform.position = new Vector3(landSpot.x, Mathf.Max(EnemyProjectile.ScreenTopHeight(), landSpot.y + 1f), 0f);
         rockObject.transform.localScale = new Vector3(rockScale, rockScale, 1f);
         oneRock.rockRenderer = rockObject.AddComponent<SpriteRenderer>();
         oneRock.rockRenderer.sprite = rockPicture;
-        oneRock.rockRenderer.enabled = false;
         oneRock.rockTransform = rockObject.transform;
 
         if (layerFrom != null)
         {
-            oneRock.markRenderer.sortingLayerID = layerFrom.sortingLayerID;
-            oneRock.markRenderer.sortingOrder = layerFrom.sortingOrder - 1;
             oneRock.rockRenderer.sortingLayerID = layerFrom.sortingLayerID;
             oneRock.rockRenderer.sortingOrder = layerFrom.sortingOrder + 3;
         }
+        EnemyProjectile.DrawInFront(oneRock.rockRenderer);   // never hidden behind the leaves at the top of the screen
         fallingRocks.Add(oneRock);
     }
 
@@ -80,9 +71,15 @@ public class RockRainCast : MonoBehaviour
     {
         if (Time.time < oneRock.dropTime)
         {
-            // the mark grows darker as the rock gets close
-            float warnShare = 1f - Mathf.Clamp01((oneRock.dropTime - Time.time) / 0.8f);
-            oneRock.markRenderer.color = new Color(1f, 1f, 1f, 0.4f + 0.6f * warnShare);
+            // still waiting, right against the top edge of the screen (the camera can move meanwhile)
+            Camera mainCamera = Camera.main;
+            if (mainCamera != null)
+            {
+                float screenTopY = mainCamera.transform.position.y + mainCamera.orthographicSize;
+                Vector3 waitSpot = oneRock.rockTransform.position;
+                waitSpot.y = screenTopY - oneRock.rockRenderer.bounds.extents.y;
+                oneRock.rockTransform.position = waitSpot;
+            }
             return false;
         }
         if (!oneRock.hasLanded)
@@ -98,7 +95,6 @@ public class RockRainCast : MonoBehaviour
                 rockSpot.y = oneRock.landSpot.y + rockRadius;
                 oneRock.hasLanded = true;
                 oneRock.landedTime = Time.time;
-                oneRock.markRenderer.enabled = false;
             }
             oneRock.rockTransform.position = rockSpot;
             HurtIfTouching(oneRock);
