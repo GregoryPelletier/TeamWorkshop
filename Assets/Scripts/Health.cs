@@ -115,6 +115,8 @@ public class Health : MonoBehaviour
     float stunnedUntil = -100f;
     // set by PlayerShield while the magic shield is up: every hit is blocked
     [HideInInspector] public bool shieldUp;
+    // set by BossTactics: a boss can block or dodge a hit from the player (it returns true when it got out of the way)
+    public Func<DamageType, bool> AvoidHit;
     // part of a health point taken by small hits (like Frost Shatter's half point), not yet a whole point
     float damageOwed = 0f;
     float nextBlockedMessageTime;
@@ -171,6 +173,15 @@ public class Health : MonoBehaviour
     public float ShieldBackIn()
     {
         return shieldDownUntil - Time.time;
+    }
+
+    // Puts the shield straight back up (a boss slamming its shield back into place).
+    public void RaiseShieldNow()
+    {
+        if (hasShield)
+        {
+            shieldDownUntil = Time.time;
+        }
     }
 
     // Holds this still for a few seconds (a longer stun already running is kept).
@@ -267,6 +278,11 @@ public class Health : MonoBehaviour
                 Blocked();
                 return false;
             }
+        }
+
+        if (attackerTeam == Team.Player && AvoidHit != null && AvoidHit(damageType))
+        {
+            return false;   // blocked with its guard or dodged (BossTactics shows which)
         }
 
         CurrentHealth = Mathf.Max(0, CurrentHealth - damageAmount);

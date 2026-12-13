@@ -5,6 +5,7 @@ using UnityEngine.SceneManagement;
 
 // The pause menu. Press Esc, P, or Gamepad Start in any level to open it.
 //   Resume        goes back to the game.
+//   How to Play   a short guide: the goal, the controls, the spells, what to do on each level, and boss tips.
 //   Unstuck       moves the player back to the last safe spot they stood on (the U key does this too, without the menu).
 // Secret: Ctrl+Alt+Shift+Esc (or Ctrl+Alt+Shift+Q) opens the Manager menu (spell switches, Invincible, Defeat Passed Enemies).
 //   Restart Level starts the level again.
@@ -37,13 +38,15 @@ public class PauseMenu : MonoBehaviour
     string shownNote = "";
     float noteUntil;
 
-    // Gamepad navigation state (0..3 = Resume/Unstuck/Restart/Quit, 4 = Music slider, 5 = SFX slider)
+    // Gamepad navigation state (0..4 = Resume/How to Play/Unstuck/Restart/Quit, 5 = Music slider, 6 = SFX slider)
     int pauseIndex;
     int managerIndex;
     float nextNavTime;
     float nextSliderStepTime;
     // the mouse picks the button it is over, so the mouse and keys never highlight two different buttons
-    readonly Rect[] pauseRects = new Rect[4];   // where the four buttons were drawn, for the mouse
+    readonly Rect[] pauseRects = new Rect[5];   // where the five buttons were drawn, for the mouse
+    bool howToOpen;
+    int howToPage;
     int soundIndex = -1;
 
     static readonly string[] QuickCastKeys = { "B", "N", "M", "," };
@@ -130,6 +133,10 @@ public class PauseMenu : MonoBehaviour
         {
             CloseManager();
         }
+        else if ((menuPressed || gamepadBackPressed) && howToOpen)
+        {
+            CloseHowTo();
+        }
         else if (menuPressed)
         {
             SetPaused(!isPaused);
@@ -139,15 +146,22 @@ public class PauseMenu : MonoBehaviour
             SetPaused(false);
         }
 
-        if (isPaused && gamepadInput != null)
+        if (isPaused && howToOpen)
         {
-            HandleGamepadNavigation(gamepadInput);
+            HandleHowToKeys(keyboardInput, gamepadInput);
         }
-        if (isPaused && !managerOpen && keyboardInput != null)
+        else
         {
-            HandleKeyboardNavigation(keyboardInput);
+            if (isPaused && gamepadInput != null)
+            {
+                HandleGamepadNavigation(gamepadInput);
+            }
+            if (isPaused && !managerOpen && keyboardInput != null)
+            {
+                HandleKeyboardNavigation(keyboardInput);
+            }
         }
-        if (isPaused && !managerOpen && Mouse.current != null)
+        if (isPaused && !managerOpen && !howToOpen && Mouse.current != null)
         {
             HandleMouse(Mouse.current);
         }
@@ -263,24 +277,24 @@ public class PauseMenu : MonoBehaviour
             return;
         }
 
-        // Main Pause Menu: 0=Resume, 1=Unstuck, 2=Restart Level, 3=Quit Game, 4=Music Slider, 5=SFX Slider
-        const int totalPauseItems = 6;
+        // Main Pause Menu: 0=Resume, 1=How to Play, 2=Unstuck, 3=Restart Level, 4=Quit Game, 5=Music Slider, 6=SFX Slider
+        const int totalPauseItems = 7;
         if (verticalDir != 0)
         {
             pauseIndex = (pauseIndex + verticalDir + totalPauseItems) % totalPauseItems;
         }
 
-        // Allow Left/Right to jump between the center column (0..3) and the Audio sliders (4..5)
-        if (pauseIndex <= 3 && (pad.dpad.left.wasPressedThisFrame || pad.leftStick.left.wasPressedThisFrame))
+        // Allow Left/Right to jump between the center column (0..4) and the Audio sliders (5..6)
+        if (pauseIndex <= 4 && (pad.dpad.left.wasPressedThisFrame || pad.leftStick.left.wasPressedThisFrame))
         {
-            pauseIndex = 4;
+            pauseIndex = 5;
         }
-        else if (pauseIndex >= 4)
+        else if (pauseIndex >= 5)
         {
             float sliderDelta = GetHorizontalHold(pad) * 0.05f;
             if (!Mathf.Approximately(sliderDelta, 0f))
             {
-                if (pauseIndex == 4)
+                if (pauseIndex == 5)
                 {
                     float updatedMusic = Mathf.Clamp01(MusicVolumeManager.CurrentVolume + sliderDelta);
                     PlayerPrefs.SetFloat("MusicVolume", updatedMusic);
@@ -303,18 +317,18 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
-    // Up and Down (or W and S) move between the four buttons, Enter presses the chosen one.
+    // Up and Down (or W and S) move between the five buttons, Enter presses the chosen one.
     void HandleKeyboardNavigation(Keyboard keys)
     {
         bool upPressed = keys.upArrowKey.wasPressedThisFrame || keys.wKey.wasPressedThisFrame;
         bool downPressed = keys.downArrowKey.wasPressedThisFrame || keys.sKey.wasPressedThisFrame;
         if (upPressed)
         {
-            pauseIndex = pauseIndex <= 0 || pauseIndex > 3 ? 3 : pauseIndex - 1;
+            pauseIndex = pauseIndex <= 0 || pauseIndex > 4 ? 4 : pauseIndex - 1;
         }
         if (downPressed)
         {
-            pauseIndex = pauseIndex >= 3 ? 0 : pauseIndex + 1;
+            pauseIndex = pauseIndex >= 4 ? 0 : pauseIndex + 1;
         }
         if (keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame)
         {
@@ -324,7 +338,7 @@ public class PauseMenu : MonoBehaviour
 
     void ActivatePauseItem(int itemIndex)
     {
-        if (itemIndex > 3)
+        if (itemIndex > 4)
         {
             return;
         }
@@ -335,12 +349,15 @@ public class PauseMenu : MonoBehaviour
                 SetPaused(false);
                 break;
             case 1:
-                Unstuck();
+                OpenHowTo();
                 break;
             case 2:
-                RestartLevel();
+                Unstuck();
                 break;
             case 3:
+                RestartLevel();
+                break;
+            case 4:
                 QuitGame();
                 break;
         }
@@ -531,6 +548,7 @@ public class PauseMenu : MonoBehaviour
         }
         isPaused = wantPaused;
         managerOpen = false;
+        howToOpen = false;
         pauseIndex = 0;
         managerIndex = 0;
         nextNavTime = 0f;
@@ -598,6 +616,312 @@ public class PauseMenu : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    // ---------------- How to Play ----------------
+
+    static readonly string[] howToTitles =
+    {
+        "The Goal",
+        "Controls",
+        "Spells and Mana",
+        "Level 1: Skeleton",
+        "Level 2: Fire Imp",
+        "Level 3: Stone Golem",
+        "Level 4: The Castle",
+        "The Dragon",
+        "Boss Fights",
+        "Tips"
+    };
+
+    static readonly string[][] howToPages =
+    {
+        new string[]
+        {
+            "For years the dragon's fire has kept the land in fear,",
+            "and every village has paid the dragon's toll.",
+            "You are the mage who will end it.",
+            "",
+            "Fight through three woods to the dragon's castle.",
+            "On each level: beat the mini boss and take its spell,",
+            "find the hidden cage key, free the boss and beat it.",
+            "Then clear the castle hall and defeat the dragon."
+        },
+        new string[]
+        {
+            "Move: A / D or Left Stick",
+            "Jump: Space or A",
+            "Kneel: hold S, or tap C",
+            "Staff: Left Click, V, or X",
+            "Cast spell: Right Click, B, or RT",
+            "Pick spell: 1-4, Scroll, or RB",
+            "Quick cast: B  N  M  ,",
+            "Shield: hold Shift or LB (walk slowly while it is up)",
+            "Unstuck: U        Menu: Esc, P, or Start",
+            "Show or hide the controls card: H"
+        },
+        new string[]
+        {
+            "Fireball (Level 1): burns wooden gates and bone shields.",
+            "Thunderstorm (Level 2): rain that puts out flame shields.",
+            "Frost Shatter (Level 3): freezes enemies, cracks stone shields.",
+            "Root Crush (hidden on Level 3): roots hold an enemy still.",
+            "",
+            "Every spell costs mana (the blue bar). Mana refills by itself,",
+            "and beaten enemies, jars, barrels and boxes drop mana crystals.",
+            "Your health (the red bar) comes back when you are out of a fight."
+        },
+        new string[]
+        {
+            "Beat the Skeleton Mini Boss and pick up the Fireball.",
+            "A wooden gate blocks the way: burn it with a Fireball.",
+            "Find the cage key, hidden up in the trees before the boss.",
+            "Touch the cage to free the Skeleton Boss.",
+            "",
+            "His bone shield blocks your hits. Burn it away",
+            "with a Fireball, then hit him before it comes back.",
+            "Beat him for +5 max health and the way to Level 2."
+        },
+        new string[]
+        {
+            "Beat the Fire Imp Mini Boss and pick up Thunderstorm.",
+            "The gate opens once you have Thunderstorm.",
+            "Find the cage key in the trees and free the Fire Imp Boss.",
+            "",
+            "His flame shield blocks your hits. Put it out",
+            "with Thunderstorm rain, then hit him.",
+            "He throws fireballs, and he can vanish and",
+            "appear behind you. Keep turning to face him."
+        },
+        new string[]
+        {
+            "Beat the Stone Golem Mini Boss and pick up Frost Shatter.",
+            "The frozen gate opens once you have Frost Shatter.",
+            "Rocks rain down here: watch the top of the screen.",
+            "Root Crush is hidden somewhere on this level.",
+            "",
+            "Find the cage key and free the Stone Golem Boss.",
+            "Crack his stone shield with Frost Shatter, then hit him.",
+            "He makes rocks rain from the sky, so keep moving."
+        },
+        new string[]
+        {
+            "Chairs, tables and statues come alive when you get close.",
+            "At 1 health they go back to their spot and drop mana.",
+            "Bookshelves throw books at you.",
+            "",
+            "The three bosses are back, each with two minions.",
+            "Beat a boss and its minions to power up that boss's spell.",
+            "Beat all three groups to open the great door.",
+            "The dragon waits outside."
+        },
+        new string[]
+        {
+            "The dragon's fire shield blocks your attacks.",
+            "Frost Shatter puts the shield out for a few seconds:",
+            "hit it hard while the shield is down.",
+            "",
+            "It breathes fire and spits fireballs at you.",
+            "At half health it takes to the sky and fire rains down.",
+            "Watch for the warnings and keep moving.",
+            "Beat the dragon to end the dragon's toll."
+        },
+        new string[]
+        {
+            "Bosses and mini bosses guard, dodge, hit back and fake attacks.",
+            "A glowing bar in front means its guard is up. Jump over",
+            "and hit its back, or keep hitting to break the guard and stun it.",
+            "A red mark on the ground shows where it will land: jump!",
+            "It cannot block or dodge in the middle of its own attack,",
+            "or while frozen by Frost Shatter or held by Root Crush.",
+            "At half health it becomes enraged and fights harder.",
+            "Back far away and it heals, and so do you."
+        },
+        new string[]
+        {
+            "Thrown attacks appear at the edge of the screen and wait",
+            "a second before they fly. Use that second to get ready.",
+            "Hold the shield to block hits. It costs a little mana.",
+            "Break jars, barrels and boxes for mana.",
+            "Stuck? Press U to go back to the last safe spot.",
+            "Running low? Back away from the fight to heal.",
+            "Beat a level's boss and your max health goes up by 5."
+        }
+    };
+
+    // Opens the guide on the page for the level being played.
+    void OpenHowTo()
+    {
+        howToOpen = true;
+        string levelName = SceneManager.GetActiveScene().name;
+        howToPage = 0;
+        if (levelName.StartsWith("Level1"))
+        {
+            howToPage = 3;
+        }
+        else if (levelName.StartsWith("Level2"))
+        {
+            howToPage = 4;
+        }
+        else if (levelName.StartsWith("Level3"))
+        {
+            howToPage = 5;
+        }
+        else if (levelName.StartsWith("Level4"))
+        {
+            howToPage = 6;
+        }
+    }
+
+    void CloseHowTo()
+    {
+        howToOpen = false;
+        pauseIndex = 1;
+        PlayerMana.PlaySound("MenuClick", 0.6f);
+    }
+
+    void TurnHowToPage(int pageStep)
+    {
+        howToPage = (howToPage + pageStep + howToTitles.Length) % howToTitles.Length;
+        PlayerMana.PlaySound("MenuHover", 0.5f);
+    }
+
+    // Up and Down (or W and S, or Left and Right) change the page; Esc, Back or Enter go back to the menu.
+    void HandleHowToKeys(Keyboard keys, Gamepad pad)
+    {
+        if (keys != null)
+        {
+            if (keys.upArrowKey.wasPressedThisFrame || keys.wKey.wasPressedThisFrame || keys.leftArrowKey.wasPressedThisFrame || keys.aKey.wasPressedThisFrame)
+            {
+                TurnHowToPage(-1);
+            }
+            if (keys.downArrowKey.wasPressedThisFrame || keys.sKey.wasPressedThisFrame || keys.rightArrowKey.wasPressedThisFrame || keys.dKey.wasPressedThisFrame)
+            {
+                TurnHowToPage(1);
+            }
+            if (keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame || keys.backspaceKey.wasPressedThisFrame)
+            {
+                CloseHowTo();
+                return;
+            }
+        }
+        if (pad != null)
+        {
+            int verticalDir = GetVerticalMove(pad);
+            if (verticalDir != 0)
+            {
+                TurnHowToPage(verticalDir);
+            }
+            if (pad.dpad.left.wasPressedThisFrame)
+            {
+                TurnHowToPage(-1);
+            }
+            if (pad.dpad.right.wasPressedThisFrame)
+            {
+                TurnHowToPage(1);
+            }
+            if (pad.buttonSouth.wasPressedThisFrame)
+            {
+                CloseHowTo();
+            }
+        }
+    }
+
+    // The biggest font size (up to the one given) at which every line fits in the width.
+    int FitFontSize(string[] shownLines, int largestSize, float fitWidth)
+    {
+        GUIStyle measureStyle = new GUIStyle(GUI.skin.label);
+        measureStyle.fontStyle = FontStyle.Bold;
+        measureStyle.wordWrap = false;
+        int fontSize = largestSize;
+        while (fontSize > 10)
+        {
+            measureStyle.fontSize = fontSize;
+            float widestLine = 0f;
+            foreach (string oneLine in shownLines)
+            {
+                widestLine = Mathf.Max(widestLine, measureStyle.CalcSize(new GUIContent(oneLine)).x);
+            }
+            if (widestLine <= fitWidth)
+            {
+                break;
+            }
+            fontSize = fontSize - 1;
+        }
+        return fontSize;
+    }
+
+    void DrawHowTo(int smallSize)
+    {
+        int titleSize = ScreenText.SizeFor(0.06f);
+        Rect titleArea = new Rect(0f, Screen.height * 0.06f, Screen.width, Screen.height * 0.09f);
+        ScreenText.Draw(titleArea, "How to Play", titleSize, TextAnchor.MiddleCenter, Color.white, false);
+
+        float boxLeft = Screen.width * 0.06f;
+        float boxTop = Screen.height * 0.17f;
+        float boxWidth = Screen.width * 0.88f;
+        float boxHeight = Screen.height * 0.66f;
+        Color oldColor = GUI.color;
+        GUI.color = new Color(0f, 0f, 0f, 0.6f);
+        GUI.DrawTexture(new Rect(boxLeft, boxTop, boxWidth, boxHeight), Texture2D.whiteTexture);
+        GUI.color = oldColor;
+
+        // the list of pages down the left side; click one to open it
+        float listWidth = boxWidth * 0.28f;
+        float listPadding = Screen.width * 0.01f;
+        float rowHeight = (boxHeight - listPadding * 2f) / howToTitles.Length;
+        GUIStyle pageStyle = new GUIStyle(GUI.skin.button);
+        pageStyle.fontSize = FitFontSize(howToTitles, ScreenText.SizeFor(0.022f), listWidth - listPadding * 3f);
+        pageStyle.fontStyle = FontStyle.Bold;
+        pageStyle.alignment = TextAnchor.MiddleLeft;
+        pageStyle.padding.left = Mathf.RoundToInt(listPadding);
+        for (int pageIndex = 0; pageIndex < howToTitles.Length; pageIndex++)
+        {
+            Rect pageRect = new Rect(boxLeft + listPadding, boxTop + listPadding + pageIndex * rowHeight, listWidth - listPadding, rowHeight * 0.88f);
+            if (pageIndex == howToPage)
+            {
+                DrawFocusOutline(pageRect);
+            }
+            if (GUI.Button(pageRect, howToTitles[pageIndex], pageStyle) && pageIndex != howToPage)
+            {
+                howToPage = pageIndex;
+                PlayerMana.PlaySound("MenuHover", 0.5f);
+            }
+        }
+
+        // the chosen page
+        float textLeft = boxLeft + listWidth + listPadding * 2f;
+        float textWidth = boxWidth - listWidth - listPadding * 3f;
+        int headingSize = ScreenText.SizeFor(0.04f);
+        Rect headingArea = new Rect(textLeft, boxTop + listPadding, textWidth, Screen.height * 0.07f);
+        ScreenText.Draw(headingArea, howToTitles[howToPage], headingSize, TextAnchor.MiddleLeft, new Color(1f, 0.85f, 0.3f), false);
+        string[] pageLines = howToPages[howToPage];
+        float lineHeight = Screen.height * 0.05f;
+        float linesTop = headingArea.yMax + listPadding;
+        int lineSize = FitFontSize(pageLines, ScreenText.SizeFor(0.027f), textWidth);
+        for (int lineIndex = 0; lineIndex < pageLines.Length; lineIndex++)
+        {
+            if (pageLines[lineIndex].Length == 0)
+            {
+                continue;
+            }
+            Rect lineArea = new Rect(textLeft, linesTop + lineIndex * lineHeight, textWidth, lineHeight);
+            ScreenText.Draw(lineArea, pageLines[lineIndex], lineSize, TextAnchor.MiddleLeft, Color.white, false);
+        }
+
+        // Back, and a hint for the keys
+        float backWidth = Screen.width * 0.18f;
+        float backHeight = Screen.height * 0.065f;
+        Rect backRect = new Rect((Screen.width - backWidth) * 0.5f, boxTop + boxHeight + Screen.height * 0.025f, backWidth, backHeight);
+        GUIStyle backStyle = new GUIStyle(GUI.skin.button);
+        backStyle.fontSize = ScreenText.SizeFor(0.03f);
+        backStyle.fontStyle = FontStyle.Bold;
+        if (GUI.Button(backRect, "Back", backStyle))
+        {
+            CloseHowTo();
+        }
+        Rect hintArea = new Rect(0f, backRect.yMax + Screen.height * 0.005f, Screen.width, Screen.height * 0.04f);
+        ScreenText.Draw(hintArea, "Up / Down: next page     Esc, Enter or B: back", smallSize, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.75f), false);
     }
 
     void DrawFocusOutline(Rect targetRect)
@@ -727,42 +1051,42 @@ public class PauseMenu : MonoBehaviour
         float contentWidth = panelWidth - padding * 2f;
         float cursorY = panelTop + headerHeight + padding * 0.5f;
 
-        // Music Volume Slider (pauseIndex == 4)
+        // Music Volume Slider (pauseIndex == 5)
         float currentMusic = MusicVolumeManager.CurrentVolume;
         string musicLabel = "Music Volume: " + Mathf.RoundToInt(currentMusic * 100f) + "%";
         Rect musicFocusRect = new Rect(panelLeft + padding * 0.6f, cursorY, panelWidth - padding * 1.2f, lineHeight + sliderHeight);
-        if (pauseIndex == 4)
+        if (pauseIndex == 5)
         {
             DrawFocusOutline(musicFocusRect);
         }
-        ScreenText.Draw(new Rect(panelLeft + padding, cursorY, contentWidth, lineHeight), musicLabel, smallSize, TextAnchor.MiddleLeft, pauseIndex == 4 ? FocusHighlightColor : Color.white, false);
+        ScreenText.Draw(new Rect(panelLeft + padding, cursorY, contentWidth, lineHeight), musicLabel, smallSize, TextAnchor.MiddleLeft, pauseIndex == 5 ? FocusHighlightColor : Color.white, false);
         cursorY += lineHeight;
 
         float newMusic = GUI.HorizontalSlider(new Rect(panelLeft + padding, cursorY, contentWidth, sliderHeight), currentMusic, 0f, 1f);
         if (!Mathf.Approximately(newMusic, currentMusic))
         {
-            pauseIndex = 4;
+            pauseIndex = 5;
             PlayerPrefs.SetFloat("MusicVolume", newMusic);
             PlayerPrefs.Save();
             MusicVolumeManager.ApplyVolumeToSceneMusic();
         }
         cursorY += sliderHeight + padding * 0.5f;
 
-        // SFX Volume Slider (pauseIndex == 5)
+        // SFX Volume Slider (pauseIndex == 6)
         float currentSfx = SFXVolumeManager.CurrentVolume;
         string sfxLabel = "SFX Volume: " + Mathf.RoundToInt(currentSfx * 100f) + "%";
         Rect sfxFocusRect = new Rect(panelLeft + padding * 0.6f, cursorY, panelWidth - padding * 1.2f, lineHeight + sliderHeight);
-        if (pauseIndex == 5)
+        if (pauseIndex == 6)
         {
             DrawFocusOutline(sfxFocusRect);
         }
-        ScreenText.Draw(new Rect(panelLeft + padding, cursorY, contentWidth, lineHeight), sfxLabel, smallSize, TextAnchor.MiddleLeft, pauseIndex == 5 ? FocusHighlightColor : Color.white, false);
+        ScreenText.Draw(new Rect(panelLeft + padding, cursorY, contentWidth, lineHeight), sfxLabel, smallSize, TextAnchor.MiddleLeft, pauseIndex == 6 ? FocusHighlightColor : Color.white, false);
         cursorY += lineHeight;
 
         float newSfx = GUI.HorizontalSlider(new Rect(panelLeft + padding, cursorY, contentWidth, sliderHeight), currentSfx, 0f, 1f);
         if (!Mathf.Approximately(newSfx, currentSfx))
         {
-            pauseIndex = 5;
+            pauseIndex = 6;
             PlayerPrefs.SetFloat("SFXVolume", newSfx);
             PlayerPrefs.Save();
             SFXVolumeManager.ApplyVolumeToSceneSFX();
@@ -955,6 +1279,11 @@ public class PauseMenu : MonoBehaviour
             DrawManagerMenu(smallSize);
             return;
         }
+        if (howToOpen)
+        {
+            DrawHowTo(smallSize);
+            return;
+        }
 
         int titleSize = ScreenText.SizeFor(0.07f);
         Rect titleArea = new Rect(0f, Screen.height * 0.16f, Screen.width, Screen.height * 0.1f);
@@ -980,39 +1309,51 @@ public class PauseMenu : MonoBehaviour
             ActivatePauseItem(0);
         }
 
-        Rect unstuckRect = new Rect(buttonLeft, buttonTop + buttonGap, buttonWidth, buttonHeight);
-        FollowMouse(unstuckRect, 1);
+        Rect howToRect = new Rect(buttonLeft, buttonTop + buttonGap, buttonWidth, buttonHeight);
+        FollowMouse(howToRect, 1);
         if (pauseIndex == 1)
         {
-            DrawFocusOutline(unstuckRect);
+            DrawFocusOutline(howToRect);
         }
-        if (GUI.Button(unstuckRect, "Unstuck (U)", buttonStyle))
+        if (GUI.Button(howToRect, "How to Play", buttonStyle))
         {
             ActivatePauseItem(1);
         }
 
         int nextRow = 2;
-        Rect restartRect = new Rect(buttonLeft, buttonTop + buttonGap * nextRow, buttonWidth, buttonHeight);
-        FollowMouse(restartRect, 2);
+        Rect unstuckRect = new Rect(buttonLeft, buttonTop + buttonGap * nextRow, buttonWidth, buttonHeight);
+        FollowMouse(unstuckRect, 2);
         if (pauseIndex == 2)
         {
-            DrawFocusOutline(restartRect);
+            DrawFocusOutline(unstuckRect);
         }
-        if (GUI.Button(restartRect, "Restart Level", buttonStyle))
+        if (GUI.Button(unstuckRect, "Unstuck (U)", buttonStyle))
         {
             ActivatePauseItem(2);
         }
 
         nextRow = nextRow + 1;
-        Rect quitRect = new Rect(buttonLeft, buttonTop + buttonGap * nextRow, buttonWidth, buttonHeight);
-        FollowMouse(quitRect, 3);
+        Rect restartRect = new Rect(buttonLeft, buttonTop + buttonGap * nextRow, buttonWidth, buttonHeight);
+        FollowMouse(restartRect, 3);
         if (pauseIndex == 3)
+        {
+            DrawFocusOutline(restartRect);
+        }
+        if (GUI.Button(restartRect, "Restart Level", buttonStyle))
+        {
+            ActivatePauseItem(3);
+        }
+
+        nextRow = nextRow + 1;
+        Rect quitRect = new Rect(buttonLeft, buttonTop + buttonGap * nextRow, buttonWidth, buttonHeight);
+        FollowMouse(quitRect, 4);
+        if (pauseIndex == 4)
         {
             DrawFocusOutline(quitRect);
         }
         if (GUI.Button(quitRect, "Quit Game", buttonStyle))
         {
-            ActivatePauseItem(3);
+            ActivatePauseItem(4);
         }
 
         float helpTop = buttonTop + buttonGap * (nextRow + 0.85f);
