@@ -71,11 +71,11 @@ public class BossFightReset : MonoBehaviour
             return;
         }
         List<float> gateSpots = new List<float>();
-        foreach (ArenaGate oneGate in FindObjectsByType<ArenaGate>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (ArenaGate oneGate in FindObjectsByType<ArenaGate>(FindObjectsInactive.Include))
         {
             gateSpots.Add(oneGate.transform.position.x);
         }
-        foreach (Health oneHealth in FindObjectsByType<Health>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (Health oneHealth in FindObjectsByType<Health>(FindObjectsInactive.Include))
         {
             if (!IsBoss(oneHealth))
             {

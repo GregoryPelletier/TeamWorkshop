@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 // The mage's magic shield. Hold Left Shift (or the gamepad's left shoulder button) to raise it.
 // While it is up a glowing bubble covers the mage and every hit is blocked: thrown fireballs and bones
-// break on it, and swings and bites do nothing. The mage stands still and cannot attack or cast.
+// break on it, and swings and bites do nothing. The mage can walk (a little slower) but cannot attack or cast.
 // Raising it takes Mana Cost (1) mana. It lasts Hold Seconds (5) at most. When you let go of the key (or the time runs out) it keeps blocking
 // for Fade Seconds while the bubble fades away, and you can move and attack again during that time.
 // Then it needs Rest Seconds before it can go up again.
@@ -38,11 +38,14 @@ public class PlayerShield : MonoBehaviour
     float readyTime;
     float fadeStartTime;
     bool testHold;
+    Rigidbody2D myBody;
+    bool showingShieldPose;   // standing still: the shield pose; walking: the normal run
 
     void Awake()
     {
         myHealth = GetComponent<Health>();
         staffAttack = GetComponent<MeleeAttack>();
+        myBody = GetComponent<Rigidbody2D>();
         modelAnimator = GetComponentInChildren<Animator>();
         modelRenderer = GetComponentInChildren<SkinnedMeshRenderer>();
         MakeBubble();
@@ -74,6 +77,7 @@ public class PlayerShield : MonoBehaviour
 
         if (IsUp)
         {
+            UpdateShieldPose();
             if (staffAttack != null)
             {
                 staffAttack.BusyFor(0.15f);   // no staff swings or spells while holding the shield up
@@ -102,6 +106,23 @@ public class PlayerShield : MonoBehaviour
         }
         bubbleRenderer.enabled = true;
         PlayState(shieldAnimation);
+        showingShieldPose = true;
+    }
+
+    // Walking with the shield up plays the normal run; standing still holds the shield pose.
+    void UpdateShieldPose()
+    {
+        bool isWalking = myBody != null && Mathf.Abs(myBody.linearVelocity.x) > 0.2f;
+        if (isWalking && showingShieldPose)
+        {
+            PlayState(idleAnimation);
+            showingShieldPose = false;
+        }
+        else if (!isWalking && !showingShieldPose)
+        {
+            PlayState(shieldAnimation);
+            showingShieldPose = true;
+        }
     }
 
     // The key was let go: the shield keeps blocking while the bubble fades, and he can move and attack again.

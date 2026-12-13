@@ -95,6 +95,8 @@ public class SpellPickup : MonoBehaviour
                 int spellSlot = playerSpells.SlotOf(spellName);
                 string castKey = spellSlot >= 0 && spellSlot < castKeys.Length ? castKeys[spellSlot] : "the right mouse button";
                 GameMessage.Show("You learned " + spellName + "! Press " + castKey + " to cast it.");
+                PlayerMana.PlaySound("SpellPickup", 0.8f);
+                SparkEffects.Burst(transform.position, new Color(1f, 1f, 0.7f), new Color(0.6f, 0.8f, 1f), 24, 3f, 1f, orbSprite);
                 heldBy = oneHealth;
                 if (orbSprite != null)
                 {

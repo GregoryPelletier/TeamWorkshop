@@ -74,7 +74,7 @@ public class BossHealthBar : MonoBehaviour
         Vector3 playerSpot = playerHealth.BodyBounds().center;
         Health nearestBoss = null;
         float nearestGap = ShowWithin;
-        foreach (Health oneHealth in FindObjectsByType<Health>(FindObjectsSortMode.None))
+        foreach (Health oneHealth in FindObjectsByType<Health>())
         {
             if (!IsBoss(oneHealth) || oneHealth.IsDefeated || oneHealth.IsHeld)
             {

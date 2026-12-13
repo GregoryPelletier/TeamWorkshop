@@ -14,6 +14,7 @@ public class Fireball : MonoBehaviour
     public void Init(Vector2 flyDirection)
     {
         var fireballBody = GetComponent<Rigidbody2D>();
+        fireballBody.collisionDetectionMode = CollisionDetectionMode2D.Continuous;   // never skips through thin ground
         fireballBody.linearVelocity = flyDirection.normalized * speed;   // Unity 6. Older versions: fireballBody.velocity
         transform.localScale *= Mathf.Lerp(1f, upgradeScale, 0.6f);
 
@@ -25,7 +26,18 @@ public class Fireball : MonoBehaviour
             transform.localScale = fireballScale;
         }
 
+        gameObject.AddComponent<SparkTrail>();   // embers trail behind it
         Destroy(gameObject, lifetime);
+    }
+
+    // a burst of fire sparks where it hits (whatever it hurts makes its own sound, so only the ground needs one)
+    void Explode(bool withSound)
+    {
+        SparkEffects.Burst(transform.position, new Color(1f, 0.9f, 0.4f), new Color(1f, 0.3f, 0.05f), 16, 3.5f, 1.1f, GetComponent<SpriteRenderer>());
+        if (withSound)
+        {
+            PlayerMana.PlaySound("SpellHit", 0.45f);
+        }
     }
 
     void OnTriggerEnter2D(Collider2D otherCollider)
@@ -44,6 +56,7 @@ public class Fireball : MonoBehaviour
                 return;
             }
             hitHealth.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(damage * upgradeScale)), DamageType.Fire, Team.Player);
+            Explode(false);
             Destroy(gameObject);   // fireball is used up on impact
             return;
         }
@@ -52,6 +65,7 @@ public class Fireball : MonoBehaviour
         {
             return;                                   // ignore pickups, zones, etc.
         }
+        Explode(true);
         Destroy(gameObject);   // fireball is used up on walls and the ground
     }
 }

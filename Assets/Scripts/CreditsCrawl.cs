@@ -66,8 +66,14 @@ public class CreditsCrawl : MonoBehaviour
         creditsText.outlineColor = new Color32(30, 15, 5, 255);
     }
 
-    // everyone's file, one after another, ready to show (notes left out, names and headings stand out)
     string ReadAllCredits()
+    {
+        return CreditsAsText(headingColor, "150%");
+    }
+
+    // everyone's file, one after another, ready to show (notes left out, names and headings stand out).
+    // nameSize is how big the names are: "150%" for the title screen, a number of pixels for the ending.
+    public static string CreditsAsText(Color headingColor, string nameSize)
     {
         TextAsset[] creditFiles = Resources.LoadAll<TextAsset>("Credits");
         System.Array.Sort(creditFiles, (firstFile, secondFile) => string.CompareOrdinal(firstFile.name, secondFile.name));
@@ -95,7 +101,7 @@ public class CreditsCrawl : MonoBehaviour
                 string oneLine = keptLines[lineIndex];
                 if (lineIndex == 0)
                 {
-                    shownText.AppendLine("<size=150%><b><color=#" + headingHex + ">" + oneLine + "</color></b></size>");
+                    shownText.AppendLine("<size=" + nameSize + "><b><color=#" + headingHex + ">" + oneLine + "</color></b></size>");
                     continue;
                 }
                 if (oneLine.EndsWith(":"))

@@ -41,6 +41,28 @@ public class ChaseAI : MonoBehaviour
     public static List<ChaseAI> Active = new List<ChaseAI>();
     public bool IsChasing { get; private set; }
     public Health Target { get; private set; }
+    public Vector3 HomePosition
+    {
+        get
+        {
+            return homePosition;
+        }
+    }
+
+    // For EnemyTactics: true if a walker can take a step this way (no wall, and ground under its front foot).
+    public bool CanStepToward(float sideDirection)
+    {
+        if (moveStyle != MoveStyle.Walk)
+        {
+            return true;
+        }
+        return !WallAhead(sideDirection) && HasGroundAhead(sideDirection);
+    }
+
+    public Bounds BodyBox()
+    {
+        return MyBox();
+    }
 
     Health myHealth;
     MeleeAttack meleeAttack;

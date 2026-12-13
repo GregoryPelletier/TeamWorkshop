@@ -2,7 +2,7 @@ using UnityEngine;
 
 // A piece of castle furniture that comes alive when the player walks close (Level 4 playtest feedback).
 // Chairs, tables, the throne and the silver statues (suits of armor) hop over and hit the player.
-// Bookshelves stay where they are and throw books (each book appears at the screen edge, waits a second, then flies).
+// Bookshelves stay where they are and throw books (each book comes out of the shelf, waits a second, then flies).
 // They can't be killed: knocked down to 1 health, one gives 25 mana, slides back to its spot and stays plain furniture for good.
 // If the player runs far away, it goes back to its spot and falls asleep again (it can wake up again).
 // Needs a Health on the same object. While asleep the Health is switched off, so spells, gates
@@ -223,7 +223,7 @@ public class LivingDecoration : MonoBehaviour
 
     // ---------------- throwing ----------------
 
-    // The book appears at the edge of the screen on the shelf's side, waits a second, then flies at the player.
+    // The book comes out of the shelf, waits there a second, then flies at the player.
     void ThrowAtPlayer(Health targetPlayer)
     {
         Bounds myBox = myHealth.BodyBounds();
@@ -236,7 +236,15 @@ public class LivingDecoration : MonoBehaviour
             EnemyProjectile chosenThing = thrownThings[Random.Range(0, thrownThings.Length)];
             if (chosenThing != null)
             {
-                EnemyProjectile.ThrowFromScreenEdge(chosenThing, myBox.center.x, targetPlayer, throwSpeed, 0f);
+                // the book comes off the shelf on the side facing the mage, a little above the middle
+                float facingSide = targetSpot.x >= myBox.center.x ? 1f : -1f;
+                Vector3 shelfSpot = new Vector3(myBox.center.x + facingSide * myBox.extents.x * 0.6f, myBox.center.y + myBox.extents.y * 0.25f, 0f);
+                EnemyProjectile thrownBook = Instantiate(chosenThing, shelfSpot, Quaternion.identity);
+                thrownBook.gameObject.SetActive(true);
+                EnemyProjectile.DrawInFront(thrownBook.GetComponent<SpriteRenderer>());   // seen in front of the shelf
+                thrownBook.flySpeed = throwSpeed;
+                thrownBook.arcGravity = 0f;   // straight at the mage, no lob
+                thrownBook.WaitThenFlyAt(targetPlayer, 0f);
             }
         }
     }

@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 
 // The pause menu. Press Esc, P, or Gamepad Start in any level to open it.
 //   Resume        goes back to the game.
-//   Unstuck       moves the player back to the last safe spot they stood on.
+//   Unstuck       moves the player back to the last safe spot they stood on (the U key does this too, without the menu).
 // Secret: Ctrl+Alt+Shift+Esc (or Ctrl+Alt+Shift+Q) opens the Manager menu (spell switches, Invincible, Defeat Passed Enemies).
 //   Restart Level starts the level again.
 //   Quit Game     closes the game (stops Play mode in the editor).
@@ -42,6 +42,9 @@ public class PauseMenu : MonoBehaviour
     int managerIndex;
     float nextNavTime;
     float nextSliderStepTime;
+    // the mouse picks the button it is over, so the mouse and keys never highlight two different buttons
+    readonly Rect[] pauseRects = new Rect[4];   // where the four buttons were drawn, for the mouse
+    int soundIndex = -1;
 
     static readonly string[] QuickCastKeys = { "B", "N", "M", "," };
     static readonly Color FocusHighlightColor = new Color(1f, 0.85f, 0.3f, 0.95f);
@@ -139,6 +142,18 @@ public class PauseMenu : MonoBehaviour
         if (isPaused && gamepadInput != null)
         {
             HandleGamepadNavigation(gamepadInput);
+        }
+        if (isPaused && !managerOpen && keyboardInput != null)
+        {
+            HandleKeyboardNavigation(keyboardInput);
+        }
+        if (isPaused && !managerOpen && Mouse.current != null)
+        {
+            HandleMouse(Mouse.current);
+        }
+        if (!isPaused && keyboardInput != null && keyboardInput.uKey.wasPressedThisFrame && !playerHealth.IsDefeated)
+        {
+            Unstuck();
         }
 
         if (!isPaused && keyboardInput != null && CheatPressed(keyboardInput))
@@ -284,20 +299,73 @@ public class PauseMenu : MonoBehaviour
 
         if (submitPressed)
         {
-            switch (pauseIndex)
+            ActivatePauseItem(pauseIndex);
+        }
+    }
+
+    // Up and Down (or W and S) move between the four buttons, Enter presses the chosen one.
+    void HandleKeyboardNavigation(Keyboard keys)
+    {
+        bool upPressed = keys.upArrowKey.wasPressedThisFrame || keys.wKey.wasPressedThisFrame;
+        bool downPressed = keys.downArrowKey.wasPressedThisFrame || keys.sKey.wasPressedThisFrame;
+        if (upPressed)
+        {
+            pauseIndex = pauseIndex <= 0 || pauseIndex > 3 ? 3 : pauseIndex - 1;
+        }
+        if (downPressed)
+        {
+            pauseIndex = pauseIndex >= 3 ? 0 : pauseIndex + 1;
+        }
+        if (keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame)
+        {
+            ActivatePauseItem(pauseIndex);
+        }
+    }
+
+    void ActivatePauseItem(int itemIndex)
+    {
+        if (itemIndex > 3)
+        {
+            return;
+        }
+        PlayerMana.PlaySound("MenuClick", 0.6f);
+        switch (itemIndex)
+        {
+            case 0:
+                SetPaused(false);
+                break;
+            case 1:
+                Unstuck();
+                break;
+            case 2:
+                RestartLevel();
+                break;
+            case 3:
+                QuitGame();
+                break;
+        }
+    }
+
+    // Remembers where a button was drawn, so the mouse can choose it.
+    void FollowMouse(Rect itemRect, int itemIndex)
+    {
+        pauseRects[itemIndex] = itemRect;
+    }
+
+    // When the mouse moves onto a button, that button becomes the chosen one (and gets the outline).
+    void HandleMouse(Mouse pointer)
+    {
+        if (pointer.delta.ReadValue().sqrMagnitude < 0.25f)
+        {
+            return;
+        }
+        Vector2 screenSpot = pointer.position.ReadValue();
+        Vector2 guiSpot = new Vector2(screenSpot.x, Screen.height - screenSpot.y);   // the menu measures from the top
+        for (int itemIndex = 0; itemIndex < pauseRects.Length; itemIndex++)
+        {
+            if (pauseRects[itemIndex].Contains(guiSpot))
             {
-                case 0:
-                    SetPaused(false);
-                    break;
-                case 1:
-                    Unstuck();
-                    break;
-                case 2:
-                    RestartLevel();
-                    break;
-                case 3:
-                    QuitGame();
-                    break;
+                pauseIndex = itemIndex;
             }
         }
     }
@@ -468,6 +536,7 @@ public class PauseMenu : MonoBehaviour
         nextNavTime = 0f;
         nextSliderStepTime = 0f;
         Time.timeScale = isPaused ? 0f : 1f;
+        soundIndex = 0;   // no tick for the button that is chosen when the menu opens
         if (isPaused)
         {
             // stop the player's own scripts from reading the keys and the mouse while the menu is open
@@ -533,10 +602,6 @@ public class PauseMenu : MonoBehaviour
 
     void DrawFocusOutline(Rect targetRect)
     {
-        if (Gamepad.current == null)
-        {
-            return;
-        }
         float border = Mathf.Max(3f, Screen.height * 0.005f);
         Color oldColor = GUI.color;
         GUI.color = FocusHighlightColor;
@@ -576,9 +641,12 @@ public class PauseMenu : MonoBehaviour
     {
         "Move: A / D or Left Stick",
         "Jump: Space or A / Cross",
-        "Kneel: S / Down (hold)",
+        "Kneel: hold S / Down, or tap C",
         "Wand shot: Click, V, or X / Sq",
-        "Shield: Shift / Left Bumper",
+        "Shield: hold Shift / Left Bumper",
+        "   (you can walk with it up)",
+        "Unstuck: U",
+        "Show controls: H",
         "Menu: Esc, P, or Start"
     };
 
@@ -704,6 +772,18 @@ public class PauseMenu : MonoBehaviour
     // The Manager menu: smaller buttons for testing (spell switches, Invincible, Defeat Passed Enemies).
     void DrawManagerMenu(int smallSize)
     {
+        if (Event.current.type == EventType.Repaint)
+        {
+            if (soundIndex != pauseIndex)
+            {
+                if (soundIndex >= 0)
+                {
+                    PlayerMana.PlaySound("MenuHover", 0.45f);
+                }
+                soundIndex = pauseIndex;
+            }
+        }
+
         int titleSize = ScreenText.SizeFor(0.07f);
         Rect titleArea = new Rect(0f, Screen.height * 0.1f, Screen.width, Screen.height * 0.1f);
         ScreenText.Draw(titleArea, "Manager", titleSize, TextAnchor.MiddleCenter, Color.white, false);
@@ -890,33 +970,49 @@ public class PauseMenu : MonoBehaviour
         buttonStyle.fontStyle = FontStyle.Bold;
 
         Rect resumeRect = new Rect(buttonLeft, buttonTop, buttonWidth, buttonHeight);
-        if (pauseIndex == 0) DrawFocusOutline(resumeRect);
+        FollowMouse(resumeRect, 0);
+        if (pauseIndex == 0)
+        {
+            DrawFocusOutline(resumeRect);
+        }
         if (GUI.Button(resumeRect, "Resume", buttonStyle))
         {
-            SetPaused(false);
+            ActivatePauseItem(0);
         }
 
         Rect unstuckRect = new Rect(buttonLeft, buttonTop + buttonGap, buttonWidth, buttonHeight);
-        if (pauseIndex == 1) DrawFocusOutline(unstuckRect);
-        if (GUI.Button(unstuckRect, "Unstuck", buttonStyle))
+        FollowMouse(unstuckRect, 1);
+        if (pauseIndex == 1)
         {
-            Unstuck();
+            DrawFocusOutline(unstuckRect);
+        }
+        if (GUI.Button(unstuckRect, "Unstuck (U)", buttonStyle))
+        {
+            ActivatePauseItem(1);
         }
 
         int nextRow = 2;
         Rect restartRect = new Rect(buttonLeft, buttonTop + buttonGap * nextRow, buttonWidth, buttonHeight);
-        if (pauseIndex == 2) DrawFocusOutline(restartRect);
+        FollowMouse(restartRect, 2);
+        if (pauseIndex == 2)
+        {
+            DrawFocusOutline(restartRect);
+        }
         if (GUI.Button(restartRect, "Restart Level", buttonStyle))
         {
-            RestartLevel();
+            ActivatePauseItem(2);
         }
 
         nextRow = nextRow + 1;
         Rect quitRect = new Rect(buttonLeft, buttonTop + buttonGap * nextRow, buttonWidth, buttonHeight);
-        if (pauseIndex == 3) DrawFocusOutline(quitRect);
+        FollowMouse(quitRect, 3);
+        if (pauseIndex == 3)
+        {
+            DrawFocusOutline(quitRect);
+        }
         if (GUI.Button(quitRect, "Quit Game", buttonStyle))
         {
-            QuitGame();
+            ActivatePauseItem(3);
         }
 
         float helpTop = buttonTop + buttonGap * (nextRow + 0.85f);

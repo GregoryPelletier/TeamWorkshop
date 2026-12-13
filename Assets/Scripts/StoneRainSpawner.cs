@@ -1,8 +1,8 @@
 using UnityEngine;
 
-// Makes it rain stones while the player walks through the level. Each small or medium stone appears just
-// inside the top of the screen, waits there for a second (the player's moment to step aside), then falls.
-// Some stones fall near the player, the rest anywhere on the screen. Stumps and the shield stop them.
+// Sends stones at the player while they walk through the level. Each small or medium stone appears at the
+// left or right edge of the screen, waits there for a second (the player's moment to get ready), then flies
+// straight at the player. Stumps and the shield stop them.
 public class StoneRainSpawner : MonoBehaviour
 {
     [Tooltip("The small stone prefab (an EnemyProjectile).")]
@@ -58,16 +58,17 @@ public class StoneRainSpawner : MonoBehaviour
         }
     }
 
+    // The stone appears at the left or right edge of the screen at the mage's height, waits a second,
+    // then flies straight at the mage, just like the bones and fireballs.
     void DropStone()
     {
-        EnemyProjectile chosenStone = Random.value < 0.5f ? smallStone : mediumStone;
-        float halfWidth = mainCamera.orthographicSize * mainCamera.aspect;
-        float cameraX = mainCamera.transform.position.x;
-        float dropX = Random.Range(cameraX - halfWidth + 0.3f, cameraX + halfWidth - 0.3f);
-        if (Random.value < nearShare)
+        if (playerHealth == null)
         {
-            dropX = playerTransform.position.x + Random.Range(-nearWidth, nearWidth);
+            return;
         }
-        EnemyProjectile.DropFromScreenTop(chosenStone, dropX);
+        EnemyProjectile chosenStone = Random.value < 0.5f ? smallStone : mediumStone;
+        float sideDirection = Random.value < 0.5f ? -1f : 1f;
+        float fromX = playerTransform.position.x + sideDirection;
+        EnemyProjectile.ThrowFromScreenEdge(chosenStone, fromX, playerHealth, 0f, 0f);
     }
 }

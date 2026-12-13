@@ -22,7 +22,7 @@ public class EnemyProjectile : MonoBehaviour
     [Tooltip("Optional: pictures to loop while it flies (a flickering fireball).")]
     public Sprite[] flyFrames = new Sprite[0];
     public float framesPerSecond = 12f;
-    [Tooltip("Tick to fly straight through the ground, stumps and walls (the flame balls that cross the screen).")]
+    [Tooltip("Tick to fly straight through stumps and walls (the flame balls that cross the screen). It still stops at the floor.")]
     public bool flyThroughWalls = false;
 
     // How long a thrown or falling thing waits, standing still where it appeared, before it comes at the mage.
@@ -183,6 +183,7 @@ public class EnemyProjectile : MonoBehaviour
     void EndWaiting()
     {
         isWaiting = false;
+        PlayerMana.PlaySound("ThrowWhoosh", 0.35f);
         if (aimAtPlayerAfterWait && playerToHit != null && !playerToHit.IsDefeated)
         {
             Vector2 toPlayer = (Vector2)(playerToHit.BodyBounds().center - transform.position);
@@ -272,7 +273,14 @@ public class EnemyProjectile : MonoBehaviour
             return;
         }
         flyVelocity.y -= arcGravity * 9.81f * Time.deltaTime;
+        Vector3 oldSpot = transform.position;
         transform.position += (Vector3)(flyVelocity * Time.deltaTime);
+        // checks the whole path it moved this frame, so a fast one can never slip through the floor between frames
+        if (HitGroundBetween(oldSpot, transform.position))
+        {
+            Break();
+            return;
+        }
         if (pointWhereFlying)
         {
             PointAlongFlight();
@@ -281,6 +289,37 @@ public class EnemyProjectile : MonoBehaviour
         {
             transform.Rotate(0f, 0f, -spinSpeed * Mathf.Sign(flyVelocity.x) * Time.deltaTime);
         }
+    }
+
+    // True if the path from one spot to the other crosses solid ground: the floor always counts;
+    // walls and stumps only count when this does not fly through walls. Characters, pickups and
+    // one-way branches it is rising up through are skipped.
+    bool HitGroundBetween(Vector3 fromSpot, Vector3 toSpot)
+    {
+        RaycastHit2D[] pathHits = Physics2D.LinecastAll(fromSpot, toSpot);
+        foreach (RaycastHit2D pathHit in pathHits)
+        {
+            Collider2D hitCollider = pathHit.collider;
+            if (hitCollider == null || hitCollider.isTrigger || pathHit.fraction <= 0f)
+            {
+                continue;   // a trigger, or ground it started inside of
+            }
+            if (hitCollider.transform.IsChildOf(transform) || hitCollider.GetComponentInParent<Health>() != null)
+            {
+                continue;
+            }
+            if (hitCollider.usedByEffector && flyVelocity.y >= 0f)
+            {
+                continue;   // passing up through a one-way branch
+            }
+            bool isFloor = pathHit.normal.y > 0.5f;
+            if (isFloor || !flyThroughWalls)
+            {
+                transform.position = pathHit.point;
+                return true;
+            }
+        }
+        return false;
     }
 
     // pinned again after the camera has moved this frame, so it never drifts off the edge
@@ -325,7 +364,7 @@ public class EnemyProjectile : MonoBehaviour
             Break();
             return;
         }
-        if (!otherCollider.isTrigger && !flyThroughWalls)
+        if (!otherCollider.isTrigger && !flyThroughWalls && !otherCollider.usedByEffector)
         {
             Break();   // hits the ground or a wall
         }
@@ -333,6 +372,15 @@ public class EnemyProjectile : MonoBehaviour
 
     void Break()
     {
+        if (isBroken)
+        {
+            return;
+        }
+        // a small puff where it breaks: fiery for fire, dusty for bones and rocks
+        bool isFire = damageType == DamageType.Fire;
+        Color firstColor = isFire ? new Color(1f, 0.85f, 0.35f) : new Color(0.85f, 0.8f, 0.7f);
+        Color secondColor = isFire ? new Color(1f, 0.3f, 0.05f) : new Color(0.5f, 0.45f, 0.4f);
+        SparkEffects.Burst(transform.position, firstColor, secondColor, 10, 2f, 0.8f, GetComponent<SpriteRenderer>());
         isBroken = true;
         breakTimer = 0f;
         Collider2D myCollider = GetComponent<Collider2D>();

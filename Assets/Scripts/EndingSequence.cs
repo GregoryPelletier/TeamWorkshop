@@ -49,6 +49,9 @@ public class EndingSequence : MonoBehaviour
     float dragonFrameTimer;
     int dragonFrame;
     Camera mainCamera;
+    string creditsText;
+    string creditsShadow;
+    int creditsSize;
 
     void Start()
     {
@@ -262,6 +265,56 @@ public class EndingSequence : MonoBehaviour
         GUI.Label(textRect, storyLine, lineStyle);
     }
 
+    // everyone's credit files scrolling up on the scroll under the team's names, just like on the title screen
+    void DrawCreditFiles(Rect scrollRect, float stepTime, float creditsAlpha)
+    {
+        // the same part of the scroll the title screen uses (0 to 1 across, and up from the bottom)
+        Vector2 areaBottomLeft = new Vector2(0.2f, 0.19f);
+        Vector2 areaTopRight = new Vector2(0.8f, 0.345f);
+        Rect areaRect = new Rect(scrollRect.x + scrollRect.width * areaBottomLeft.x, scrollRect.y + scrollRect.height * (1f - areaTopRight.y), scrollRect.width * (areaTopRight.x - areaBottomLeft.x), scrollRect.height * (areaTopRight.y - areaBottomLeft.y));
+        float pictureScale = scrollRect.height / 1248f;   // the title screen's scroll is 1248 units tall
+        int textSize = Mathf.Max(10, Mathf.RoundToInt(26f * pictureScale));
+        int nameSize = Mathf.RoundToInt(textSize * 1.5f);
+        if (creditsText == null || creditsSize != textSize)
+        {
+            creditsText = CreditsCrawl.CreditsAsText(new Color(1f, 0.72f, 0.25f), nameSize.ToString());
+            creditsShadow = CreditsCrawl.CreditsAsText(new Color(0.12f, 0.06f, 0.02f), nameSize.ToString());
+            creditsSize = textSize;
+        }
+
+        GUIStyle creditsStyle = new GUIStyle(GUI.skin.label);
+        creditsStyle.fontSize = textSize;
+        creditsStyle.richText = true;
+        creditsStyle.wordWrap = true;
+        creditsStyle.alignment = TextAnchor.UpperCenter;
+        float textHeight = creditsStyle.CalcHeight(new GUIContent(creditsText), areaRect.width);
+
+        // after a short wait the text rises from below the area and starts over once it has all gone by
+        float movedDistance = Mathf.Max(0f, stepTime - 1f) * 35f * pictureScale;
+        float loopLength = textHeight + areaRect.height;
+        float textTop = areaRect.height - (movedDistance % loopLength);
+
+        Color oldColor = GUI.color;
+        GUI.color = new Color(1f, 1f, 1f, creditsAlpha);
+        GUI.BeginGroup(areaRect);   // only the part inside the area shows
+        creditsStyle.normal.textColor = new Color(0.12f, 0.06f, 0.02f);
+        for (int stepX = -1; stepX <= 1; stepX++)
+        {
+            for (int stepY = -1; stepY <= 1; stepY++)
+            {
+                if (stepX == 0 && stepY == 0)
+                {
+                    continue;
+                }
+                GUI.Label(new Rect(stepX, textTop + stepY, areaRect.width, textHeight), creditsShadow, creditsStyle);
+            }
+        }
+        creditsStyle.normal.textColor = new Color(1f, 0.88f, 0.6f);
+        GUI.Label(new Rect(0f, textTop, areaRect.width, textHeight), creditsText, creditsStyle);
+        GUI.EndGroup();
+        GUI.color = oldColor;
+    }
+
     // the team's credits scroll in the middle, with thanks above and how to go on below
     void DrawCredits(float stepTime)
     {
@@ -280,6 +333,7 @@ public class EndingSequence : MonoBehaviour
             Rect textureCoords = new Rect(spriteArea.x / scrollTexture.width, spriteArea.y / scrollTexture.height, spriteArea.width / scrollTexture.width, spriteArea.height / scrollTexture.height);
             GUI.DrawTextureWithTexCoords(scrollRect, scrollTexture, textureCoords);
             GUI.color = oldColor;
+            DrawCreditFiles(scrollRect, stepTime, creditsAlpha);
         }
         if (stepTime > 2.5f)
         {

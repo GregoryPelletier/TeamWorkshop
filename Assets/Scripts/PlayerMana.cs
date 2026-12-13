@@ -94,7 +94,38 @@ public class PlayerMana : MonoBehaviour
         Mana -= manaCost;
         refillAfter = Time.time + refillDelay;
         NoteChange(-manaCost);
+        CastFlash(spellName);
         return true;
+    }
+
+    // A puff of sparks at the wand tip in the spell's colour each time a spell is cast.
+    void CastFlash(string spellName)
+    {
+        Color firstColor = new Color(1f, 0.9f, 0.5f);
+        Color secondColor = new Color(1f, 0.4f, 0.1f);   // Fireball
+        if (spellName == "Thunderstorm")
+        {
+            firstColor = new Color(1f, 1f, 0.6f);
+            secondColor = new Color(0.5f, 0.7f, 1f);
+        }
+        else if (spellName == "Frost Shatter")
+        {
+            firstColor = new Color(0.9f, 0.98f, 1f);
+            secondColor = new Color(0.4f, 0.75f, 1f);
+        }
+        else if (spellName == "Root Crush")
+        {
+            firstColor = new Color(0.7f, 1f, 0.4f);
+            secondColor = new Color(0.25f, 0.6f, 0.15f);
+        }
+        else if (spellName == "Shield")
+        {
+            firstColor = new Color(0.8f, 0.95f, 1f);
+            secondColor = new Color(0.45f, 0.8f, 1f);
+        }
+        Transform wandTip = WandBolt.FindWandTip(transform);
+        Vector3 flashSpot = wandTip != null ? wandTip.position : transform.position + Vector3.up * 0.35f;
+        SparkEffects.Burst(flashSpot, firstColor, secondColor, 12, 2.5f, 0.8f, GetComponent<SpriteRenderer>());
     }
 
     // Adds mana (from a crystal). Never goes over the max. Returns how much was really added.

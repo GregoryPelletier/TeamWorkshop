@@ -34,7 +34,7 @@ public class HideDecorInWalls : MonoBehaviour
     void Start()
     {
         groundLayers = LayerMask.GetMask("Ground");
-        foreach (ParallaxBackground oneLayer in FindObjectsByType<ParallaxBackground>(FindObjectsSortMode.None))
+        foreach (ParallaxBackground oneLayer in FindObjectsByType<ParallaxBackground>())
         {
             foreach (SpriteRenderer onePicture in oneLayer.GetComponentsInChildren<SpriteRenderer>(true))
             {

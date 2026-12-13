@@ -5104,8 +5104,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StoneRainSpawner
   smallStone: {fileID: 4450092358184066803, guid: d8b690fcd34764e4f9a7c880d2cc8f2a, type: 3}
   mediumStone: {fileID: 842671308667655838, guid: b1582aff335b08c4d8009047a0dbd935, type: 3}
-  shortestGap: 0.7
-  longestGap: 1.4
+  shortestGap: 1.5
+  longestGap: 2.5
   startX: 0
   stopX: 172
   nearShare: 0.25

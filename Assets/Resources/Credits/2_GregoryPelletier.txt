@@ -7,26 +7,26 @@ Gregory Pelletier
 Characters and models:
 
 Mage: "Animeboy" Ornate White Attire Boy Character free 3D model by FERUL
-https://www.cgtrader.com/designers/ferul?utm_source=credit&utm_source=credit_item_page
+https://www.cgtrader.com/designers/ferul
 
 Lava Imp: "Lava Imp" by blackmanticor (Sketchfab), CC BY-NC-ND 4.0
 Stone Golem: "Boss Monster" from Sketchfab
 
 Skeleton animations: "Skeleton Animations" by Kevin Iglesias
 Rigging: Mixamo by Adobe
-Boss and mini boss crowns: made for Dragon's Toll
 
 Level 4 art:
 Wraith sprites and animations: Originum (originum.itch.io)
 Dragon: "Dragon Pixel Art Character Sprite Sheets Pack" by Craftpix.net
 Knights: "Free Knight Character Sprites Pixel Art" by Craftpix.net
-Castle outside, furniture and silver statues: made for Dragon's Toll
+Castle hall tiles and objects: "Castle Platformer Pixel Art Tileset" by Craftpix.net
 
 Levels 1 to 3 art:
-Creatures, bosses, traps, jars and gates: made for Dragon's Toll
-
-Sounds:
-Crate break, mana fizzle and pickup chime: made for Dragon's Toll
+Ground tiles, stumps, bushes, grass, barrels, boxes and thorns: "Tiny Forest Tileset Platformer Pixel Art" by Craftpix.net
+Level 3 rocks: "Platformer Pixel Art Tileset" by Craftpix.net
+Boss keys: "Castle Platformer Pixel Art Tileset" by Craftpix.net
+Thrown rocks: "Dungeon Platformer Pixel Art Tileset" by Craftpix.net
+Fire and stone colored ground tiles: Craftpix.net tiles recolored
 
 Tools:
 Unity, Blender, Sketchfab For Unity, glTFast
