@@ -1,0 +1,19 @@
+# Credits for Daniel Stiffler. Fill this in with everything you made or used.
+# How this file works: lines that start with # are notes and are never shown in the game.
+# The first shown line is the name at the top. A line that ends with a colon (:) is shown as a heading.
+# Every other line is shown as it is. Leave a blank line between groups.
+# Git shows you added these, so they may need credits:
+#   Music (Audio/Music): MusicMainMenu, MusicLevel2, MusicLevel3, MusicLevel4, orlamusic "Epic 002"
+#   Sound effects (Audio/SFX): the files' own tags name Zapsplat (Alan McKinney), Gamemaster Audio and Plasma Core
+#   Art packs (Sprites): Craftpix.net castle, dungeon, free dungeon, platformer, tiny forest, tree, bush,
+#   street animal and free platformer game tilesets; karsiori (Forest Tiles); Mage Sprites
+#   Tools: Easy Audio Cutter
+# Example lines:
+#   Music:
+#   Epic 002 by orlamusic
+#   Sound effects:
+#   Zapsplat.com, Gamemaster Audio
+Daniel Stiffler
+
+What I did:
+(fill in)

@@ -118,6 +118,7 @@ public class Health : MonoBehaviour
     // part of a health point taken by small hits (like Frost Shatter's half point), not yet a whole point
     float damageOwed = 0f;
     float nextBlockedMessageTime;
+    float nextHurtSoundTime;
 
     void OnEnable()
     {
@@ -270,6 +271,7 @@ public class Health : MonoBehaviour
 
         CurrentHealth = Mathf.Max(0, CurrentHealth - damageAmount);
         LastHurtTime = Time.time;
+        PlayHurtSound(damageType);
         if (WasHurt != null)
         {
             WasHurt();
@@ -288,6 +290,24 @@ public class Health : MonoBehaviour
             GameMessage.Show(messageWhenHurt);
         }
         return true;
+    }
+
+    // The player grunts when hurt; enemies and props hit by a spell give a crackle (staff hits have their own sound).
+    void PlayHurtSound(DamageType damageType)
+    {
+        if (Time.time < nextHurtSoundTime)
+        {
+            return;
+        }
+        nextHurtSoundTime = Time.time + 0.12f;   // rain and roots hit many times a second
+        if (team == Team.Player)
+        {
+            PlayerMana.PlaySound("PlayerHurt", 0.7f);
+        }
+        else if (damageType != DamageType.Physical)
+        {
+            PlayerMana.PlaySound("SpellHit", 0.35f);
+        }
     }
 
     void Blocked()
@@ -440,6 +460,15 @@ public class Health : MonoBehaviour
             dropWhenDefeated.SetActive(true);
         }
         GameMessage.Show(messageWhenDefeated);
+        if (team == Team.Enemy)
+        {
+            PlayerMana.PlaySound("EnemyDeath", 0.7f);
+            SparkEffects.Burst(BodyBounds().center, new Color(0.85f, 0.6f, 1f), new Color(0.35f, 0.15f, 0.5f), 22, 3f, 1.3f, null);
+        }
+        else if (team == Team.Player)
+        {
+            PlayerMana.PlaySound("PlayerDefeat", 0.8f);
+        }
         if (team == Team.Enemy)
         {
             PowerPickup.MaybeDropFrom(this);   // sometimes a mana crystal

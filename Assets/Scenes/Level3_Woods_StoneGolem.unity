@@ -3717,6 +3717,9 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  attackAudioSource: {fileID: 0}
+  swingClip: {fileID: 0}
+  hitClip: {fileID: 0}
   attackAudioSource: {fileID: 148383075}
   swingClip: {fileID: 8300000, guid: 5e93639cc22a83545bf372eddb26646c, type: 3}
   hitClip: {fileID: 8300000, guid: a807046e2bbb90e489fcba87bbc1b9a8, type: 3}
@@ -6260,8 +6263,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StoneRainSpawner
   smallStone: {fileID: 4450092358184066803, guid: d8b690fcd34764e4f9a7c880d2cc8f2a, type: 3}
   mediumStone: {fileID: 842671308667655838, guid: b1582aff335b08c4d8009047a0dbd935, type: 3}
-  shortestGap: 0.7
-  longestGap: 1.4
+  shortestGap: 1.5
+  longestGap: 2.5
   startX: 0
   stopX: 172
   nearShare: 0.25
@@ -7561,7 +7564,7 @@ GameObject:
   - component: {fileID: 362292805}
   - component: {fileID: 362292804}
   m_Layer: 0
-  m_Name: Breakable Jar 4
+  m_Name: Breakable Jar 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7577,7 +7580,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 69, y: 0.9516369, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -9556,7 +9559,7 @@ GameObject:
   - component: {fileID: 471828894}
   - component: {fileID: 471828893}
   m_Layer: 0
-  m_Name: Breakable Jar 5
+  m_Name: Breakable Jar 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9572,7 +9575,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.5, y: 0.95162225, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -10998,6 +11001,9 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  attackAudioSource: {fileID: 0}
+  swingClip: {fileID: 0}
+  hitClip: {fileID: 0}
   attackAudioSource: {fileID: 524076281}
   swingClip: {fileID: 8300000, guid: 5e93639cc22a83545bf372eddb26646c, type: 3}
   hitClip: {fileID: 8300000, guid: a807046e2bbb90e489fcba87bbc1b9a8, type: 3}
@@ -12994,7 +13000,7 @@ GameObject:
   - component: {fileID: 618531948}
   - component: {fileID: 618531947}
   m_Layer: 0
-  m_Name: Breakable Jar 1
+  m_Name: Breakable Jar 8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13010,7 +13016,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 28.5, y: 0.9516307, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -122356,6 +122362,9 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  attackAudioSource: {fileID: 0}
+  swingClip: {fileID: 0}
+  hitClip: {fileID: 0}
   attackAudioSource: {fileID: 681169710}
   swingClip: {fileID: 8300000, guid: 5e93639cc22a83545bf372eddb26646c, type: 3}
   hitClip: {fileID: 8300000, guid: a807046e2bbb90e489fcba87bbc1b9a8, type: 3}
@@ -122999,7 +123008,7 @@ GameObject:
   - component: {fileID: 730352835}
   - component: {fileID: 730352834}
   m_Layer: 0
-  m_Name: Breakable Jar 8
+  m_Name: Breakable Jar 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123015,7 +123024,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 100, y: 0.951627, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -123453,7 +123462,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 38.5, y: 0.9516157, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -124540,6 +124549,9 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  attackAudioSource: {fileID: 0}
+  swingClip: {fileID: 0}
+  hitClip: {fileID: 0}
   attackAudioSource: {fileID: 828828510}
   swingClip: {fileID: 8300000, guid: 5e93639cc22a83545bf372eddb26646c, type: 3}
   hitClip: {fileID: 8300000, guid: a807046e2bbb90e489fcba87bbc1b9a8, type: 3}
@@ -125445,6 +125457,9 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  attackAudioSource: {fileID: 0}
+  swingClip: {fileID: 0}
+  hitClip: {fileID: 0}
   attackAudioSource: {fileID: 848290899}
   swingClip: {fileID: 8300000, guid: 5e93639cc22a83545bf372eddb26646c, type: 3}
   hitClip: {fileID: 8300000, guid: a807046e2bbb90e489fcba87bbc1b9a8, type: 3}
@@ -126435,6 +126450,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpellPickup
   spellName: Frost Shatter
   loseSpellAtHealth: 0.2
+  spellCanBeLost: 0
   respawnWhenLost: {fileID: 1979826062}
   keepAfterBeating: {fileID: 1301543378}
   pickupDistance: 0.45
@@ -128629,7 +128645,7 @@ GameObject:
   - component: {fileID: 1052175989}
   - component: {fileID: 1052175988}
   m_Layer: 0
-  m_Name: Breakable Jar 2
+  m_Name: Breakable Jar 5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -128645,7 +128661,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 86.5, y: 0.9516301, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -129910,7 +129926,7 @@ GameObject:
   - component: {fileID: 1142233308}
   - component: {fileID: 1142233307}
   m_Layer: 0
-  m_Name: Breakable Jar 3
+  m_Name: Breakable Jar 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -129925,8 +129941,8 @@ Transform:
   m_GameObject: {fileID: 1142233305}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 53.9, y: 0.95163, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
+  m_LocalPosition: {x: 49.9, y: 0.9516363, z: 0}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -130924,6 +130940,9 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  attackAudioSource: {fileID: 0}
+  swingClip: {fileID: 0}
+  hitClip: {fileID: 0}
   attackAudioSource: {fileID: 1204063746}
   swingClip: {fileID: 8300000, guid: 5e93639cc22a83545bf372eddb26646c, type: 3}
   hitClip: {fileID: 8300000, guid: a807046e2bbb90e489fcba87bbc1b9a8, type: 3}
@@ -132710,7 +132729,7 @@ MonoBehaviour:
   spreadWidth: 1.8
   warningTime: 0.8
   fallHeight: 5
-  messageFirstCast: The Stone Golem makes it rain rocks! Get out from under the marks!
+  messageFirstCast: The Stone Golem makes it rain rocks! Watch the top of the screen!
 --- !u!1 &1306145420
 GameObject:
   m_ObjectHideFlags: 0
@@ -136272,6 +136291,9 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  attackAudioSource: {fileID: 0}
+  swingClip: {fileID: 0}
+  hitClip: {fileID: 0}
   attackAudioSource: {fileID: 1481929442}
   swingClip: {fileID: 8300000, guid: 5e93639cc22a83545bf372eddb26646c, type: 3}
   hitClip: {fileID: 8300000, guid: a807046e2bbb90e489fcba87bbc1b9a8, type: 3}
@@ -136608,6 +136630,9 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  attackAudioSource: {fileID: 0}
+  swingClip: {fileID: 0}
+  hitClip: {fileID: 0}
   attackAudioSource: {fileID: 1515752814}
   swingClip: {fileID: 8300000, guid: 5e93639cc22a83545bf372eddb26646c, type: 3}
   hitClip: {fileID: 8300000, guid: a807046e2bbb90e489fcba87bbc1b9a8, type: 3}
@@ -140102,6 +140127,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpellPickup
   spellName: Root Crush
   loseSpellAtHealth: 0.2
+  spellCanBeLost: 0
   respawnWhenLost: {fileID: 293288702}
   keepAfterBeating: {fileID: 1301543378}
   pickupDistance: 0.45
@@ -141808,7 +141834,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 16.5, y: 0.95161605, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 543039561}
@@ -142793,6 +142819,9 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  attackAudioSource: {fileID: 0}
+  swingClip: {fileID: 0}
+  hitClip: {fileID: 0}
   attackAudioSource: {fileID: 1950194505}
   swingClip: {fileID: 8300000, guid: 5e93639cc22a83545bf372eddb26646c, type: 3}
   hitClip: {fileID: 8300000, guid: a807046e2bbb90e489fcba87bbc1b9a8, type: 3}
@@ -143427,6 +143456,9 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  attackAudioSource: {fileID: 0}
+  swingClip: {fileID: 0}
+  hitClip: {fileID: 0}
   attackAudioSource: {fileID: 1979826063}
   swingClip: {fileID: 8300000, guid: 251836f2e2ac03142b97d9c6720567c6, type: 3}
   hitClip: {fileID: 8300000, guid: 87eae9d6c102e79409f48087fa9a33c3, type: 3}
@@ -144350,6 +144382,9 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  attackAudioSource: {fileID: 0}
+  swingClip: {fileID: 0}
+  hitClip: {fileID: 0}
   attackAudioSource: {fileID: 2013774855}
   swingClip: {fileID: 8300000, guid: 5e93639cc22a83545bf372eddb26646c, type: 3}
   hitClip: {fileID: 8300000, guid: a807046e2bbb90e489fcba87bbc1b9a8, type: 3}
@@ -144594,6 +144629,9 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  attackAudioSource: {fileID: 0}
+  swingClip: {fileID: 0}
+  hitClip: {fileID: 0}
   attackAudioSource: {fileID: 2017729020}
   swingClip: {fileID: 8300000, guid: 5e93639cc22a83545bf372eddb26646c, type: 3}
   hitClip: {fileID: 8300000, guid: a807046e2bbb90e489fcba87bbc1b9a8, type: 3}
@@ -145216,6 +145254,9 @@ MonoBehaviour:
   boltSpeed: 9
   boltRange: 4.5
   boltColor: {r: 0.8, g: 0.5, b: 1, a: 1}
+  attackAudioSource: {fileID: 0}
+  swingClip: {fileID: 0}
+  hitClip: {fileID: 0}
   attackAudioSource: {fileID: 2045716250}
   swingClip: {fileID: 8300000, guid: 5e93639cc22a83545bf372eddb26646c, type: 3}
   hitClip: {fileID: 8300000, guid: a807046e2bbb90e489fcba87bbc1b9a8, type: 3}

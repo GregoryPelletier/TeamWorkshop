@@ -16,7 +16,11 @@ public class PlayerMovement : MonoBehaviour
     private Animator playerAnimator;
     private float moveInput;
 
-    [Tooltip("Hold the down arrow or S to crouch: the player stops, kneels, and its collider shrinks to this share of its height (so it can duck under things) and attacks low.")]
+    [Tooltip("Share of the walking speed while the magic shield is held up.")]
+    public float shieldWalkShare = 0.6f;
+    private bool kneelToggled;   // C kneels until C is tapped again (or the player jumps)
+
+    [Tooltip("Hold the down arrow or S (or tap C) to crouch: the player stops, kneels, and its collider shrinks to this share of its height (so it can duck under things) and attacks low.")]
     public float crouchHeight = 0.6f;
     [Tooltip("The Animator state played while crouching, and the one to go back to when standing up.")]
     public string crouchAnimation = "CrouchAnim";
@@ -75,8 +79,19 @@ public class PlayerMovement : MonoBehaviour
             playerBody.linearVelocity = new Vector2(playerBody.linearVelocity.x, playerBody.linearVelocity.y * jumpCutMultiplier);
         }
 
-        // Crouch (Down Arrow or S)
-        bool downHeld =
+        // Crouch: hold Down Arrow or S, or tap C to kneel and tap C again to stand (jumping stands up too)
+        if (Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame)
+        {
+            kneelToggled = !kneelToggled;
+        }
+        bool jumpPressed =
+            (Keyboard.current != null && (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.wKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)) ||
+            (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame);
+        if (jumpPressed)
+        {
+            kneelToggled = false;
+        }
+        bool downHeld = kneelToggled ||
     (Keyboard.current != null && (Keyboard.current.downArrowKey.isPressed || Keyboard.current.sKey.isPressed)) ||
     (Gamepad.current != null && (Gamepad.current.leftStick.down.isPressed || Gamepad.current.dpad.down.isPressed));
         bool wantCrouch = downHeld && (IsCrouching || grounded);
@@ -85,9 +100,19 @@ public class PlayerMovement : MonoBehaviour
             SetCrouching(wantCrouch);
         }
         bool shieldHeld = playerShield != null && playerShield.IsUp;
-        float walkInput = (IsCrouching || shieldHeld) ? 0f : moveInput;   // no walking while crouched or shielding
+        float walkInput = IsCrouching ? 0f : moveInput;   // no walking while crouched
+        if (shieldHeld)
+        {
+            walkInput = walkInput * shieldWalkShare;   // slower while holding the shield up
+        }
 
-        playerBody.linearVelocity = new Vector2(walkInput * moveSpeed, playerBody.linearVelocity.y);
+        float walkVelocity = walkInput * moveSpeed;
+        // pushing into a wall would hold the player up against it (stuck in the air), so don't push into one
+        if (walkVelocity != 0f && PushingIntoWall(Mathf.Sign(walkVelocity)))
+        {
+            walkVelocity = 0f;
+        }
+        playerBody.linearVelocity = new Vector2(walkVelocity, playerBody.linearVelocity.y);
 
         // Animator updates
         playerAnimator.SetFloat("Speed", Mathf.Abs(walkInput));
@@ -199,6 +224,31 @@ public class PlayerMovement : MonoBehaviour
 
         audioSource.pitch = Random.Range(minPitch, maxPitch);
         audioSource.PlayOneShot(clip);
+    }
+
+    // True when a solid wall is right against the player's side in this direction
+    // (not the floor under the feet, not one-way branches, not creatures or triggers).
+    private bool PushingIntoWall(float sideDirection)
+    {
+        Bounds bodyBounds = playerCollider.bounds;
+        Vector2 castSize = new Vector2(bodyBounds.size.x * 0.5f, bodyBounds.size.y * 0.6f);
+        Vector2 castCenter = new Vector2(bodyBounds.center.x, bodyBounds.center.y + bodyBounds.size.y * 0.1f);
+        float castDistance = bodyBounds.extents.x * 0.5f + 0.03f;
+        int blockingLayers = Physics2D.GetLayerCollisionMask(gameObject.layer);
+        foreach (RaycastHit2D wallHit in Physics2D.BoxCastAll(castCenter, castSize, 0f, new Vector2(sideDirection, 0f), castDistance, blockingLayers))
+        {
+            Collider2D hitCollider = wallHit.collider;
+            if (hitCollider == null || hitCollider.isTrigger || hitCollider.usedByEffector || hitCollider.transform.IsChildOf(transform) || hitCollider.attachedRigidbody != null && hitCollider.attachedRigidbody.bodyType == RigidbodyType2D.Dynamic)
+            {
+                continue;
+            }
+            if (wallHit.distance <= 0.001f || Mathf.Abs(wallHit.normal.x) < 0.7f || Physics2D.GetIgnoreCollision(playerCollider, hitCollider))
+            {
+                continue;   // already overlapping, or a slope / floor edge, not a wall
+            }
+            return true;
+        }
+        return false;
     }
 
     private bool IsGrounded()

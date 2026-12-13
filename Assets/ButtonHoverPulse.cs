@@ -1,39 +1,62 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class ButtonHoverPulse : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+// The chosen menu button gently pulses. It follows the selected button (mouse, keyboard or controller),
+// so only one button pulses at a time. MenuButtonFeel makes the mouse select the button it is over.
+public class ButtonHoverPulse : MonoBehaviour, ISelectHandler, IDeselectHandler
 {
     public float pulseScale = 1.08f;
     public float speed = 4f;
 
     Vector3 originalScale;
-    bool isHovering = false;
+    bool isChosen = false;
+    bool scaleSaved = false;
 
     void Start()
     {
-        originalScale = transform.localScale;
+        SaveScale();
+    }
+
+    void SaveScale()
+    {
+        if (!scaleSaved)
+        {
+            originalScale = transform.localScale;
+            scaleSaved = true;
+        }
     }
 
     void Update()
     {
-        if (isHovering)
+        if (isChosen)
         {
-            float scale = 1f + Mathf.Sin(Time.time * speed) * (pulseScale - 1f);
+            float scale = 1f + Mathf.Sin(Time.unscaledTime * speed) * (pulseScale - 1f);
             transform.localScale = originalScale * scale;
         }
         else
         {
-            transform.localScale = Vector3.Lerp(transform.localScale, originalScale, Time.deltaTime * speed);
+            transform.localScale = Vector3.Lerp(transform.localScale, originalScale, Time.unscaledDeltaTime * speed);
         }
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
+    public void OnSelect(BaseEventData eventData)
     {
-        isHovering = true;
+        SaveScale();
+        isChosen = true;
     }
 
-    public void OnPointerExit(PointerEventData eventData)
+    public void OnDeselect(BaseEventData eventData)
     {
-        isHovering = false;
+        isChosen = false;
+    }
+
+    // a panel closing never leaves a button stuck big
+    void OnDisable()
+    {
+        isChosen = false;
+        if (scaleSaved)
+        {
+            transform.localScale = originalScale;
+        }
     }
 }

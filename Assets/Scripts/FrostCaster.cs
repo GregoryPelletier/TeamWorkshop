@@ -106,6 +106,10 @@ public class FrostCaster : MonoBehaviour
         shardObject.transform.position = spawnPoint;
         SpriteRenderer shardRenderer = shardObject.AddComponent<SpriteRenderer>();
         shardRenderer.sprite = shardSprite;
+        SparkTrail iceTrail = shardObject.AddComponent<SparkTrail>();   // a trail of icy glints
+        iceTrail.firstColor = new Color(0.85f, 0.97f, 1f);
+        iceTrail.secondColor = new Color(0.4f, 0.75f, 1f);
+        iceTrail.riseSpeed = -0.4f;
         shardRenderer.flipX = castDirection < 0f;
         SpriteRenderer casterSprite = GetComponent<SpriteRenderer>();
         if (casterSprite != null)
