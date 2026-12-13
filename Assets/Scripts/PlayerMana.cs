@@ -8,7 +8,7 @@ using UnityEngine;
 // It is added to the player by code (PlayerMana.For), so no level or prefab needs setting up.
 public class PlayerMana : MonoBehaviour
 {
-    public float maxMana = 100f;
+    public float maxMana = 300f;
     [Tooltip("Mana back each second (1 = one mana every second).")]
     public float refillPerSecond = 1f;
     [Tooltip("Seconds after casting before mana starts to refill.")]
@@ -38,6 +38,8 @@ public class PlayerMana : MonoBehaviour
 
     void Awake()
     {
+        maxMana = GameLimits.Current.playerMaxMana;   // set in Assets/Resources/Settings/Game Limits
+        refillPerSecond = GameLimits.Current.manaRefillPerSecond;
         Mana = maxMana;
         if (carriedMana >= 0f)
         {

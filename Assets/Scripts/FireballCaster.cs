@@ -10,7 +10,7 @@ public class FireballCaster : MonoBehaviour
     [Tooltip("Seconds after casting before the player can attack with the staff or cast again.")]
     public float castLockTime = 0.6f;
     [Tooltip("Mana each cast takes from the player's mana (see PlayerMana).")]
-    public float manaCost = 15f;
+    public float manaCost = 20f;
     public Vector2 spawnOffset = new Vector2(0.6f, 0.2f);
     [Tooltip("Cast with F or the left mouse button. Turn off when SpellInput does the casting.")]
     public bool listenForKeys = true;

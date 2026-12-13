@@ -43,7 +43,7 @@ public class RainCaster : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float castVolume = 1f;
 
     [Tooltip("Mana each cast takes from the player's mana (see PlayerMana).")]
-    public float manaCost = 35f;
+    public float manaCost = 20f;
     float nextCastTime;
     Health casterHealth;
     CharacterLooks casterLooks;

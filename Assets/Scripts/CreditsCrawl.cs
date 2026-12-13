@@ -68,12 +68,14 @@ public class CreditsCrawl : MonoBehaviour
 
     string ReadAllCredits()
     {
-        return CreditsAsText(headingColor, "150%");
+        return CreditsAsText(headingColor, "150%", "115%", "172%");
     }
 
     // everyone's file, one after another, ready to show (notes left out, names and headings stand out).
     // nameSize is how big the names are: "150%" for the title screen, a number of pixels for the ending.
-    public static string CreditsAsText(Color headingColor, string nameSize)
+    // A file with the note line "# show bigger" is shown a little bigger than the rest:
+    // its lines at biggerSize and its name at biggerNameSize.
+    public static string CreditsAsText(Color headingColor, string nameSize, string biggerSize, string biggerNameSize)
     {
         TextAsset[] creditFiles = Resources.LoadAll<TextAsset>("Credits");
         System.Array.Sort(creditFiles, (firstFile, secondFile) => string.CompareOrdinal(firstFile.name, secondFile.name));
@@ -83,9 +85,14 @@ public class CreditsCrawl : MonoBehaviour
         {
             // the lines to show from this file (notes and unfilled lines left out)
             System.Collections.Generic.List<string> keptLines = new System.Collections.Generic.List<string>();
+            bool showBigger = false;
             foreach (string rawLine in oneFile.text.Replace("\r", "").Split('\n'))
             {
                 string oneLine = rawLine.Trim();
+                if (oneLine.StartsWith("#") && oneLine.TrimStart('#').Trim().StartsWith("show bigger"))
+                {
+                    showBigger = true;
+                }
                 if (oneLine.StartsWith("#") || oneLine == "(fill in)")
                 {
                     continue;
@@ -96,12 +103,16 @@ public class CreditsCrawl : MonoBehaviour
                 }
                 keptLines.Add(oneLine);
             }
+            if (showBigger)
+            {
+                shownText.Append("<size=" + biggerSize + ">");
+            }
             for (int lineIndex = 0; lineIndex < keptLines.Count; lineIndex++)
             {
                 string oneLine = keptLines[lineIndex];
                 if (lineIndex == 0)
                 {
-                    shownText.AppendLine("<size=" + nameSize + "><b><color=#" + headingHex + ">" + oneLine + "</color></b></size>");
+                    shownText.AppendLine("<size=" + (showBigger ? biggerNameSize : nameSize) + "><b><color=#" + headingHex + ">" + oneLine + "</color></b></size>");
                     continue;
                 }
                 if (oneLine.EndsWith(":"))
@@ -122,6 +133,10 @@ public class CreditsCrawl : MonoBehaviour
                     continue;
                 }
                 shownText.AppendLine(oneLine);
+            }
+            if (showBigger)
+            {
+                shownText.Append("</size>");
             }
             shownText.AppendLine();
             shownText.AppendLine();

@@ -263,7 +263,14 @@ public class LivingDecoration : MonoBehaviour
         GoHome();
     }
 
-    const float ManaWhenBeaten = 25f;
+    // set in Assets/Resources/Settings/Game Limits
+    static float ManaWhenBeaten
+    {
+        get
+        {
+            return GameLimits.Current.furnitureMana;
+        }
+    }
 
     void WakeUp()
     {

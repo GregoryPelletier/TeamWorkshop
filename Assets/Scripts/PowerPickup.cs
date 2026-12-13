@@ -19,7 +19,7 @@ public class PowerPickup : MonoBehaviour
     public float lastsFor = 25f;
 
     // The mana a crystal gives when picked up: half of what the player is missing, but never under 5.
-    // Nearly empty (100 missing) gives 50, half full gives 25, nearly full gives 5.
+    // Its Most Mana caps it (jars give at most 50, beaten enemies get the level's limit).
     public static float ManaForNeed(PlayerMana playerMana)
     {
         float missingMana = playerMana.maxMana - playerMana.Mana;
@@ -45,24 +45,11 @@ public class PowerPickup : MonoBehaviour
         return newPickup;
     }
 
-    // The most mana a crystal from a beaten enemy gives in this level: 40 in the castle, and 5 less
-    // for each level before it (35 in Level 3, 30 in Level 2, 25 in Level 1).
+    // The most mana a crystal from a beaten enemy gives in this level (see Game Limits).
     public static float KillManaLimit()
     {
-        string levelName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.ToLower();
-        if (levelName.Contains("level1"))
-        {
-            return 25f;
-        }
-        if (levelName.Contains("level2"))
-        {
-            return 30f;
-        }
-        if (levelName.Contains("level3"))
-        {
-            return 35f;
-        }
-        return 40f;
+        string levelName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        return GameLimits.Current.EnemyCrystalMost(levelName);   // set in Assets/Resources/Settings/Game Limits
     }
 
     // Called by Health when an enemy is beaten: every beaten enemy drops a mana crystal.

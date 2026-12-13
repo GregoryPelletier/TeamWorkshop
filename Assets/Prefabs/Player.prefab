@@ -380,7 +380,7 @@ MonoBehaviour:
   fireballPrefab: {fileID: 3369195110237270493, guid: 7e78633fe7b5d3f4da0e8281111b2bda, type: 3}
   cooldown: 0.6
   castLockTime: 0.6
-  manaCost: 15
+  manaCost: 20
   maxMana: 100
   manaRegenPerSecond: 10
   spawnOffset: {x: 0.35, y: -0.2}

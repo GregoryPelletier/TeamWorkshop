@@ -10,7 +10,7 @@ Mage: "Animeboy" Ornate White Attire Boy Character free 3D model by FERUL
 https://www.cgtrader.com/designers/ferul
 
 Lava Imp: "Lava Imp" by blackmanticor (Sketchfab), CC BY-NC-ND 4.0
-Stone Golem: "Boss Monster" from Sketchfab
+Stone Golem: Devon Thorman
 
 Skeleton animations: "Skeleton Animations" by Kevin Iglesias
 Rigging: Mixamo by Adobe
@@ -30,7 +30,3 @@ Fire and stone colored ground tiles: Craftpix.net tiles recolored
 
 Tools:
 Unity, Blender, Sketchfab For Unity, glTFast
-
-AI assistant:
-Claude by Anthropic
-testing and art help

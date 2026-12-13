@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78fd4f64e4814455af82e09533134066, type: 3}
+  m_Name: Game Limits
+  m_EditorClassIdentifier: Assembly-CSharp::GameLimits
+  playerMaxHealth: 20
+  playerMaxMana: 300
+  manaRefillPerSecond: 1
+  shieldManaCost: 1
+  shieldSeconds: 5
+  fireballCost: 20
+  thunderstormCost: 20
+  frostShatterCost: 20
+  rootCrushCost: 20
+  jarCrystalMostMana: 50
+  enemyCrystalMostLevel1: 25
+  enemyCrystalMostLevel2: 30
+  enemyCrystalMostLevel3: 35
+  enemyCrystalMostCastle: 40
+  furnitureMana: 25
+  goldenJarsPerBoss: 3
+  crystalsPerGoldenJar: 1
+  manaPerGoldenCrystal: 75
+  healthRewardPerBoss: 5
+  skeletonMiniBossHealth: 15
+  skeletonBossHealth: 40
+  fireImpMiniBossHealth: 15
+  fireImpBossHealth: 45
+  stoneGolemMiniBossHealth: 18
+  stoneGolemBossHealth: 50
+  dragonHealth: 160
+  bossDodgeChance: 0.45
+  miniBossDodgeChance: 0.4
+  dragonWingBlockChance: 0.25
+  bossGuardBreakHits: 5
+  miniBossGuardBreakHits: 4
+  bossCounterChance: 0.5
+  miniBossCounterChance: 0.45

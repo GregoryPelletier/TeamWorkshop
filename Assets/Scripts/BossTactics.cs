@@ -145,6 +145,24 @@ public class BossTactics : MonoBehaviour
             dodgeChance = 0.25f;
             dodgeCooldown = 2.2f;
         }
+        // the numbers set in Assets/Resources/Settings/Game Limits
+        GameLimits gameLimits = GameLimits.Current;
+        if (isDragon)
+        {
+            dodgeChance = gameLimits.dragonWingBlockChance;
+        }
+        else if (isMiniBoss)
+        {
+            dodgeChance = gameLimits.miniBossDodgeChance;
+            guardBreakHits = gameLimits.miniBossGuardBreakHits;
+            counterChance = gameLimits.miniBossCounterChance;
+        }
+        else
+        {
+            dodgeChance = gameLimits.bossDodgeChance;
+            guardBreakHits = gameLimits.bossGuardBreakHits;
+            counterChance = gameLimits.bossCounterChance;
+        }
         nextMoveTime = Time.time + 1.5f;
     }
 

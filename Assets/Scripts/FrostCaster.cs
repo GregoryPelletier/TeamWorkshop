@@ -40,7 +40,7 @@ public class FrostCaster : MonoBehaviour
     [SerializeField] private bool playSoundOnSpawn = false;
 
     [Tooltip("Mana each cast takes from the player's mana (see PlayerMana).")]
-    public float manaCost = 25f;
+    public float manaCost = 20f;
     float nextCastTime;
     float castDirection = 1f;
     Health casterHealth;

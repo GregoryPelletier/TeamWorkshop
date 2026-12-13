@@ -667,8 +667,9 @@ public class PauseMenu : MonoBehaviour
             "Frost Shatter (Level 3): freezes enemies, cracks stone shields.",
             "Root Crush (hidden on Level 3): roots hold an enemy still.",
             "",
-            "Every spell costs mana (the blue bar). Mana refills by itself,",
-            "and beaten enemies, jars, barrels and boxes drop mana crystals.",
+            "Every spell costs {spellCost} mana. The blue bar holds up to {maxMana}.",
+            "Mana refills by itself, and beaten enemies, jars, barrels and",
+            "boxes drop mana crystals. Golden jars near each boss hold {goldenJar}.",
             "Your health (the red bar) comes back when you are out of a fight."
         },
         new string[]
@@ -680,7 +681,7 @@ public class PauseMenu : MonoBehaviour
             "",
             "His bone shield blocks your hits. Burn it away",
             "with a Fireball, then hit him before it comes back.",
-            "Beat him for +5 max health and the way to Level 2."
+            "Beat him for +{bossReward} max health and the way to Level 2."
         },
         new string[]
         {
@@ -742,10 +743,10 @@ public class PauseMenu : MonoBehaviour
             "Thrown attacks appear at the edge of the screen and wait",
             "a second before they fly. Use that second to get ready.",
             "Hold the shield to block hits. It costs a little mana.",
-            "Break jars, barrels and boxes for mana.",
+            "Break jars, barrels and boxes for mana. The golden jars by the bosses hold {goldenJar}.",
             "Stuck? Press U to go back to the last safe spot.",
             "Running low? Back away from the fight to heal.",
-            "Beat a level's boss and your max health goes up by 5."
+            "Beat a level's boss and your max health goes up by {bossReward}."
         }
     };
 
@@ -827,6 +828,23 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
+    // Puts the numbers from Game Limits (Assets/Resources/Settings) into the guide's text.
+    static string[] FillNumbers(string[] pageLines)
+    {
+        GameLimits gameLimits = GameLimits.Current;
+        float goldenJarMana = gameLimits.crystalsPerGoldenJar * gameLimits.manaPerGoldenCrystal;
+        string[] filledLines = new string[pageLines.Length];
+        for (int lineIndex = 0; lineIndex < pageLines.Length; lineIndex++)
+        {
+            filledLines[lineIndex] = pageLines[lineIndex]
+                .Replace("{spellCost}", Mathf.RoundToInt(gameLimits.fireballCost).ToString())
+                .Replace("{maxMana}", Mathf.RoundToInt(gameLimits.playerMaxMana).ToString())
+                .Replace("{goldenJar}", Mathf.RoundToInt(goldenJarMana).ToString())
+                .Replace("{bossReward}", gameLimits.healthRewardPerBoss.ToString());
+        }
+        return filledLines;
+    }
+
     // The biggest font size (up to the one given) at which every line fits in the width.
     int FitFontSize(string[] shownLines, int largestSize, float fitWidth)
     {
@@ -895,7 +913,7 @@ public class PauseMenu : MonoBehaviour
         int headingSize = ScreenText.SizeFor(0.04f);
         Rect headingArea = new Rect(textLeft, boxTop + listPadding, textWidth, Screen.height * 0.07f);
         ScreenText.Draw(headingArea, howToTitles[howToPage], headingSize, TextAnchor.MiddleLeft, new Color(1f, 0.85f, 0.3f), false);
-        string[] pageLines = howToPages[howToPage];
+        string[] pageLines = FillNumbers(howToPages[howToPage]);
         float lineHeight = Screen.height * 0.05f;
         float linesTop = headingArea.yMax + listPadding;
         int lineSize = FitFontSize(pageLines, ScreenText.SizeFor(0.027f), textWidth);

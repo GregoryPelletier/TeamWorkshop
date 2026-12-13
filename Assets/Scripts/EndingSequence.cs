@@ -275,10 +275,12 @@ public class EndingSequence : MonoBehaviour
         float pictureScale = scrollRect.height / 1248f;   // the title screen's scroll is 1248 units tall
         int textSize = Mathf.Max(10, Mathf.RoundToInt(26f * pictureScale));
         int nameSize = Mathf.RoundToInt(textSize * 1.5f);
+        int biggerSize = Mathf.RoundToInt(textSize * 1.15f);
+        int biggerNameSize = Mathf.RoundToInt(nameSize * 1.15f);
         if (creditsText == null || creditsSize != textSize)
         {
-            creditsText = CreditsCrawl.CreditsAsText(new Color(1f, 0.72f, 0.25f), nameSize.ToString());
-            creditsShadow = CreditsCrawl.CreditsAsText(new Color(0.12f, 0.06f, 0.02f), nameSize.ToString());
+            creditsText = CreditsCrawl.CreditsAsText(new Color(1f, 0.72f, 0.25f), nameSize.ToString(), biggerSize.ToString(), biggerNameSize.ToString());
+            creditsShadow = CreditsCrawl.CreditsAsText(new Color(0.12f, 0.06f, 0.02f), nameSize.ToString(), biggerSize.ToString(), biggerNameSize.ToString());
             creditsSize = textSize;
         }
 
