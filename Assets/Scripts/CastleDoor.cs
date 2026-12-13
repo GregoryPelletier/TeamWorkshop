@@ -16,6 +16,8 @@ public class CastleDoor : MonoBehaviour
     public GameObject[] hideOutside = new GameObject[0];
     [Tooltip("Turned on when the player goes outside (the castle backdrop and the dragon).")]
     public GameObject[] showOutside = new GameObject[0];
+    [Tooltip("BoxCollider2D (set to Is Trigger) framing the outside castle backdrop so the camera stays inside it.")]
+    public Collider2D outsideCameraBounds;
     public float fadeSeconds = 0.8f;
     [Tooltip("Camera zoom outside, so the dragon and the castle fit on screen (0 = leave it as it is).")]
     public float outsideCameraSize = 2.6f;
@@ -135,17 +137,28 @@ public class CastleDoor : MonoBehaviour
             Camera mainCamera = Camera.main;
             if (mainCamera != null)
             {
-                CameraFollow cameraFollow = mainCamera.GetComponent<CameraFollow>();
-                Vector3 cameraOffset = cameraFollow != null ? cameraFollow.offset : new Vector3(0f, 1f, -10f);
-                if (cameraFollow != null)
-                {
-                    cameraFollow.offset = new Vector3(outsideLookAhead, cameraFollow.offset.y, cameraFollow.offset.z);
-                    cameraOffset = cameraFollow.offset;
-                }
-                mainCamera.transform.position = outsideSpot.position + cameraOffset;
+                // Apply the new camera size FIRST so bounds clamping uses the 2.6 zoom
                 if (outsideCameraSize > 0f)
                 {
                     mainCamera.orthographicSize = outsideCameraSize;
+                }
+
+                CameraFollow cameraFollow = mainCamera.GetComponent<CameraFollow>();
+                if (cameraFollow != null)
+                {
+                    cameraFollow.offset = new Vector3(outsideLookAhead, cameraFollow.offset.y, cameraFollow.offset.z);
+                    if (outsideCameraBounds != null)
+                    {
+                        cameraFollow.SetBoundsCollider(outsideCameraBounds, snapImmediately: true);
+                    }
+                    else
+                    {
+                        mainCamera.transform.position = outsideSpot.position + cameraFollow.offset;
+                    }
+                }
+                else
+                {
+                    mainCamera.transform.position = outsideSpot.position + new Vector3(0f, 1f, -10f);
                 }
             }
         }

@@ -16,4 +16,16 @@
 Daniel Stiffler
 
 What I did:
-(fill in)
+
+Imported Level Assets:
+https://craftpix.net/file-licenses/ (Pemium subscription unlimited use licencing) 
+
+Added SFX and Music:
+https://www.zapsplat.com/license-type/standard-license/ (Perpetual Premium user licensing, no attribution required)
+
+Tools:
+Easy Audio Cutter https://assetstore.unity.com/packages/tools/audio/easy-audio-cutter-316085, Unity 
+
+Ai Assistant
+Gemini by Google
+Programming and troubleshooting help
