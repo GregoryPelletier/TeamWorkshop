@@ -115,9 +115,12 @@ public class Health : MonoBehaviour
     float stunnedUntil = -100f;
     // set by PlayerShield while the magic shield is up: every hit is blocked
     [HideInInspector] public bool shieldUp;
+    // set by BossTactics: a boss can block or dodge a hit from the player (it returns true when it got out of the way)
+    public Func<DamageType, bool> AvoidHit;
     // part of a health point taken by small hits (like Frost Shatter's half point), not yet a whole point
     float damageOwed = 0f;
     float nextBlockedMessageTime;
+    float nextHurtSoundTime;
 
     void OnEnable()
     {
@@ -170,6 +173,15 @@ public class Health : MonoBehaviour
     public float ShieldBackIn()
     {
         return shieldDownUntil - Time.time;
+    }
+
+    // Puts the shield straight back up (a boss slamming its shield back into place).
+    public void RaiseShieldNow()
+    {
+        if (hasShield)
+        {
+            shieldDownUntil = Time.time;
+        }
     }
 
     // Holds this still for a few seconds (a longer stun already running is kept).
@@ -240,10 +252,6 @@ public class Health : MonoBehaviour
         {
             return false;
         }
-        if (team == Team.Player && playerInvincible)
-        {
-            return false;
-        }
         if (lockedWithKey)
         {
             Blocked();
@@ -272,13 +280,24 @@ public class Health : MonoBehaviour
             }
         }
 
+        if (attackerTeam == Team.Player && AvoidHit != null && AvoidHit(damageType))
+        {
+            return false;   // blocked with its guard or dodged (BossTactics shows which)
+        }
+
         CurrentHealth = Mathf.Max(0, CurrentHealth - damageAmount);
         LastHurtTime = Time.time;
+        PlayHurtSound(damageType);
         if (WasHurt != null)
         {
             WasHurt();
         }
-        if (CurrentHealth <= 0)
+        if (CurrentHealth <= 0 && team == Team.Player && playerInvincible)
+        {
+            // invincible: the health bar still shows what the hits took, but the player cannot be beaten
+            CurrentHealth = 0;
+        }
+        else if (CurrentHealth <= 0)
         {
             Defeat();
         }
@@ -287,6 +306,24 @@ public class Health : MonoBehaviour
             GameMessage.Show(messageWhenHurt);
         }
         return true;
+    }
+
+    // The player grunts when hurt; enemies and props hit by a spell give a crackle (staff hits have their own sound).
+    void PlayHurtSound(DamageType damageType)
+    {
+        if (Time.time < nextHurtSoundTime)
+        {
+            return;
+        }
+        nextHurtSoundTime = Time.time + 0.12f;   // rain and roots hit many times a second
+        if (team == Team.Player)
+        {
+            PlayerMana.PlaySound("PlayerHurt", 0.7f);
+        }
+        else if (damageType != DamageType.Physical)
+        {
+            PlayerMana.PlaySound("SpellHit", 0.35f);
+        }
     }
 
     void Blocked()
@@ -325,6 +362,39 @@ public class Health : MonoBehaviour
             damageOwed = 0f;
             CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + healAmount);
         }
+    }
+
+    // Where it started (a boss walks back here when the player falls back, see BossFightReset).
+    public Vector3 HomePosition
+    {
+        get
+        {
+            return homePosition;
+        }
+    }
+
+    // Back to full health (not if it is already beaten).
+    public void RefillHealth()
+    {
+        if (IsDefeated)
+        {
+            return;
+        }
+        CurrentHealth = maxHealth;
+        damageOwed = 0f;
+    }
+
+    // Adds health (from a heart pickup), never over the max. Returns how much was really added.
+    public int GainHealth(int healthAmount)
+    {
+        if (IsDefeated)
+        {
+            return 0;
+        }
+        int healthBefore = CurrentHealth;
+        CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + healthAmount);
+        damageOwed = 0f;
+        return CurrentHealth - healthBefore;
     }
 
     // Brings this back at full health where it started, for example a mini boss
@@ -406,6 +476,19 @@ public class Health : MonoBehaviour
             dropWhenDefeated.SetActive(true);
         }
         GameMessage.Show(messageWhenDefeated);
+        if (team == Team.Enemy)
+        {
+            PlayerMana.PlaySound("EnemyDeath", 0.7f);
+            SparkEffects.Burst(BodyBounds().center, new Color(0.85f, 0.6f, 1f), new Color(0.35f, 0.15f, 0.5f), 22, 3f, 1.3f, null);
+        }
+        else if (team == Team.Player)
+        {
+            PlayerMana.PlaySound("PlayerDefeat", 0.8f);
+        }
+        if (team == Team.Enemy)
+        {
+            PowerPickup.MaybeDropFrom(this);   // sometimes a mana crystal
+        }
         if (whenDefeated != null)
         {
             whenDefeated.Invoke();

@@ -21,7 +21,10 @@ public class DragonFireSky : MonoBehaviour
     public int sortingOrder = -1;
     [Tooltip("Stops the fire once the player is past this x (out of the hall).")]
     public float stopX = 82f;
-
+    [Header("Sky Fire Audio")]
+    [SerializeField] private AudioSource skyAudioSource;
+    [SerializeField] private AudioClip flybyFireClip;
+    [SerializeField, Range(0f, 1f)] private float flybyVolume = 0.5f;
     Camera mainCamera;
     float nextJetTime;
 
@@ -88,6 +91,11 @@ public class DragonFireSky : MonoBehaviour
             flyingFlames.Add(oneFlame);
         }
         WindowGlow.FlashAll();
+        if (skyAudioSource != null && flybyFireClip != null)
+        {
+            skyAudioSource.pitch = Random.Range(0.92f, 1.08f);
+            skyAudioSource.PlayOneShot(flybyFireClip, flybyVolume);
+        }
     }
 
     void MoveFlames()

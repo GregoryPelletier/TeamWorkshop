@@ -197,6 +197,15 @@ public class SpellTracker : MonoBehaviour
         Debug.Log("Selected spell: " + spellNames[selectedIndex]);
     }
 
+    // The slot of the selected spell (0, 1, 2 or 3), for the HUD.
+    public int SelectedSlot => selectedIndex;
+
+    // True for a secret spell the player has not found yet, so the HUD leaves it out.
+    public bool IsSecretHidden(int spellSlot)
+    {
+        return spellSlot >= 0 && spellSlot < spellNames.Length && IsHiddenSecret(spellSlot);
+    }
+
     // True for a secret spell the player has not found yet, so the list leaves it out.
     private bool IsHiddenSecret(int spellSlot)
     {
@@ -217,6 +226,11 @@ public class SpellTracker : MonoBehaviour
 
     private void OnGUI()
     {
+        // the HUD box shows the spells now (this list is only used if the HUD is missing)
+        if (PlayerHud.IsShowing)
+        {
+            return;
+        }
         // big enough to read on any screen, with an outline and a dark panel (see ScreenText)
         int spellSize = ScreenText.SizeFor(0.04f);
         float screenMargin = Screen.height * 0.025f;

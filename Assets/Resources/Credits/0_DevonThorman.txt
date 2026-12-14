@@ -1,0 +1,12 @@
+# Credits for Devon Thorman. His file starts with 0_ so his credits are shown first.
+# How this file works: lines that start with # are notes and are never shown in the game.
+# The first shown line is the name at the top. A line that ends with a colon (:) is shown as a heading.
+# Every other line is shown as it is. Leave a blank line between groups.
+# The next note line makes this person's credits a little bigger than the rest:
+# show bigger
+THANK YOU to my amazing nephew!
+Devon Thorman
+devonthorman@outlook.com
+
+Stone Golem:
+3D model, rig and textures

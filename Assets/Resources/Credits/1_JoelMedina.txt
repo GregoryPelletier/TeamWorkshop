@@ -1,0 +1,30 @@
+# Credits for Joel Medina.
+# How this file works: lines that start with # are notes and are never shown in the game.
+# The first shown line is the name at the top. A line that ends with a colon (:) is shown as a heading.
+# Every other line is shown as it is. Leave a blank line between groups.
+Joel Medina
+
+Main Menu and UI:
+
+Title Screen
+New Game button
+Options menu
+Credits panel
+Quit button
+Volume sliders (Master, Music, Sound Effects)
+Fullscreen toggle
+Button hover effects
+Menu navigation
+
+Options Menu:
+
+Master Volume
+Music Volume
+Sound Effects Volume
+Fullscreen toggle
+Close button
+
+Credits:
+
+Credits panel styled as a fantasy scroll
+Open and close functionality

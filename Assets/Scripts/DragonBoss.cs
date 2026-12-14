@@ -42,11 +42,38 @@ public class DragonBoss : MonoBehaviour
     public float flamesPerSecond = 14f;
     public float breathSweep = 25f;
 
+    [Tooltip("Seconds of the bite before the fireballs fly out (so they leave the open mouth).")]
+    public float biteSeconds = 0.3f;
+    [Tooltip("Seconds the dragon roars when it first sees the mage.")]
+    public float roarSeconds = 1.8f;
+
     [Header("Flying (below half health)")]
     public float flyHeight = 3.2f;
     public float flySeconds = 6f;
     public float fireRainEvery = 0.35f;
     public float fieldHalfWidth = 9f;
+
+    [Header("Boss Audio")]
+    [SerializeField] private AudioSource bossAudioSource;
+    [Tooltip("Played when the dragon first notices the player and roars.")]
+    [SerializeField] private AudioClip roarClip;
+    [Tooltip("Optional inhale/growl played during the 1s breath warning.")]
+    [SerializeField] private AudioClip breathWarningClip;
+    [Tooltip("Played when the sweeping fire breath starts.")]
+    [SerializeField] private AudioClip fireBreathClip;
+    [Tooltip("Played when the dragon bites/spits the three big fireballs.")]
+    [SerializeField] private AudioClip spitFireballsClip;
+    [Tooltip("Played when taking off into the air and periodically while flying.")]
+    [SerializeField] private AudioClip wingFlapClip;
+    [Tooltip("Optional sound for each falling fire rain drop.")]
+    [SerializeField] private AudioClip fireRainClip;
+    [Tooltip("Played when the dragon takes damage.")]
+    [SerializeField] private AudioClip hurtClip;
+    [Tooltip("Played when the dragon is defeated.")]
+    [SerializeField] private AudioClip deathClip;
+    [SerializeField, Range(0f, 1f)] private float bossVolume = 1f;
+    [Tooltip("Seconds between wing flap sounds while airborne.")]
+    [SerializeField] private float flapInterval = 0.75f;
 
     [Header("When beaten")]
     public string winMessage = "The dragon falls! Light returns to the castle!";
@@ -54,7 +81,7 @@ public class DragonBoss : MonoBehaviour
     public string nextSceneName = "";
     public float nextSceneDelay = 8f;
 
-    enum DragonStep { Waiting, Resting, BreathWarning, Breathing, Spitting, Flying, Beaten }
+    enum DragonStep { Waiting, Resting, BreathWarning, Breathing, SpitWarning, Spitting, Flying, Beaten }
 
     DragonStep dragonStep = DragonStep.Waiting;
 
@@ -63,7 +90,52 @@ public class DragonBoss : MonoBehaviour
     {
         get
         {
-            return dragonStep == DragonStep.BreathWarning || dragonStep == DragonStep.Breathing || dragonStep == DragonStep.Spitting;
+            return dragonStep == DragonStep.BreathWarning || dragonStep == DragonStep.Breathing;
+        }
+    }
+    // rearing back before the fire (the warning)
+    public bool IsBreathWarning
+    {
+        get
+        {
+            return dragonStep == DragonStep.BreathWarning;
+        }
+    }
+    // fire is coming out right now
+    public bool IsBreathingFire
+    {
+        get
+        {
+            return dragonStep == DragonStep.Breathing;
+        }
+    }
+    public bool IsSpitting
+    {
+        get
+        {
+            return dragonStep == DragonStep.Spitting;
+        }
+    }
+    public bool IsRoaring
+    {
+        get
+        {
+            return Time.time < roarUntil;
+        }
+    }
+    // the last part of a flight, coming back down
+    public bool IsLanding
+    {
+        get
+        {
+            return dragonStep == DragonStep.Flying && stepUntil - Time.time <= landingSeconds;
+        }
+    }
+    public float BreathWarningSeconds
+    {
+        get
+        {
+            return breathWarning;
         }
     }
     public bool IsFlying
@@ -91,10 +163,24 @@ public class DragonBoss : MonoBehaviour
     float idleAt = -1f;
     Vector3 slumpSpot;
     float winTime;
+    float roarUntil = -1f;
+    int lastKnownHealth;
+    float nextFlapTime;
+    const float landingSeconds = 0.6f;
+
+    void OnEnable()
+    {
+        // Sync this newly enabled boss AudioSource with the player's saved SFX volume
+        SFXVolumeManager.ApplyVolumeToSceneSFX();
+    }
 
     void Start()
     {
         dragonHealth = GetComponent<Health>();
+        if (bossAudioSource == null)
+        {
+            bossAudioSource = GetComponentInChildren<AudioSource>();
+        }
         groundSpot = transform.position;
         if (modelRoot == null)
         {
@@ -102,6 +188,7 @@ public class DragonBoss : MonoBehaviour
         }
         if (dragonHealth != null)
         {
+            lastKnownHealth = dragonHealth.CurrentHealth;
             dragonHealth.WasDefeated += WhenBeaten;
         }
         PlayerMovement playerMovement = FindAnyObjectByType<PlayerMovement>();
@@ -115,6 +202,12 @@ public class DragonBoss : MonoBehaviour
     {
         if (dragonStep == DragonStep.Beaten)
         {
+            // beaten in the air: it drops to the ground instead of jumping there
+            if (transform.position.y > groundSpot.y)
+            {
+                float fallY = Mathf.MoveTowards(transform.position.y, groundSpot.y, Time.deltaTime * 6f);
+                transform.position = new Vector3(transform.position.x, fallY, transform.position.z);
+            }
             if (slumpWhenBeaten && modelRoot != null && modelRoot != transform)
             {
                 modelRoot.localPosition = Vector3.MoveTowards(modelRoot.localPosition, slumpSpot, Time.deltaTime * 1.2f);
@@ -132,6 +225,14 @@ public class DragonBoss : MonoBehaviour
         {
             return;
         }
+
+        // Play hurt sound whenever health drops (while still alive)
+        if (dragonHealth.CurrentHealth < lastKnownHealth)
+        {
+            PlayBossSound(hurtClip, 0.94f, 1.06f);
+        }
+        lastKnownHealth = dragonHealth.CurrentHealth;
+
         FacePlayer();
         float playerGap = Mathf.Abs(playerTransform.position.x - transform.position.x);
         if (dragonStep == DragonStep.Waiting)
@@ -140,8 +241,10 @@ public class DragonBoss : MonoBehaviour
             {
                 GameMessage.Show("The dragon roars! This is the fight of your life!", 4f);
                 PlayAnimation(roarAnimation);
-                StartResting(2f);
-                idleAt = Time.time + 2.5f;
+                PlayBossSound(roarClip, 0.98f, 1.02f);
+                roarUntil = Time.time + roarSeconds;
+                StartResting(roarSeconds + 0.4f);
+                idleAt = Time.time + roarSeconds + 0.5f;
             }
             return;
         }
@@ -159,6 +262,7 @@ public class DragonBoss : MonoBehaviour
             dragonStep = DragonStep.Breathing;
             stepUntil = Time.time + breathSeconds;
             breathStartAngle = Random.value < 0.5f ? -breathSweep : breathSweep;
+            PlayBossSound(fireBreathClip, 0.95f, 1.05f);
         }
         else if (dragonStep == DragonStep.Breathing)
         {
@@ -167,6 +271,22 @@ public class DragonBoss : MonoBehaviour
             {
                 StartResting(restBetweenAttacks);
             }
+        }
+        else if (dragonStep == DragonStep.SpitWarning && Time.time >= stepUntil)
+        {
+            // the warning is over: the bite starts, and the fireballs come out when its mouth is open
+            dragonStep = DragonStep.Spitting;
+            stepUntil = Time.time + biteSeconds;
+            lastSpitTime = Time.time;
+            PlayAnimation(spitAnimation);
+        }
+        else if (dragonStep == DragonStep.Spitting && Time.time >= stepUntil)
+        {
+            // the mouth is open now: out come the fireballs
+            SpitFireballs();
+            PlayBossSound(spitFireballsClip, 0.95f, 1.05f);
+            StartResting(restBetweenAttacks);
+            idleAt = Time.time + 1.2f;
         }
         else if (dragonStep == DragonStep.Flying)
         {
@@ -184,21 +304,25 @@ public class DragonBoss : MonoBehaviour
             dragonStep = DragonStep.Flying;
             stepUntil = Time.time + flySeconds;
             nextFlameTime = Time.time + 0.8f;
+            nextFlapTime = Time.time + flapInterval;
             PlayAnimation(flyAnimation);
+            PlayBossSound(wingFlapClip, 0.95f, 1.05f);
             GameMessage.Show("The dragon takes to the sky! Fire is falling!", 3f);
             return;
         }
         if (attackCount % 3 == 0 && bigFireball != null)
         {
-            SpitFireballs();
-            StartResting(restBetweenAttacks);
+            // the bite, then the fireballs (they appear at the screen edge, wait a second, then fly)
+            dragonStep = DragonStep.Spitting;
+            stepUntil = Time.time + biteSeconds;
+            lastSpitTime = Time.time;
             PlayAnimation(spitAnimation);
-            idleAt = Time.time + 1.5f;
             return;
         }
         dragonStep = DragonStep.BreathWarning;
         stepUntil = Time.time + breathWarning;
         PlayAnimation(breathAnimation);
+        PlayBossSound(breathWarningClip, 0.95f, 1.05f);
         GameMessage.Show("The dragon draws a deep breath...", breathWarning + 0.5f);
     }
 
@@ -226,22 +350,29 @@ public class DragonBoss : MonoBehaviour
         oneFlame.Launch(aimDirection);
     }
 
+    // three fireballs, each appearing at the edge of the screen on the dragon's side, waiting a second, then flying at the mage
     void SpitFireballs()
     {
-        lastSpitTime = Time.time;
-        Vector3 fireStart = mouthSpot != null ? mouthSpot.position : transform.position;
-        Vector2 toPlayer = ((playerTransform.position + Vector3.up * 0.5f) - fireStart).normalized;
+        Health targetPlayer = playerTransform != null ? playerTransform.GetComponent<Health>() : null;
+        if (targetPlayer == null || bigFireball == null)
+        {
+            return;
+        }
         for (int ballIndex = -1; ballIndex <= 1; ballIndex++)
         {
-            Vector2 aimDirection = Quaternion.Euler(0f, 0f, ballIndex * 12f) * toPlayer;
-            EnemyProjectile oneBall = Instantiate(bigFireball, fireStart, Quaternion.identity);
-            oneBall.Launch(aimDirection);
+            EnemyProjectile oneBall = EnemyProjectile.ThrowFromScreenEdge(bigFireball, transform.position.x, targetPlayer, 0f, ballIndex * 12f);
+            oneBall.transform.position += Vector3.up * (ballIndex * 0.45f);
         }
     }
 
     // Up in the air the dragon drifts over the player while fire falls from the sky.
     void FlyAndRainFire()
     {
+        if (Time.time >= nextFlapTime && !IsLanding)
+        {
+            PlayBossSound(wingFlapClip, 0.92f, 1.08f);
+            nextFlapTime = Time.time + flapInterval;
+        }
         float flightLeft = stepUntil - Time.time;
         float flightShare = 1f - flightLeft / flySeconds;
         float liftShare = Mathf.Clamp01(Mathf.Min(flightShare, 1f - flightShare) * 4f);
@@ -255,9 +386,9 @@ public class DragonBoss : MonoBehaviour
         {
             nextFlameTime = Time.time + fireRainEvery;
             float dropX = playerTransform.position.x + Random.Range(-fieldHalfWidth * 0.5f, fieldHalfWidth * 0.5f);
-            Vector3 dropSpot = new Vector3(dropX, playerTransform.position.y + 7f, 0f);
-            EnemyProjectile oneDrop = Instantiate(fallingFire, dropSpot, Quaternion.identity);
-            oneDrop.Launch(Vector2.down);
+            // the fire appears at the top of the screen, waits a second, then falls
+            EnemyProjectile.DropFromScreenTop(fallingFire, dropX);
+            PlayBossSound(fireRainClip, 0.9f, 1.1f);
         }
         if (flightLeft <= 0f)
         {
@@ -282,11 +413,21 @@ public class DragonBoss : MonoBehaviour
         }
     }
 
+    void PlayBossSound(AudioClip clip, float minPitch, float maxPitch)
+    {
+        if (bossAudioSource == null || clip == null)
+        {
+            return;
+        }
+        bossAudioSource.pitch = Random.Range(minPitch, maxPitch);
+        bossAudioSource.PlayOneShot(clip, bossVolume);
+    }
+
     void WhenBeaten()
     {
         dragonStep = DragonStep.Beaten;
         winTime = Time.time;
-        transform.position = new Vector3(transform.position.x, groundSpot.y, transform.position.z);
+        PlayBossSound(deathClip, 1f, 1f);
         CastleLight.BrightenAll();
         GameMessage.Show(winMessage, 8f);
         PlayAnimation(beatenAnimation);

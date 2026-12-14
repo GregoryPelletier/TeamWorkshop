@@ -23,5 +23,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Level4_castle.unity
     guid: 2a53943ee6dc78549bcda93ee359e26a
+  - enabled: 1
+    path: Assets/Scenes/Ending.unity
+    guid: cb1dc0bbdd2d30642b9df39ef5cd5394
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}

@@ -16,6 +16,8 @@ public class BossShieldLook : MonoBehaviour
     public float ringSize = 1.3f;
     [Tooltip("Size the ring to the hit box instead of the picture (for pictures with lots of empty space around the creature).")]
     public bool fitToHitBox = false;
+    [Tooltip("Stretch the ring into an oval that fits a long body (like the dragon) instead of a circle.")]
+    public bool stretchToBody = false;
     [Tooltip("Shown when the shield breaks.")]
     public string messageWhenBroken = "The shield breaks! Hit the boss now!";
     [Tooltip("Shown when the shield comes back.")]
@@ -98,11 +100,18 @@ public class BossShieldLook : MonoBehaviour
             bodyBox = modelRenderer.bounds;
         }
         float ringWidth = Mathf.Max(bodyBox.size.y, bodyBox.size.x) * ringSize;
+        float ringHeight = ringWidth;
+        if (stretchToBody)
+        {
+            // an oval around a long body: as wide as the body, and tall enough to wrap it top to bottom
+            ringWidth = bodyBox.size.x * ringSize;
+            ringHeight = Mathf.Max(bodyBox.size.y * ringSize * 1.35f, ringWidth * 0.55f);
+        }
         Transform ringTransform = ringRenderer.transform;
         ringTransform.position = new Vector3(bodyBox.center.x, bodyBox.center.y, transform.position.z - 0.2f);
         Vector3 parentScale = transform.lossyScale;
         float pulseAmount = 1f + 0.03f * Mathf.Sin(Time.time * 6f);
-        ringTransform.localScale = new Vector3(ringWidth * pulseAmount / Mathf.Abs(parentScale.x), ringWidth * pulseAmount / Mathf.Abs(parentScale.y), 1f);
+        ringTransform.localScale = new Vector3(ringWidth * pulseAmount / Mathf.Abs(parentScale.x), ringHeight * pulseAmount / Mathf.Abs(parentScale.y), 1f);
         if (shieldStyle == ShieldStyle.Flame)
         {
             ringRenderer.sprite = ringFrames[(int)(Time.time * 12f) % ringFrames.Length];
