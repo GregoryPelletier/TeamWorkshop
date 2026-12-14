@@ -181,8 +181,8 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.32555318, y: 0.53241587}
-  m_EdgeRadius: 0
+  m_Size: {x: 0.28555318, y: 0.49241587}
+  m_EdgeRadius: 0.02
 --- !u!114 &7077765243425580773
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -233,6 +233,8 @@ MonoBehaviour:
     m_Bits: 8
   jumpClipLength: 0.875
   crouchHeight: 0.6
+  crouchAnimation: CrouchAnim
+  standAnimation: IdleAnim
   audioSource: {fileID: 2989875624409125617}
   footstepClips:
   - {fileID: 8300000, guid: 31155db378921de469b539d42494d813, type: 3}
@@ -257,7 +259,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   team: 0
-  maxHealth: 12
+  maxHealth: 20
   healAmount: 1
   healDelay: 0.25
   healDelayInCombat: 12
@@ -268,6 +270,7 @@ MonoBehaviour:
   hasShield: 0
   shieldBrokenBy: 2
   shieldDownTime: 6
+  shieldTimerResets: 1
   lockedWithKey: 0
   holding: {fileID: 0}
   makeHitBox: 0
@@ -336,7 +339,7 @@ MonoBehaviour:
   - AttackDefault1
   - AttackDefault2
   castAnimation: AttackCastBall
-  hurtAnimation: 
+  hurtAnimation: HurtAnim
   defeatAnimation: DeathAnim
   idleAnimation: IdleAnim
   crouchAttackAnimation: CrouchShootAnim
@@ -730,7 +733,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6aaf55a70b2b6e4e9d593b56a60a2cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShield
-  holdSeconds: 3
+  holdSeconds: 5
   fadeSeconds: 2.5
   restSeconds: 1.5
   bubbleColor: {r: 0.45, g: 0.8, b: 1, a: 0.75}

@@ -147,6 +147,7 @@ public class ScreenFader : MonoBehaviour
         }
         blackAmount = 1f;
 
+        PlayerMana.CarryToNextLevel();   // the mana left comes along to the next level
         LoadingScreen.LoadScene(sceneName);
         GameMessage.Text = "";   // no leftover message from the last scene
 

@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 public class SpellInput : MonoBehaviour
 {
-    [SerializeField] 
+    [SerializeField]
     private InputActionReference castAction;
     [SerializeField]
     private InputActionReference spellOneAction;
@@ -24,6 +24,7 @@ public class SpellInput : MonoBehaviour
     private FrostCaster frostCaster;
     [SerializeField]
     private RootCaster rootCaster;
+
     private void OnEnable()
     {
         castAction.action.Enable();
@@ -40,19 +41,18 @@ public class SpellInput : MonoBehaviour
         spellTwoAction.action.Disable();
         spellThreeAction.action.Disable();
         scrollAction.action.Disable();
-
     }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    //void Start()
-    //{
-        
-    //}
 
     // Update is called once per frame
     private void Update()
     {
-        // Right mouse button: cast the spell picked with the mouse wheel (or keys 1 to 3)
-        if (castAction.action.WasPressedThisFrame())
+        Gamepad gamepadInput = Gamepad.current;
+
+        // Right mouse button, Gamepad B / Circle, or Right Trigger: cast the picked spell
+        bool gamepadCastPressed = gamepadInput != null &&
+            (gamepadInput.buttonEast.wasPressedThisFrame || gamepadInput.rightTrigger.wasPressedThisFrame);
+
+        if (castAction.action.WasPressedThisFrame() || gamepadCastPressed)
         {
             CastSelectedSpell();
         }
@@ -84,6 +84,27 @@ public class SpellInput : MonoBehaviour
             }
         }
 
+        // Gamepad D-Pad quick-casts slots 1 to 4 (Up, Right, Down, Left)
+        if (gamepadInput != null)
+        {
+            if (gamepadInput.dpad.up.wasPressedThisFrame)
+            {
+                CastSpellInSlot(0);
+            }
+            if (gamepadInput.dpad.right.wasPressedThisFrame)
+            {
+                CastSpellInSlot(1);
+            }
+            if (gamepadInput.dpad.down.wasPressedThisFrame)
+            {
+                CastSpellInSlot(2);
+            }
+            if (gamepadInput.dpad.left.wasPressedThisFrame)
+            {
+                CastSpellInSlot(3);
+            }
+        }
+
         if (spellOneAction.action.WasPressedThisFrame())
         {
             Debug.Log("Spell one selected");
@@ -103,15 +124,20 @@ public class SpellInput : MonoBehaviour
         }
 
         float scrollValue = scrollAction.action.ReadValue<float>();
-        if (scrollValue > 0)
+        bool gamepadNextSpell = gamepadInput != null &&
+            (gamepadInput.rightShoulder.wasPressedThisFrame || gamepadInput.rightStick.right.wasPressedThisFrame);
+        bool gamepadPrevSpell = gamepadInput != null &&
+            gamepadInput.rightStick.left.wasPressedThisFrame;
+
+        if (scrollValue > 0 || gamepadNextSpell)
         {
             spellTracker.SelectNextSpell(1);
-            Debug.Log("Scroll up");
+            Debug.Log("Scroll up / Next spell");
         }
-        else if (scrollValue < 0)
+        else if (scrollValue < 0 || gamepadPrevSpell)
         {
             spellTracker.SelectNextSpell(-1);
-            Debug.Log("Scroll down");
+            Debug.Log("Scroll down / Previous spell");
         }
     }
 

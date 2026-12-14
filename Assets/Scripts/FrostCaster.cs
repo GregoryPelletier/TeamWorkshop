@@ -39,6 +39,8 @@ public class FrostCaster : MonoBehaviour
     [Tooltip("Checked: plays when the ice shard fires. Unchecked: plays immediately when you press cast.")]
     [SerializeField] private bool playSoundOnSpawn = false;
 
+    [Tooltip("Mana each cast takes from the player's mana (see PlayerMana).")]
+    public float manaCost = 20f;
     float nextCastTime;
     float castDirection = 1f;
     Health casterHealth;
@@ -67,6 +69,10 @@ public class FrostCaster : MonoBehaviour
         // no casting in the middle of a staff attack (stops switching between the two to attack faster)
         MeleeAttack staffAttack = GetComponent<MeleeAttack>();
         if (staffAttack != null && !staffAttack.FreeToAct())
+        {
+            return;
+        }
+        if (!PlayerMana.For(gameObject).TrySpend(manaCost, "Frost Shatter"))
         {
             return;
         }
@@ -100,6 +106,10 @@ public class FrostCaster : MonoBehaviour
         shardObject.transform.position = spawnPoint;
         SpriteRenderer shardRenderer = shardObject.AddComponent<SpriteRenderer>();
         shardRenderer.sprite = shardSprite;
+        SparkTrail iceTrail = shardObject.AddComponent<SparkTrail>();   // a trail of icy glints
+        iceTrail.firstColor = new Color(0.85f, 0.97f, 1f);
+        iceTrail.secondColor = new Color(0.4f, 0.75f, 1f);
+        iceTrail.riseSpeed = -0.4f;
         shardRenderer.flipX = castDirection < 0f;
         SpriteRenderer casterSprite = GetComponent<SpriteRenderer>();
         if (casterSprite != null)
@@ -111,6 +121,7 @@ public class FrostCaster : MonoBehaviour
         shardBody.gravityScale = 0f;
         shardBody.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         shardBody.linearVelocity = new Vector2(castDirection * shardSpeed, 0f);
+        SpellAim.SettleAt(shardObject, SpellAim.ShotHeight(gameObject));   // levels out where it hits enemies
         CircleCollider2D shardCollider = shardObject.AddComponent<CircleCollider2D>();
         shardCollider.isTrigger = true;
         shardCollider.radius = 0.12f;

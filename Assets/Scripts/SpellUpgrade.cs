@@ -63,8 +63,7 @@ public class SpellUpgrade : MonoBehaviour
             FireballCaster fireballCaster = playerObject.GetComponent<FireballCaster>();
             if (fireballCaster != null)
             {
-                fireballCaster.cooldown *= 0.6f;
-                fireballCaster.manaCost *= 0.6f;
+                fireballCaster.cooldown *= 0.6f;   // every spell costs the same 20 mana, upgraded or not
             }
         }
         else if (upgradeKind == UpgradeKind.Thunderstorm)

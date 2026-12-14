@@ -30,7 +30,7 @@
                     "name": "Fire",
                     "type": "Button",
                     "id": "ff265692-749c-4920-90aa-4be03ebe9924",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false,
@@ -282,10 +282,10 @@
                 {
                     "name": "",
                     "id": "cf83cc6e-a627-4a01-aa24-d3f8e9c3e81a",
-                    "path": "",
+                    "path": "<Gamepad>/buttonSouth",
                     "interactions": "",
                     "processors": "",
-                    "groups": "",
+                    "groups": ";Gamepad",
                     "action": "Jump",
                     "isComposite": false,
                     "isPartOfComposite": false

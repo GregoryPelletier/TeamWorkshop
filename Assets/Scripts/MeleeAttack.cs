@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // A close up attack (a staff, a sword, claws, a bite) for any character.
-// The player uses the keys; an enemy's ChaseAI calls TryAttack when it is close enough.
+// The player uses the keys or gamepad; an enemy's ChaseAI calls TryAttack when it is close enough.
 // It hurts everything on the other side inside a box just in front of the character.
 public class MeleeAttack : MonoBehaviour
 {
@@ -21,7 +21,7 @@ public class MeleeAttack : MonoBehaviour
     public float pauseAfterHit = 0f;
 
     [Header("Player only")]
-    [Tooltip("Attack with V or the left mouse button.")]
+    [Tooltip("Attack with V, the left mouse button, or Gamepad X / Square.")]
     public bool useKeyboard = false;
 
     [Tooltip("Hit low, along the ground in front of the feet (the player sets this while crouching).")]
@@ -34,8 +34,6 @@ public class MeleeAttack : MonoBehaviour
     [Tooltip("How far the bolt flies before it fizzles out.")]
     public float boltRange = 4.5f;
     public Color boltColor = new Color(0.8f, 0.5f, 1f, 1f);
-    [Tooltip("When he stands, the bolt flies at least this high above his feet, so it passes over small creatures. He has to crouch to hit them.")]
-    public float standingShotHeight = 0.58f;
 
     [Header("Melee Audio")]
     [SerializeField] private AudioSource attackAudioSource;
@@ -73,8 +71,10 @@ public class MeleeAttack : MonoBehaviour
         }
         Keyboard keyboardInput = Keyboard.current;
         Mouse mouseInput = Mouse.current;
+        Gamepad gamepadInput = Gamepad.current;
         bool attackPressed = (keyboardInput != null && keyboardInput.vKey.wasPressedThisFrame) ||
-                             (mouseInput != null && mouseInput.leftButton.wasPressedThisFrame);
+                             (mouseInput != null && mouseInput.leftButton.wasPressedThisFrame) ||
+                             (gamepadInput != null && gamepadInput.buttonWest.wasPressedThisFrame);
         if (attackPressed)
         {
             TryAttack();
@@ -183,18 +183,16 @@ public class MeleeAttack : MonoBehaviour
         SpriteRenderer mySprite = GetComponent<SpriteRenderer>();
         int sortingLayer = mySprite != null ? mySprite.sortingLayerID : 0;
         int sortingOrder = mySprite != null ? mySprite.sortingOrder + 6 : 6;
-        // the bolt only hits what is at its own height; standing, it flies high enough to pass over
-        // short creatures, so he has to crouch to hit them
-        PlayerMovement playerMove = GetComponent<PlayerMovement>();
-        if (playerMove != null && !playerMove.IsCrouching && myHealth != null)
+        // the bolt only hits what is at its own height: standing, it passes over only the tiny creatures,
+        // so he crouches to hit those (see SpellAim)
+        float flyHeight = startSpot.y;
+        if (GetComponent<PlayerMovement>() != null)
         {
-            float lowestBolt = myHealth.BodyBounds().min.y + standingShotHeight;
-            if (startSpot.y < lowestBolt)
-            {
-                startSpot.y = lowestBolt;
-            }
+            flyHeight = SpellAim.ShotHeight(gameObject);
         }
-        WandBolt.Shoot(startSpot, facingDirection, boltSpeed, boltRange, damage, damageType, myTeam, boltColor, sortingLayer, sortingOrder, startSpot.y, startSpot.x);
+        WandBolt shotBolt = WandBolt.Shoot(startSpot, facingDirection, boltSpeed, boltRange, damage, damageType, myTeam, boltColor, sortingLayer, sortingOrder, Mathf.Min(startSpot.y, flyHeight), startSpot.x);
+        // it leaves the wand, then levels out at the shot height
+        SpellAim.SettleAt(shotBolt.gameObject, flyHeight);
     }
 
     private void PlaySound(AudioClip clip)

@@ -12,17 +12,107 @@ public class CameraFollow : MonoBehaviour
     public bool followHeight = true;
     public float fixedHeight = 2.45f;
 
+    [Header("Rule of thirds")]
+    [Tooltip("How far the camera looks ahead of the mage, as a share of half the screen's width. 0.33 puts the mage on the third line, so more of the level ahead is in view.")]
+    [Range(0f, 0.6f)]
+    public float lookAheadShare = 0.33f;
+    [Tooltip("How quickly the view swings over when the mage turns around (half screen widths per second).")]
+    public float lookAheadSpeed = 1.2f;
+
+    [Header("Background Bounds")]
+    [Tooltip("Optional: drag your stationary background SpriteRenderer here to keep the camera inside it.")]
+    public SpriteRenderer backgroundSprite;
+    [Tooltip("Optional: or drag a BoxCollider2D (set to Is Trigger) framing your level/background here. Overrides Background Sprite if both are set.")]
+    public Collider2D boundsCollider;
+
+    float lookAhead;
+    Camera myCamera;
+
     void LateUpdate()
     {
         if (target != null)
         {
-            Vector3 desiredPosition = target.position + offset;
-            if (!followHeight)
-            {
-                desiredPosition.y = fixedHeight;
-            }
-            // Lerp smooths the transition between the current position and the target position
-            transform.position = Vector3.Lerp(transform.position, desiredPosition, smoothSpeed * Time.deltaTime);
+            Vector3 desiredPosition = GetClampedTargetPosition();
+            Vector3 smoothedPosition = Vector3.Lerp(transform.position, desiredPosition, smoothSpeed * Time.deltaTime);
+            transform.position = ClampToBounds(smoothedPosition);
         }
+    }
+
+    // Call this when teleporting the player to a new room/arena so the camera clamps to the new area.
+    public void SetBoundsCollider(Collider2D newBounds, bool snapImmediately = true)
+    {
+        boundsCollider = newBounds;
+        if (snapImmediately && target != null)
+        {
+            lookAhead = 0f;
+            transform.position = GetClampedTargetPosition();
+        }
+    }
+
+    Vector3 GetClampedTargetPosition()
+    {
+        Vector3 desiredPosition = target.position + offset;
+
+        if (myCamera == null)
+        {
+            myCamera = GetComponent<Camera>();
+        }
+
+        if (myCamera != null && myCamera.orthographic)
+        {
+            float halfWidth = myCamera.orthographicSize * myCamera.aspect;
+            float facingSide = target.lossyScale.x < 0f ? -1f : 1f;
+            float wantedAhead = facingSide * halfWidth * lookAheadShare;
+            lookAhead = Mathf.MoveTowards(lookAhead, wantedAhead, lookAheadSpeed * halfWidth * Time.deltaTime);
+            desiredPosition.x += lookAhead;
+        }
+
+        if (!followHeight)
+        {
+            desiredPosition.y = fixedHeight;
+        }
+
+        return ClampToBounds(desiredPosition);
+    }
+
+    Vector3 ClampToBounds(Vector3 pos)
+    {
+        if (myCamera == null)
+        {
+            myCamera = GetComponent<Camera>();
+        }
+
+        if (myCamera != null && myCamera.orthographic && TryGetBackgroundBounds(out Bounds bgBounds))
+        {
+            float halfHeight = myCamera.orthographicSize;
+            float halfWidth = halfHeight * myCamera.aspect;
+
+            float minX = bgBounds.min.x + halfWidth;
+            float maxX = bgBounds.max.x - halfWidth;
+            float minY = bgBounds.min.y + halfHeight;
+            float maxY = bgBounds.max.y - halfHeight;
+
+            pos.x = (minX > maxX) ? bgBounds.center.x : Mathf.Clamp(pos.x, minX, maxX);
+            pos.y = (minY > maxY) ? bgBounds.center.y : Mathf.Clamp(pos.y, minY, maxY);
+        }
+
+        pos.z = offset.z;
+        return pos;
+    }
+
+    bool TryGetBackgroundBounds(out Bounds bounds)
+    {
+        if (boundsCollider != null)
+        {
+            bounds = boundsCollider.bounds;
+            return true;
+        }
+        if (backgroundSprite != null)
+        {
+            bounds = backgroundSprite.bounds;
+            return true;
+        }
+        bounds = default;
+        return false;
     }
 }
