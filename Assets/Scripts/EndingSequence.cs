@@ -270,7 +270,7 @@ public class EndingSequence : MonoBehaviour
     {
         // the same part of the scroll the title screen uses (0 to 1 across, and up from the bottom)
         Vector2 areaBottomLeft = new Vector2(0.2f, 0.19f);
-        Vector2 areaTopRight = new Vector2(0.8f, 0.345f);
+        Vector2 areaTopRight = new Vector2(0.8f, 0.8f);
         Rect areaRect = new Rect(scrollRect.x + scrollRect.width * areaBottomLeft.x, scrollRect.y + scrollRect.height * (1f - areaTopRight.y), scrollRect.width * (areaTopRight.x - areaBottomLeft.x), scrollRect.height * (areaTopRight.y - areaBottomLeft.y));
         float pictureScale = scrollRect.height / 1248f;   // the title screen's scroll is 1248 units tall
         int textSize = Mathf.Max(10, Mathf.RoundToInt(26f * pictureScale));

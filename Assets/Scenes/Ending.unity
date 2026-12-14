@@ -247,7 +247,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 3ba77b398beea3148b419270e64a1078, type: 3}
   - {fileID: 21300000, guid: 8a9a537e2c21d7c46913e19f996c3a50, type: 3}
   magePortrait: {fileID: 21300000, guid: 92abccb5d5623e446aecfb5ad0f1f5ad, type: 3}
-  creditsScroll: {fileID: 325440641546151924, guid: 413f983b888971640977a765374c1890, type: 3}
+  creditsScroll: {fileID: 318752321560552015, guid: 3310911aae1525247aac2aea6ebb9101, type: 3}
   endingMusic: {fileID: 8300000, guid: ff66b840c5c8e1e48930e03e1fe02676, type: 3}
   musicVolume: 0.6
   secondsPerLine: 5
