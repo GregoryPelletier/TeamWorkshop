@@ -51,3 +51,7 @@ crashlytics-build.properties
 Thumbs.db
 
 Assets/Editor/
+
+!Builds/
+Builds/*
+!Builds/DragonsTollBetaBuild.zip
