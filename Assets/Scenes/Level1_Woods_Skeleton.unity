@@ -74955,6 +74955,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 8347773207392042872, guid: fad1fcfa1e3ee234389dd7130280322c, type: 3}
+      propertyPath: groundLayer.m_Bits
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -85155,6 +85159,10 @@ MonoBehaviour:
   offset: {x: 0.07, y: 0.16, z: -10}
   followHeight: 0
   fixedHeight: 2.45
+  lookAheadShare: 0.33
+  lookAheadSpeed: 1.2
+  backgroundSprite: {fileID: 0}
+  boundsCollider: {fileID: 0}
 --- !u!114 &1922770082
 MonoBehaviour:
   m_ObjectHideFlags: 0
