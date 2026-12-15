@@ -207,10 +207,10 @@ public class PlayerHud : MonoBehaviour
             newSlot.slotBack.pixelsPerUnitMultiplier = 2.5f;
             newSlot.slotObject = newSlot.slotBack.gameObject;
             RectTransform slotTransform = newSlot.slotBack.rectTransform;
-            newSlot.slotText = MakeText(slotTransform, "Name", "", 9f, 0f, 220f, 23f, 14f, TextAlignmentOptions.Left);
-            // what the spell costs: a small crystal and the number
-            newSlot.costIcon = MakeImage(slotTransform, "Cost Crystal", "HudMana", 248f, 4f, 15f, 15f);
-            newSlot.costText = MakeText(slotTransform, "Cost", "", 262f, 0f, 34f, 23f, 14f, TextAlignmentOptions.Left);
+            newSlot.slotText = MakeText(slotTransform, "Name", "", 9f, 0f, 185f, 23f, 14f, TextAlignmentOptions.Left);
+            // what the spell costs, spelled out ("20 mana") so it reads clearly
+            newSlot.costIcon = MakeImage(slotTransform, "Cost Crystal", "HudMana", 196f, 4f, 15f, 15f);
+            newSlot.costText = MakeText(slotTransform, "Cost", "", 213f, 0f, 86f, 23f, 13f, TextAlignmentOptions.Left);
             newSlot.lockIcon = MakeImage(slotTransform, "Lock", "HudLock", 302f, 4f, 15f, 15f);
             spellSlots.Add(newSlot);
         }
@@ -415,7 +415,7 @@ public class PlayerHud : MonoBehaviour
             oneSlot.lockIcon.enabled = !slotUnlocked;
             // the cost, in red while there is not enough mana for it
             float spellCost = manaSource != null ? manaSource.CostOf(playerSpells.GetSpellName(slotNumber)) : 0f;
-            oneSlot.costText.text = spellCost > 0f ? Mathf.RoundToInt(spellCost).ToString() : "";
+            oneSlot.costText.text = spellCost > 0f ? Mathf.RoundToInt(spellCost) + " mana" : "";
             oneSlot.costIcon.enabled = spellCost > 0f;
             bool canAfford = manaSource == null || manaSource.Mana >= spellCost;
             oneSlot.costText.color = canAfford ? new Color(0.7f, 0.85f, 1f) : new Color(1f, 0.4f, 0.4f);

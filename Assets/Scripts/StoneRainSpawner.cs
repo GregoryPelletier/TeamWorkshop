@@ -35,6 +35,10 @@ public class StoneRainSpawner : MonoBehaviour
             playerHealth = playerMovement.GetComponent<Health>();
         }
         mainCamera = Camera.main;
+        // how often stones come and how much they hurt are set in Game Limits (Level 3 Stone Rain)
+        GameLimits gameLimits = GameLimits.Current;
+        shortestGap = gameLimits.stoneRainShortestGap;
+        longestGap = Mathf.Max(gameLimits.stoneRainShortestGap, gameLimits.stoneRainLongestGap);
         nextStoneTime = Time.time + 2f;
     }
 
@@ -69,6 +73,10 @@ public class StoneRainSpawner : MonoBehaviour
         EnemyProjectile chosenStone = Random.value < 0.5f ? smallStone : mediumStone;
         float sideDirection = Random.value < 0.5f ? -1f : 1f;
         float fromX = playerTransform.position.x + sideDirection;
-        EnemyProjectile.ThrowFromScreenEdge(chosenStone, fromX, playerHealth, 0f, 0f);
+        EnemyProjectile thrownStone = EnemyProjectile.ThrowFromScreenEdge(chosenStone, fromX, playerHealth, 0f, 0f);
+        if (thrownStone != null)
+        {
+            thrownStone.damage = GameLimits.Current.stoneRainDamage;
+        }
     }
 }
