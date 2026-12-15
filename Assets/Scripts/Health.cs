@@ -514,11 +514,16 @@ public class Health : MonoBehaviour
     {
         Bounds worldBounds = new Bounds(transform.position, Vector3.zero);
         bool foundRenderer = false;
+        bool isModel = false;
         foreach (Renderer partRenderer in GetComponentsInChildren<Renderer>())
         {
             if (partRenderer is ParticleSystemRenderer)
             {
                 continue;
+            }
+            if (partRenderer is MeshRenderer || partRenderer is SkinnedMeshRenderer)
+            {
+                isModel = true;
             }
             if (!foundRenderer)
             {
@@ -553,7 +558,14 @@ public class Health : MonoBehaviour
         BoxCollider2D hitBox = boxObject.AddComponent<BoxCollider2D>();
         hitBox.isTrigger = true;   // the player walks through enemies instead of standing on their heads
         Vector3 worldScale = boxObject.transform.lossyScale;
-        float boxWidth = Mathf.Max(0.15f, worldBounds.size.x * shrinkWidth);
+        float shownWidth = worldBounds.size.x;
+        if (isModel && foundRenderer && !(hitBoxSize.x > 0f && hitBoxSize.y > 0f))
+        {
+            // a 3D model's width depends on which way it is turned when the level starts (side on is thin,
+            // facing the camera is wide), so use the middle of the two: every enemy of a kind gets the same hit box
+            shownWidth = (worldBounds.size.x + worldBounds.size.z) / 2f;
+        }
+        float boxWidth = Mathf.Max(0.3f, shownWidth * shrinkWidth);
         float boxHeight = Mathf.Max(0.15f, worldBounds.size.y * shrinkHeight);
         hitBox.size = new Vector2(boxWidth / Mathf.Abs(worldScale.x), boxHeight / Mathf.Abs(worldScale.y));
 

@@ -39,6 +39,7 @@ public class ChaseAI : MonoBehaviour
     public float bobAmount = 0.12f;
 
     public static List<ChaseAI> Active = new List<ChaseAI>();
+    bool isRegularEnemy;
     public bool IsChasing { get; private set; }
     public Health Target { get; private set; }
     public Vector3 HomePosition
@@ -152,6 +153,13 @@ public class ChaseAI : MonoBehaviour
         {
             IsChasing = false;
             ReturnHome();
+            return;
+        }
+        if (!IsChasing && isRegularEnemy && TooManyChasing())
+        {
+            // enough enemies are after the mage already: this one waits, watching, until one is beaten
+            SetMoving(false);
+            Face(sideDistance > 0f);
             return;
         }
         IsChasing = true;
@@ -390,5 +398,50 @@ public class ChaseAI : MonoBehaviour
         myLooks = GetComponent<CharacterLooks>();
         homePosition = transform.position;
         bobOffset = Random.Range(0f, 6.28f);
+        CalmDown();
+    }
+
+    // Regular enemies (not bosses) use the Game Limits enemy numbers: slower, notice the mage later,
+    // and rest longer between swings and throws, so a new player has time to fight back.
+    void CalmDown()
+    {
+        string lowerName = name.ToLower();
+        isRegularEnemy = myHealth != null && myHealth.team == Team.Enemy && !lowerName.Contains("boss")
+            && GetComponent<DragonBoss>() == null && GetComponent<LivingDecoration>() == null;
+        if (!isRegularEnemy)
+        {
+            return;
+        }
+        GameLimits gameLimits = GameLimits.Current;
+        moveSpeed = Mathf.Min(moveSpeed * gameLimits.enemySpeedScale, gameLimits.enemyTopSpeed);
+        noticeRange = noticeRange * gameLimits.enemyNoticeScale;
+        if (meleeAttack != null)
+        {
+            meleeAttack.cooldown = meleeAttack.cooldown * gameLimits.enemyAttackRestScale;
+        }
+        EnemyThrower myThrower = GetComponent<EnemyThrower>();
+        if (myThrower != null)
+        {
+            myThrower.throwEvery = myThrower.throwEvery * gameLimits.enemyAttackRestScale;
+        }
+    }
+
+    // True when enough regular enemies are already chasing the mage (Game Limits: enemies chasing at once).
+    static bool TooManyChasing()
+    {
+        int chasingLimit = GameLimits.Current.enemiesChasingAtOnce;
+        if (chasingLimit <= 0)
+        {
+            return false;
+        }
+        int chasingCount = 0;
+        foreach (ChaseAI oneChaser in Active)
+        {
+            if (oneChaser.isRegularEnemy && oneChaser.IsChasing && oneChaser.myHealth != null && !oneChaser.myHealth.IsDefeated)
+            {
+                chasingCount++;
+            }
+        }
+        return chasingCount >= chasingLimit;
     }
 }
