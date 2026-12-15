@@ -139,6 +139,14 @@ public class MeleeAttack : MonoBehaviour
             float facingDirection = FacingDirection();
             Vector2 hitCenter = new Vector2(myBox.center.x + facingDirection * (myBox.extents.x + reach / 2f), myBox.center.y);
             Vector2 hitSize = new Vector2(reach, myBox.size.y);
+            if (myTeam == Team.Player)
+            {
+                // the mage's swing starts at the middle of the body, so an enemy pressed right up against
+                // (or half inside) the mage still gets hit, and it is a little taller than the mage
+                float swingLength = myBox.extents.x + reach;
+                hitCenter = new Vector2(myBox.center.x + facingDirection * swingLength / 2f, myBox.center.y);
+                hitSize = new Vector2(swingLength, myBox.size.y * 1.2f);
+            }
             if (attackLow)
             {
                 // a low sweep: from just below the feet to a little above them, reaching a bit further

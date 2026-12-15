@@ -17,6 +17,7 @@ MonoBehaviour:
   manaRefillPerSecond: 1
   shieldManaCost: 1
   shieldSeconds: 5
+  playerStaffReach: 0.6
   fireballCost: 20
   thunderstormCost: 20
   frostShatterCost: 20
@@ -45,3 +46,14 @@ MonoBehaviour:
   miniBossGuardBreakHits: 4
   bossCounterChance: 0.5
   miniBossCounterChance: 0.45
+  enemySpeedScale: 0.8
+  enemyTopSpeed: 2
+  enemyNoticeScale: 0.75
+  enemyAttackRestScale: 1.6
+  enemySpecialMoveRestScale: 1.6
+  enemyStepBackChance: 0.1
+  enemiesChasingAtOnce: 2
+  enemyMinimumGap: 5
+  stoneRainShortestGap: 2.5
+  stoneRainLongestGap: 4.5
+  stoneRainDamage: 2

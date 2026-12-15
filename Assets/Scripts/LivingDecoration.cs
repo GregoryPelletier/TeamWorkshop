@@ -93,6 +93,12 @@ public class LivingDecoration : MonoBehaviour
             restFlip = myRenderer.flipX;
         }
         myHealth.WasHurt += WhenHurt;
+        // the same calmer Game Limits numbers as the regular enemies
+        GameLimits gameLimits = GameLimits.Current;
+        moveSpeed = moveSpeed * gameLimits.enemySpeedScale;
+        wakeRange = wakeRange * gameLimits.enemyNoticeScale;
+        attackEvery = attackEvery * gameLimits.enemyAttackRestScale;
+        throwEvery = throwEvery * gameLimits.enemyAttackRestScale;
     }
 
     void Start()
