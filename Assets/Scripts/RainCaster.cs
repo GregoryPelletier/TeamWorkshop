@@ -261,7 +261,10 @@ public class RainCloud : MonoBehaviour
     {
         foreach (Health oneTarget in TargetsBelow())
         {
-            oneTarget.TakeDamage(myCaster.damage, DamageType.Water, casterTeam);
+            if (!PlayerHits.HitListedEnemy(oneTarget, PlayerAttack.ThunderstormRain, DamageType.Water, casterTeam, 1f))
+            {
+                oneTarget.TakeDamage(myCaster.damage, DamageType.Water, casterTeam);
+            }
         }
     }
 
@@ -284,7 +287,10 @@ public class RainCloud : MonoBehaviour
             Bounds targetBox = struckTarget.BodyBounds();
             strikeX = targetBox.center.x;
             strikeBottom = targetBox.center.y;
-            struckTarget.TakeDamage(myCaster.lightningDamage, DamageType.Physical, casterTeam);
+            if (!PlayerHits.HitListedEnemy(struckTarget, PlayerAttack.LightningBolt, DamageType.Physical, casterTeam, 1f))
+            {
+                struckTarget.TakeDamage(myCaster.lightningDamage, DamageType.Physical, casterTeam);
+            }
         }
         DrawBolt(strikeX, strikeBottom);
         if (myCaster != null)

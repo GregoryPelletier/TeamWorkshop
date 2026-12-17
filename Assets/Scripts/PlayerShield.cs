@@ -10,9 +10,9 @@ using UnityEngine.InputSystem;
 public class PlayerShield : MonoBehaviour
 {
     [Tooltip("Longest time the shield can stay up in one go.")]
-    public float holdSeconds = 5f;
+    public float holdSeconds = 7f;
     [Tooltip("Mana it takes to raise the shield.")]
-    public float manaCost = 1f;
+    public float manaCost = 5f;
     [Tooltip("Seconds the shield keeps blocking after you let go of the key, while the bubble fades out.")]
     public float fadeSeconds = 2.5f;
     [Tooltip("Seconds the shield needs to recover after it has faded away.")]
@@ -91,7 +91,15 @@ public class PlayerShield : MonoBehaviour
 
     bool ShieldKeyHeld()
     {
-        bool keyHeld = Keyboard.current != null && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
+        bool keyHeld = false;
+        if (Keyboard.current != null)
+        {
+            bool shiftHeld = Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed;
+            bool ctrlHeld = Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed;
+            bool altHeld = Keyboard.current.leftAltKey.isPressed || Keyboard.current.rightAltKey.isPressed;
+            // Shift with Ctrl or Alt is a shortcut (like Ctrl+Alt+Shift+Q for the Manager menu), not the shield
+            keyHeld = shiftHeld && !ctrlHeld && !altHeld;
+        }
         bool padHeld = Gamepad.current != null && Gamepad.current.leftShoulder.isPressed;
         return keyHeld || padHeld;
     }

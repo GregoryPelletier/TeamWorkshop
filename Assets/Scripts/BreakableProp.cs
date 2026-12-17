@@ -32,7 +32,7 @@ public class BreakableProp : MonoBehaviour
     {
         Vector3 propMiddle = propPicture != null ? propPicture.bounds.center : transform.position;
         PowerPickup jarCrystal = PowerPickup.Drop(PowerPickup.PickupKind.Mana, propMiddle);
-        jarCrystal.mostMana = GameLimits.Current.jarCrystalMostMana;   // half of what is missing, up to the limit in Game Limits
+        jarCrystal.mostMana = ManaPickupSettings.Current.jarCrystalMostMana;   // half of what is missing, up to the limit in Mana Pickup Settings
         if (propPicture != null)
         {
             for (int pieceNumber = 0; pieceNumber < pieceCount; pieceNumber++)

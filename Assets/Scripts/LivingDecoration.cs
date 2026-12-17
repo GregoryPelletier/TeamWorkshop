@@ -31,6 +31,8 @@ public class LivingDecoration : MonoBehaviour
     [Tooltip("Gap between the two bodies at which it stops and attacks.")]
     public float attackRange = 0.3f;
     public int hitDamage = 1;
+    [Tooltip("Set from Enemy Settings when the level loads: health one thrown book takes from the mage. -1 = the book's own damage.")]
+    [HideInInspector] public int thrownDamage = -1;
     [Tooltip("Seconds between attacks.")]
     public float attackEvery = 1.6f;
     [Tooltip("How high it hops while it moves (0 for a statue that walks).")]
@@ -93,12 +95,12 @@ public class LivingDecoration : MonoBehaviour
             restFlip = myRenderer.flipX;
         }
         myHealth.WasHurt += WhenHurt;
-        // the same calmer Game Limits numbers as the regular enemies
-        GameLimits gameLimits = GameLimits.Current;
-        moveSpeed = moveSpeed * gameLimits.enemySpeedScale;
-        wakeRange = wakeRange * gameLimits.enemyNoticeScale;
-        attackEvery = attackEvery * gameLimits.enemyAttackRestScale;
-        throwEvery = throwEvery * gameLimits.enemyAttackRestScale;
+        // the same calmer Enemy Behavior numbers as the regular enemies
+        EnemyBehavior enemyBehavior = EnemyBehavior.Current;
+        moveSpeed = moveSpeed * enemyBehavior.enemySpeedScale;
+        wakeRange = wakeRange * enemyBehavior.enemyNoticeScale;
+        attackEvery = attackEvery * enemyBehavior.enemyAttackRestScale;
+        throwEvery = throwEvery * enemyBehavior.enemyAttackRestScale;
     }
 
     void Start()
@@ -250,6 +252,10 @@ public class LivingDecoration : MonoBehaviour
                 EnemyProjectile.DrawInFront(thrownBook.GetComponent<SpriteRenderer>());   // seen in front of the shelf
                 thrownBook.flySpeed = throwSpeed;
                 thrownBook.arcGravity = 0f;   // straight at the mage, no lob
+                if (thrownDamage >= 0)
+                {
+                    thrownBook.damage = thrownDamage;   // set from Enemy Settings
+                }
                 thrownBook.WaitThenFlyAt(targetPlayer, 0f);
             }
         }
@@ -269,12 +275,12 @@ public class LivingDecoration : MonoBehaviour
         GoHome();
     }
 
-    // set in Assets/Resources/Settings/Game Limits
+    // set in Assets/Resources/Settings/Mana Pickup Settings
     static float ManaWhenBeaten
     {
         get
         {
-            return GameLimits.Current.furnitureMana;
+            return ManaPickupSettings.Current.furnitureMana;
         }
     }
 

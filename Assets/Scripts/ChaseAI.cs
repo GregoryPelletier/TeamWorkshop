@@ -401,7 +401,7 @@ public class ChaseAI : MonoBehaviour
         CalmDown();
     }
 
-    // Regular enemies (not bosses) use the Game Limits enemy numbers: slower, notice the mage later,
+    // Regular enemies (not bosses) use the Enemy Behavior numbers: slower, notice the mage later,
     // and rest longer between swings and throws, so a new player has time to fight back.
     void CalmDown()
     {
@@ -412,24 +412,24 @@ public class ChaseAI : MonoBehaviour
         {
             return;
         }
-        GameLimits gameLimits = GameLimits.Current;
-        moveSpeed = Mathf.Min(moveSpeed * gameLimits.enemySpeedScale, gameLimits.enemyTopSpeed);
-        noticeRange = noticeRange * gameLimits.enemyNoticeScale;
+        EnemyBehavior enemyBehavior = EnemyBehavior.Current;
+        moveSpeed = Mathf.Min(moveSpeed * enemyBehavior.enemySpeedScale, enemyBehavior.enemyTopSpeed);
+        noticeRange = noticeRange * enemyBehavior.enemyNoticeScale;
         if (meleeAttack != null)
         {
-            meleeAttack.cooldown = meleeAttack.cooldown * gameLimits.enemyAttackRestScale;
+            meleeAttack.cooldown = meleeAttack.cooldown * enemyBehavior.enemyAttackRestScale;
         }
         EnemyThrower myThrower = GetComponent<EnemyThrower>();
         if (myThrower != null)
         {
-            myThrower.throwEvery = myThrower.throwEvery * gameLimits.enemyAttackRestScale;
+            myThrower.throwEvery = myThrower.throwEvery * enemyBehavior.enemyAttackRestScale;
         }
     }
 
-    // True when enough regular enemies are already chasing the mage (Game Limits: enemies chasing at once).
+    // True when enough regular enemies are already chasing the mage (Enemy Behavior: enemies chasing at once).
     static bool TooManyChasing()
     {
-        int chasingLimit = GameLimits.Current.enemiesChasingAtOnce;
+        int chasingLimit = EnemyBehavior.Current.enemiesChasingAtOnce;
         if (chasingLimit <= 0)
         {
             return false;

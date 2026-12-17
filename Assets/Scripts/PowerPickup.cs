@@ -45,11 +45,11 @@ public class PowerPickup : MonoBehaviour
         return newPickup;
     }
 
-    // The most mana a crystal from a beaten enemy gives in this level (see Game Limits).
+    // The most mana a crystal from a beaten enemy gives in this level (see Mana Pickup Settings).
     public static float KillManaLimit()
     {
         string levelName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-        return GameLimits.Current.EnemyCrystalMost(levelName);   // set in Assets/Resources/Settings/Game Limits
+        return ManaPickupSettings.Current.EnemyCrystalMost(levelName);   // set in Assets/Resources/Settings/Mana Pickup Settings
     }
 
     // Called by Health when an enemy is beaten: every beaten enemy drops a mana crystal.

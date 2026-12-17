@@ -347,6 +347,7 @@ public class DragonBoss : MonoBehaviour
         float sweepAngle = Mathf.Lerp(breathStartAngle, -breathStartAngle, breathShare);
         Vector2 aimDirection = Quaternion.Euler(0f, 0f, sweepAngle) * toPlayer.normalized;
         EnemyProjectile oneFlame = Instantiate(breathFlame, fireStart, Quaternion.identity);
+        oneFlame.damage = BossSettings.Current.dragonBreathDamage;   // set in Boss Settings
         oneFlame.Launch(aimDirection);
     }
 
@@ -361,6 +362,7 @@ public class DragonBoss : MonoBehaviour
         for (int ballIndex = -1; ballIndex <= 1; ballIndex++)
         {
             EnemyProjectile oneBall = EnemyProjectile.ThrowFromScreenEdge(bigFireball, transform.position.x, targetPlayer, 0f, ballIndex * 12f);
+            oneBall.damage = BossSettings.Current.dragonFireballDamage;   // set in Boss Settings
             oneBall.transform.position += Vector3.up * (ballIndex * 0.45f);
         }
     }
@@ -387,7 +389,11 @@ public class DragonBoss : MonoBehaviour
             nextFlameTime = Time.time + fireRainEvery;
             float dropX = playerTransform.position.x + Random.Range(-fieldHalfWidth * 0.5f, fieldHalfWidth * 0.5f);
             // the fire appears at the top of the screen, waits a second, then falls
-            EnemyProjectile.DropFromScreenTop(fallingFire, dropX);
+            EnemyProjectile fallingFlame = EnemyProjectile.DropFromScreenTop(fallingFire, dropX);
+            if (fallingFlame != null)
+            {
+                fallingFlame.damage = BossSettings.Current.dragonFallingFireDamage;   // set in Boss Settings
+            }
             PlayBossSound(fireRainClip, 0.9f, 1.1f);
         }
         if (flightLeft <= 0f)

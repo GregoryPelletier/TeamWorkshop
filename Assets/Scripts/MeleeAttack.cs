@@ -161,7 +161,11 @@ public class MeleeAttack : MonoBehaviour
                 Health touchedHealth = touchedCollider.GetComponentInParent<Health>();
                 if (touchedHealth != null && touchedHealth != myHealth && alreadyHit.Add(touchedHealth))
                 {
-                    touchedHealth.TakeDamage(damage, damageType, myTeam);
+                    // an enemy on Enemy Settings takes its own staff damage, anything else takes this attack's damage
+                    if (!PlayerHits.HitListedEnemy(touchedHealth, PlayerAttack.Staff, damageType, myTeam, 1f))
+                    {
+                        touchedHealth.TakeDamage(damage, damageType, myTeam);
+                    }
                     landedHit = true;
                 }
             }

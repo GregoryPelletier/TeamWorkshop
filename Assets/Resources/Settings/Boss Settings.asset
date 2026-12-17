@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f3f426cc8914d75b5f8063371748e10, type: 3}
+  m_Name: Boss Settings
+  m_EditorClassIdentifier: Assembly-CSharp::BossSettings
+  bosses:
+  - enemyName: Skeleton Mini Boss
+    foundIn: Level 1
+    health: 15
+    hitDamageToMage: 2
+    throwDamageToMage: 2
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: Skeleton BOSS
+    foundIn: Level 1, Castle
+    health: 40
+    hitDamageToMage: 3
+    throwDamageToMage: 3
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: FireImp Mini Boss
+    foundIn: Level 2
+    health: 15
+    hitDamageToMage: 2
+    throwDamageToMage: 1
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: FireImp BOSS
+    foundIn: Level 2, Castle
+    health: 45
+    hitDamageToMage: 3
+    throwDamageToMage: 1
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: StoneGolem Mini Boss
+    foundIn: Level 3
+    health: 18
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: StoneGolem BOSS
+    foundIn: Level 3, Castle
+    health: 50
+    hitDamageToMage: 2
+    throwDamageToMage: 1
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: Dragon
+    foundIn: Castle (final boss, its fire attacks are below)
+    health: 160
+    hitDamageToMage: 0
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 1
+    thunderstormRainDamage: 3
+    lightningBoltDamage: 2
+    frostShatterDamage: 3
+  healthRewardPerBoss: 5
+  bossDodgeChance: 0.45
+  miniBossDodgeChance: 0.4
+  dragonWingBlockChance: 0.25
+  bossGuardBreakHits: 5
+  miniBossGuardBreakHits: 4
+  bossCounterChance: 0.5
+  miniBossCounterChance: 0.45
+  dragonBreathDamage: 2
+  dragonFireballDamage: 1
+  dragonFallingFireDamage: 2

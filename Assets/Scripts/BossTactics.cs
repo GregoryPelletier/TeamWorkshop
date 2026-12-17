@@ -145,23 +145,23 @@ public class BossTactics : MonoBehaviour
             dodgeChance = 0.25f;
             dodgeCooldown = 2.2f;
         }
-        // the numbers set in Assets/Resources/Settings/Game Limits
-        GameLimits gameLimits = GameLimits.Current;
+        // the numbers set in Assets/Resources/Settings/Boss Settings
+        BossSettings bossSettings = BossSettings.Current;
         if (isDragon)
         {
-            dodgeChance = gameLimits.dragonWingBlockChance;
+            dodgeChance = bossSettings.dragonWingBlockChance;
         }
         else if (isMiniBoss)
         {
-            dodgeChance = gameLimits.miniBossDodgeChance;
-            guardBreakHits = gameLimits.miniBossGuardBreakHits;
-            counterChance = gameLimits.miniBossCounterChance;
+            dodgeChance = bossSettings.miniBossDodgeChance;
+            guardBreakHits = bossSettings.miniBossGuardBreakHits;
+            counterChance = bossSettings.miniBossCounterChance;
         }
         else
         {
-            dodgeChance = gameLimits.bossDodgeChance;
-            guardBreakHits = gameLimits.bossGuardBreakHits;
-            counterChance = gameLimits.bossCounterChance;
+            dodgeChance = bossSettings.bossDodgeChance;
+            guardBreakHits = bossSettings.bossGuardBreakHits;
+            counterChance = bossSettings.bossCounterChance;
         }
         nextMoveTime = Time.time + 1.5f;
     }
@@ -697,9 +697,9 @@ public class BossTactics : MonoBehaviour
             }
             float throwSpeed = myThrower.throwSpeed > 0f ? myThrower.throwSpeed : 0f;
             float fromX = transform.position.x;
-            EnemyProjectile.ThrowFromScreenEdge(myThrower.projectile, fromX, targetHealth, throwSpeed, -12f);
-            EnemyProjectile.ThrowFromScreenEdge(myThrower.projectile, fromX, targetHealth, throwSpeed, 0f);
-            EnemyProjectile.ThrowFromScreenEdge(myThrower.projectile, fromX, targetHealth, throwSpeed, 12f);
+            myThrower.SetDamageOn(EnemyProjectile.ThrowFromScreenEdge(myThrower.projectile, fromX, targetHealth, throwSpeed, -12f));
+            myThrower.SetDamageOn(EnemyProjectile.ThrowFromScreenEdge(myThrower.projectile, fromX, targetHealth, throwSpeed, 0f));
+            myThrower.SetDamageOn(EnemyProjectile.ThrowFromScreenEdge(myThrower.projectile, fromX, targetHealth, throwSpeed, 12f));
             PlayerMana.PlaySound("ThrowWhoosh", 0.6f);
             yield return new WaitForSeconds(0.5f);
         }

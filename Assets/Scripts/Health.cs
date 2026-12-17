@@ -252,6 +252,11 @@ public class Health : MonoBehaviour
         {
             return false;
         }
+        if (team == Team.Player && playerInvincible)
+        {
+            // invincible (Manager menu): the player takes no damage at all
+            return false;
+        }
         if (lockedWithKey)
         {
             Blocked();

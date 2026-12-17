@@ -4,16 +4,16 @@ using UnityEngine.SceneManagement;
 
 // Three special golden mana jars stand near every boss (the boss of each level, the returning bosses
 // in the castle, and the dragon). Break one with the staff or a spell and out comes a mana crystal
-// worth 75 mana (the numbers are in Game Limits). They glow gold and sparkle so they are easy to spot. The jars are placed on the side the mage
+// worth 75 mana (the numbers are in Mana Pickup Settings). They glow gold and sparkle so they are easy to spot. The jars are placed on the side the mage
 // comes from, on solid ground, never inside a cage or a stump. It makes itself (nothing is added by hand).
 public class BossManaJars : MonoBehaviour
 {
-    // set in Assets/Resources/Settings/Game Limits
+    // set in Assets/Resources/Settings/Mana Pickup Settings
     static int JarsPerBoss
     {
         get
         {
-            return GameLimits.Current.goldenJarsPerBoss;
+            return ManaPickupSettings.Current.goldenJarsPerBoss;
         }
     }
 
@@ -225,15 +225,15 @@ public class BossManaJars : MonoBehaviour
     }
 }
 
-// A golden jar that drops one mana crystal worth 75 (set in Game Limits) when it is broken.
+// A golden jar that drops one mana crystal worth 75 (set in Mana Pickup Settings) when it is broken.
 public class SpecialManaJar : MonoBehaviour
 {
-    // set in Assets/Resources/Settings/Game Limits
+    // set in Assets/Resources/Settings/Mana Pickup Settings
     static int CrystalCount
     {
         get
         {
-            return GameLimits.Current.crystalsPerGoldenJar;
+            return ManaPickupSettings.Current.crystalsPerGoldenJar;
         }
     }
 
@@ -241,7 +241,7 @@ public class SpecialManaJar : MonoBehaviour
     {
         get
         {
-            return GameLimits.Current.manaPerGoldenCrystal;
+            return ManaPickupSettings.Current.manaPerGoldenCrystal;
         }
     }
 

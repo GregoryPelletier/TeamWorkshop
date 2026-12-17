@@ -1,0 +1,275 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99c7ae60cddd4ee3aca8972f6a2c3b1f, type: 3}
+  m_Name: Enemy Settings
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySettings
+  enemies:
+  - enemyName: 'Shield Skeleton'
+    foundIn: 'Level 1, Castle'
+    health: 6
+    hitDamageToMage: 1
+    throwDamageToMage: 2
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Sword Skeleton'
+    foundIn: 'Level 1'
+    health: 8
+    hitDamageToMage: 2
+    throwDamageToMage: 2
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Biting Plant'
+    foundIn: 'Level 1'
+    health: 3
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Fairy'
+    foundIn: 'Level 1'
+    health: 3
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Will o'' Wisp'
+    foundIn: 'Level 1'
+    health: 3
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Wolf'
+    foundIn: 'Level 1'
+    health: 5
+    hitDamageToMage: 2
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'FireImp Minion'
+    foundIn: 'Level 2, Castle'
+    health: 6
+    hitDamageToMage: 1
+    throwDamageToMage: 1
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Cinder Gargoyle'
+    foundIn: 'Level 2'
+    health: 5
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Demon Warrior'
+    foundIn: 'Level 2'
+    health: 8
+    hitDamageToMage: 2
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Fire Bat'
+    foundIn: 'Level 2'
+    health: 2
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Magma Cube'
+    foundIn: 'Level 2'
+    health: 4
+    hitDamageToMage: 2
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'StoneGolem Minion'
+    foundIn: 'Level 3, Castle'
+    health: 8
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Cave Rat'
+    foundIn: 'Level 3'
+    health: 3
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Crystal Wisp'
+    foundIn: 'Level 3'
+    health: 5
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Rock Crow'
+    foundIn: 'Level 3'
+    health: 3
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Stone Hound'
+    foundIn: 'Level 3'
+    health: 6
+    hitDamageToMage: 2
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Thorn Snapper'
+    foundIn: 'Level 3'
+    health: 4
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Root Snapper'
+    foundIn: 'Level 3'
+    health: 8
+    hitDamageToMage: 2
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Castle Wraith'
+    foundIn: 'Castle'
+    health: 3
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Haunted Knight'
+    foundIn: 'Castle'
+    health: 8
+    hitDamageToMage: 2
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Castle Chair'
+    foundIn: 'Castle (living furniture)'
+    health: 3
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Banquet Table'
+    foundIn: 'Castle (living furniture)'
+    health: 4
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Reading Table'
+    foundIn: 'Castle (living furniture)'
+    health: 4
+    hitDamageToMage: 1
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Bookshelf'
+    foundIn: 'Castle (living furniture, throws books)'
+    health: 5
+    hitDamageToMage: 1
+    throwDamageToMage: 1
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Silver Statue'
+    foundIn: 'Castle (living statue)'
+    health: 6
+    hitDamageToMage: 2
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5
+  - enemyName: 'Throne'
+    foundIn: 'Castle (living furniture)'
+    health: 6
+    hitDamageToMage: 2
+    throwDamageToMage: 0
+    staffDamage: 1
+    fireballDamage: 2
+    thunderstormRainDamage: 1
+    lightningBoltDamage: 1
+    frostShatterDamage: 0.5

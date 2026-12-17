@@ -21,6 +21,16 @@ public class BossKey : MonoBehaviour
     // true once the player has picked up this level's key (it resets when a level loads)
     public static bool HasKey { get; private set; }
 
+    // Manager menu (Go To Boss): gives the player the cage key and hides the key in the level.
+    public static void GiveKeyForTesting()
+    {
+        HasKey = true;
+        foreach (BossKey oneKey in FindObjectsByType<BossKey>(FindObjectsSortMode.None))
+        {
+            oneKey.gameObject.SetActive(false);
+        }
+    }
+
     SpriteRenderer keyRenderer;
     Vector3 homeSpot;
     Health playerHealth;

@@ -38,8 +38,8 @@ public class PlayerMana : MonoBehaviour
 
     void Awake()
     {
-        maxMana = GameLimits.Current.playerMaxMana;   // set in Assets/Resources/Settings/Game Limits
-        refillPerSecond = GameLimits.Current.manaRefillPerSecond;
+        maxMana = PlayerSettings.Current.playerMaxMana;   // set in Assets/Resources/Settings/Player Settings
+        refillPerSecond = PlayerSettings.Current.manaRefillPerSecond;
         Mana = maxMana;
         if (carriedMana >= 0f)
         {
