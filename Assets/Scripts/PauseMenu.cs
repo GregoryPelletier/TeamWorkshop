@@ -680,6 +680,8 @@ public class PauseMenu : MonoBehaviour
         SetPaused(false);
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
+#elif UNITY_WEBGL
+        LoadingScreen.LoadScene("TitleScreen");
 #else
         Application.Quit();
 #endif
@@ -687,7 +689,7 @@ public class PauseMenu : MonoBehaviour
 
     // ---------------- How to Play ----------------
 
-    static readonly string[] howToTitles =
+    static readonly string[] howToTitles =                                                                                                                                                                                                                                                          
     {
         "The Goal",
         "Controls",
@@ -1509,7 +1511,12 @@ public class PauseMenu : MonoBehaviour
         {
             DrawFocusOutline(quitRect);
         }
-        if (GUI.Button(quitRect, "Quit Game", buttonStyle))
+#if UNITY_WEBGL && !UNITY_EDITOR
+        string quitLabel = "Title Screen";
+#else
+        string quitLabel = "Quit Game";
+#endif
+        if (GUI.Button(quitRect, quitLabel, buttonStyle))
         {
             ActivatePauseItem(4);
         }

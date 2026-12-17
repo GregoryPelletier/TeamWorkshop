@@ -11,16 +11,16 @@ public class ControlsGuide : MonoBehaviour
 
     static readonly string[] controlLines =
     {
-        "Move: A / D or Left Stick",
-        "Jump: Space or A",
-        "Kneel: hold S, or tap C",
-        "Staff: Left Click, V, or X",
-        "Cast spell: Right Click, B, or RT",
-        "Pick spell: 1-4, Scroll, or RB",
+        "Move: A / D (Left Stick on Xbox gamepad)",
+        "Jump: Space (A on Xbox gamepad)",
+        "Kneel: hold S (Left Stick on Xbox gamepad)",
+        "Staff: Left Click, V, (X on Xbox gamepad)",
+        "Cast spell: Right Click, B, (RT on Xbox gamepad)",
+        "Pick spell: 1-4, Scroll, (RB on Xbox gamepad)",
         "Quick cast: B  N  M  ,",
-        "Shield: hold Shift or LB",
+        "Shield: hold Shift (LB on Xbox gamepad)",
         "   (walk slowly while it is up)",
-        "Unstuck: U      Menu: Esc / Start",
+        "Unstuck: U      Menu: Esc (Start on Xbox gamepad)",
         "Hide or show this card: H"
     };
 
@@ -108,11 +108,26 @@ public class ControlsGuide : MonoBehaviour
         }
         // fades in, and fades out over the last second
         float cardAlpha = Mathf.Min(Mathf.Clamp01((Time.unscaledTime - showStartTime) / 0.4f), Mathf.Clamp01(hideTime - Time.unscaledTime));
-        int lineSize = ScreenText.SizeFor(0.022f);
+
+        int lineSize = ScreenText.SizeFor(0.019f);   // slightly smaller so long lines fit cleanly
         float lineHeight = lineSize * 1.45f;
-        float cardWidth = Screen.width * 0.27f;
-        float padding = Screen.width * 0.01f;
-        float cardHeight = lineHeight * (controlLines.Length + 1.4f) + padding * 2f;
+        float padding = Screen.width * 0.012f;
+
+        // Measure the widest line so the box always fits the text without clipping
+        GUIStyle measureStyle = new GUIStyle(GUI.skin.label);
+        measureStyle.fontSize = lineSize;
+        float maxLineWidth = Screen.width * 0.28f;
+        for (int i = 0; i < controlLines.Length; i++)
+        {
+            float lineWidth = measureStyle.CalcSize(new GUIContent(controlLines[i])).x;
+            if (lineWidth > maxLineWidth)
+            {
+                maxLineWidth = lineWidth;
+            }
+        }
+
+        float cardWidth = maxLineWidth + padding * 2.5f;
+        float cardHeight = lineHeight * (controlLines.Length + 1.5f) + padding * 2f;
         float cardLeft = Screen.width - cardWidth - Screen.width * 0.015f;
         float cardTop = (Screen.height - cardHeight) * 0.5f;
 
