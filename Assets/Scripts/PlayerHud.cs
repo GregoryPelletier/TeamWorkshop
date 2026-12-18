@@ -47,6 +47,12 @@ public class PlayerHud : MonoBehaviour
     float healthChange;
     float healthChangeTime = -100f;
     RectTransform heartIcon;
+    Image shieldIcon;
+    TextMeshProUGUI shieldText;
+    PlayerShield playerShield;
+    Image orbIcon;
+    TextMeshProUGUI orbText;
+    LightOrb playerOrb;
     Image portraitPicture;
     readonly List<SpellSlot> spellSlots = new List<SpellSlot>();
     float trailShare = 1f;
@@ -110,6 +116,7 @@ public class PlayerHud : MonoBehaviour
         }
         playerHealth = playerMovement.GetComponent<Health>();
         playerSpells = playerMovement.GetComponent<SpellTracker>();
+        playerShield = playerMovement.GetComponent<PlayerShield>();
         manaSource = PlayerMana.For(playerMovement.gameObject);
         if (hudCanvas == null)
         {
@@ -157,8 +164,14 @@ public class PlayerHud : MonoBehaviour
         portraitPicture = MakeImage(roundShape.rectTransform, "Mage Face", "MagePortrait", 0f, 0f, 128f, 128f);
         portraitPicture.preserveAspect = true;
         MakeImage(hudBox, "Portrait Ring", "HudPortraitRing", 56f, 44f, 144f, 144f);
-        TextMeshProUGUI escText = MakeText(hudBox, "Esc Hint", "<color=#FFD36A>Esc</color>  Menu", 52f, 194f, 152f, 26f, 17f, TextAlignmentOptions.Center);
+        TextMeshProUGUI escText = MakeText(hudBox, "Esc Hint", "<color=#FFD36A>Esc</color>  Menu", 52f, 186f, 152f, 24f, 16f, TextAlignmentOptions.Center);
         escText.color = new Color(1f, 1f, 1f, 0.85f);
+
+        // the mana shield and the Light Orb under the portrait: their keys and what they cost
+        shieldIcon = MakeImage(hudBox, "Shield Icon", "HudShield", 50f, 207f, 24f, 24f);
+        shieldText = MakeText(hudBox, "Shield Hint", "", 75f, 206f, 72f, 26f, 14f, TextAlignmentOptions.Left);
+        orbIcon = MakeImage(hudBox, "Orb Icon", "HudLightOrb", 144f, 207f, 24f, 24f);
+        orbText = MakeText(hudBox, "Orb Hint", "", 169f, 206f, 46f, 26f, 14f, TextAlignmentOptions.Left);
 
         // health: a heart, the bar and the numbers
         heartIcon = MakeImage(hudBox, "Heart", "HudHeart", 216f, 52f, 30f, 30f).rectTransform;
@@ -284,7 +297,75 @@ public class PlayerHud : MonoBehaviour
         }
         ShowHealth();
         ShowMana();
+        ShowShield();
+        ShowOrb();
         ShowSpells();
+    }
+
+    // The shield row: its key and cost, red while there is not enough mana, bright while it is up.
+    void ShowShield()
+    {
+        if (shieldText == null)
+        {
+            return;
+        }
+        bool hasShield = playerShield != null;
+        shieldIcon.enabled = hasShield;
+        if (!hasShield)
+        {
+            shieldText.text = "";
+            return;
+        }
+        int shieldCost = Mathf.RoundToInt(playerShield.manaCost);
+        shieldText.text = "<color=#FFD36A>Shift</color> " + shieldCost;
+        bool canAfford = manaSource == null || manaSource.Mana >= playerShield.manaCost;
+        bool shieldOn = playerShield.IsUp || playerShield.IsFading;
+        if (shieldOn)
+        {
+            shieldText.color = new Color(0.7f, 0.95f, 1f);
+            float pulseSize = 1f + 0.12f * Mathf.Sin(Time.unscaledTime * 8f);
+            shieldIcon.rectTransform.localScale = Vector3.one * pulseSize;
+        }
+        else
+        {
+            shieldText.color = canAfford ? new Color(0.7f, 0.85f, 1f) : new Color(1f, 0.4f, 0.4f);
+            shieldIcon.rectTransform.localScale = Vector3.one;
+        }
+        shieldIcon.color = canAfford || shieldOn ? Color.white : new Color(1f, 1f, 1f, 0.5f);
+    }
+
+    // The Light Orb's key and cost, the same way as the shield.
+    void ShowOrb()
+    {
+        if (orbText == null)
+        {
+            return;
+        }
+        if (playerOrb == null && manaSource != null)
+        {
+            playerOrb = manaSource.GetComponent<LightOrb>();
+        }
+        bool hasOrb = playerOrb != null;
+        orbIcon.enabled = hasOrb;
+        if (!hasOrb)
+        {
+            orbText.text = "";
+            return;
+        }
+        orbText.text = "<color=#FFD36A>L</color> " + Mathf.RoundToInt(playerOrb.manaCost);
+        bool canAfford = manaSource == null || manaSource.Mana >= playerOrb.manaCost;
+        if (playerOrb.IsLit)
+        {
+            orbText.color = new Color(0.7f, 0.95f, 1f);
+            float pulseSize = 1f + 0.12f * Mathf.Sin(Time.unscaledTime * 8f);
+            orbIcon.rectTransform.localScale = Vector3.one * pulseSize;
+        }
+        else
+        {
+            orbText.color = canAfford ? new Color(0.7f, 0.85f, 1f) : new Color(1f, 0.4f, 0.4f);
+            orbIcon.rectTransform.localScale = Vector3.one;
+        }
+        orbIcon.color = canAfford || playerOrb.IsLit ? Color.white : new Color(1f, 1f, 1f, 0.5f);
     }
 
     void ShowHealth()

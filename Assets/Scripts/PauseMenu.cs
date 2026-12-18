@@ -726,6 +726,7 @@ public class PauseMenu : MonoBehaviour
             "Pick spell: 1-4, Scroll, or RB",
             "Quick cast: B  N  M  ,",
             "Shield: hold Shift or LB (walk slowly while it is up)",
+            "Light Orb: L or Y (finds hidden mana potions)",
             "Unstuck: U        Menu: Esc, P, or Start",
             "Show or hide the controls card: H"
         },
@@ -738,7 +739,7 @@ public class PauseMenu : MonoBehaviour
             "",
             "Every spell costs {spellCost} mana. The blue bar holds up to {maxMana}.",
             "Mana refills by itself, and beaten enemies, jars, barrels and",
-            "boxes drop mana crystals. Golden jars near each boss hold {goldenJar}.",
+            "boxes drop mana potions. Golden jars near each boss hold {goldenJar}.",
             "Your health (the red bar) comes back when you are out of a fight."
         },
         new string[]
@@ -811,7 +812,8 @@ public class PauseMenu : MonoBehaviour
         {
             "Thrown attacks appear at the edge of the screen and wait",
             "a second before they fly. Use that second to get ready.",
-            "Hold the shield to block hits. It costs 5 mana each time it goes up.",
+            "Hold the shield to block hits. It costs {shieldCost} mana each time it goes up.",
+            "Faint sparkles mean hidden mana. Press L for the Light Orb to find it.",
             "Break jars, barrels and boxes for mana. The golden jars by the bosses hold {goldenJar}.",
             "Stuck? Press U to go back to the last safe spot.",
             "Running low? Back away from the fight to heal.",
@@ -907,6 +909,7 @@ public class PauseMenu : MonoBehaviour
         {
             filledLines[lineIndex] = pageLines[lineIndex]
                 .Replace("{spellCost}", Mathf.RoundToInt(SpellSettings.Current.fireballCost).ToString())
+                .Replace("{shieldCost}", Mathf.RoundToInt(PlayerSettings.Current.shieldManaCost).ToString())
                 .Replace("{maxMana}", Mathf.RoundToInt(PlayerSettings.Current.playerMaxMana).ToString())
                 .Replace("{goldenJar}", Mathf.RoundToInt(goldenJarMana).ToString())
                 .Replace("{bossReward}", BossSettings.Current.healthRewardPerBoss.ToString());
@@ -1056,6 +1059,7 @@ public class PauseMenu : MonoBehaviour
         "Wand shot: Click, V, or X / Sq",
         "Shield: hold Shift / Left Bumper",
         "   (you can walk with it up)",
+        "Light Orb: L / Y",
         "Unstuck: U",
         "Show controls: H",
         "Menu: Esc, P, or Start"

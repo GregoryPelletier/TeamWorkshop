@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // A glowing mana crystal or heart lying in the level. Walk into it to get mana (or health) back,
@@ -25,6 +26,11 @@ public class PowerPickup : MonoBehaviour
         float missingMana = playerMana.maxMana - playerMana.Mana;
         return Mathf.Max(5f, Mathf.Round(missingMana * 0.5f));
     }
+
+    // secret potions that only show up in the Light Orb's light (see LightOrb)
+    static readonly List<PowerPickup> hiddenPotions = new List<PowerPickup>();
+    bool isHidden;
+    float nextHint;
 
     SpriteRenderer pickupPicture;
     Transform playerTransform;
@@ -67,8 +73,9 @@ public class PowerPickup : MonoBehaviour
     {
         bornTime = Time.time;
         pickupPicture = gameObject.AddComponent<SpriteRenderer>();
-        pickupPicture.sprite = Resources.Load<Sprite>(pickupKind == PickupKind.Mana ? "HUD/HudMana" : "HUD/HudHeart");
-        pickupPicture.sortingOrder = 20;
+        pickupPicture.sprite = Resources.Load<Sprite>(pickupKind == PickupKind.Mana ? "HUD/HudManaPotion" : "HUD/HudHeart");
+        EnemyProjectile.DrawInFront(pickupPicture);   // in front of the ground and plants, so it is never lost behind them
+        pickupPicture.enabled = !isHidden;
         transform.localScale = Vector3.one * 0.45f;
         PlayerMovement playerMovement = FindAnyObjectByType<PlayerMovement>();
         if (playerMovement != null)
@@ -82,8 +89,74 @@ public class PowerPickup : MonoBehaviour
         }
     }
 
+    // Makes this a secret potion: it floats here unseen until the Light Orb finds it, and gives this much mana.
+    public void StayHidden(float hiddenMana)
+    {
+        isHidden = true;
+        growsWithNeed = false;
+        giveAmount = hiddenMana;
+        lastsFor = 0f;
+        flyVelocity = Vector3.zero;
+        hiddenPotions.Add(this);
+    }
+
+    // The Light Orb found it: it sparkles into view and can be picked up.
+    public void Reveal()
+    {
+        if (!isHidden)
+        {
+            return;
+        }
+        isHidden = false;
+        hiddenPotions.Remove(this);
+        if (pickupPicture != null)
+        {
+            pickupPicture.enabled = true;
+        }
+        SparkEffects.Burst(transform.position, new Color(0.8f, 0.95f, 1f), new Color(0.4f, 0.6f, 1f), 16, 2.5f, 1f, null);
+        PlayerMana.PlaySound("SpellPickup", 0.6f);
+        GameMessage.Show("Hidden mana found!", 1.5f);
+    }
+
+    // The closest hidden potion within this distance (or null).
+    public static PowerPickup ClosestHidden(Vector3 searchSpot, float searchRange)
+    {
+        PowerPickup closestPotion = null;
+        float closestDistance = searchRange;
+        foreach (PowerPickup onePotion in hiddenPotions)
+        {
+            if (onePotion == null)
+            {
+                continue;
+            }
+            float potionDistance = Vector2.Distance(searchSpot, onePotion.transform.position);
+            if (potionDistance <= closestDistance)
+            {
+                closestDistance = potionDistance;
+                closestPotion = onePotion;
+            }
+        }
+        return closestPotion;
+    }
+
+    void OnDestroy()
+    {
+        hiddenPotions.Remove(this);
+    }
+
     void Update()
     {
+        if (isHidden)
+        {
+            // only a faint sparkle now and then gives it away
+            if (Time.time >= nextHint)
+            {
+                nextHint = Time.time + Random.Range(2f, 4f);
+                Vector3 hintSpot = transform.position + (Vector3)(Random.insideUnitCircle * 0.2f);
+                SparkEffects.MakeSpark(hintSpot, new Vector3(0f, 0.3f, 0f), new Color(0.7f, 0.85f, 1f, 0.45f), 0.8f, 0.5f, 0f, null);
+            }
+            return;
+        }
         if (!landed)
         {
             FallToGround();

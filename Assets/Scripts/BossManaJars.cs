@@ -189,7 +189,7 @@ public class BossManaJars : MonoBehaviour
     {
         GameObject jarObject = new GameObject("Special Mana Jar");
         SpriteRenderer jarRenderer = jarObject.AddComponent<SpriteRenderer>();
-        jarRenderer.sprite = jarSprite != null ? jarSprite : Resources.Load<Sprite>("HUD/HudMana");
+        jarRenderer.sprite = jarSprite != null ? jarSprite : Resources.Load<Sprite>("HUD/HudManaPotion");
         jarRenderer.sortingOrder = 5;
         if (jarTemplate != null)
         {

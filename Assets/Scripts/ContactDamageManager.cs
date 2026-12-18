@@ -73,15 +73,7 @@ public class ContactDamageManager : MonoBehaviour
             return;
         }
 
-        // Warn if playerInvincible is stuck on (e.g., from PlayerShield or Manager menu)
-        if (Health.playerInvincible)
-        {
-            if (logDebug)
-            {
-                Debug.Log("[ContactDamage] Skipped: Health.playerInvincible is true.");
-            }
-            return;
-        }
+        // invincible (Manager menu) still takes the hits on the health bar; Health stops it at 0 without a defeat
 
         Bounds playerBounds = GetSafeBounds(player);
         ShrinkBounds(ref playerBounds, padding);

@@ -222,6 +222,7 @@ public class ChaseAI : MonoBehaviour
         {
             float wantedHeight = Target.BodyBounds().min.y + hoverHeight + Mathf.Sin(Time.time * 3f + bobOffset) * bobAmount;
             nextPosition.y = Mathf.MoveTowards(transform.position.y, wantedHeight, stepSize);
+            nextPosition = FlyAround(nextPosition, stepSize);
         }
         else if (WallAhead(sideDirection) || !HasGroundAhead(sideDirection))
         {
@@ -265,9 +266,63 @@ public class ChaseAI : MonoBehaviour
         if (moveStyle == MoveStyle.Fly)
         {
             nextPosition.y = Mathf.MoveTowards(transform.position.y, homePosition.y, stepSize);
+            nextPosition = FlyAround(nextPosition, stepSize);
         }
         transform.position = nextPosition;
         SetMoving(true);
+    }
+
+    // Flyers go around the level instead of through it (QA: the fairy flew straight through the ground).
+    // If the next spot is inside something solid it tries rising over it, then rising straight up,
+    // and if both are blocked it waits where it is.
+    Vector3 FlyAround(Vector3 wantedPosition, float stepSize)
+    {
+        Vector3 startPosition = transform.position;
+        if (SolidAt(startPosition))
+        {
+            return startPosition + Vector3.up * stepSize;   // stuck in something: float up out of it
+        }
+        if (!SolidAt(wantedPosition))
+        {
+            return wantedPosition;
+        }
+        Vector3 overPosition = new Vector3(wantedPosition.x, startPosition.y + stepSize, wantedPosition.z);
+        if (!SolidAt(overPosition))
+        {
+            return overPosition;
+        }
+        Vector3 upPosition = startPosition + Vector3.up * stepSize;
+        if (!SolidAt(upPosition))
+        {
+            return upPosition;
+        }
+        return startPosition;
+    }
+
+    // True if the body would be inside the ground, a wall or anything else solid at this spot.
+    // Characters, triggers and one-way branches (which you can pass from below) do not count.
+    bool SolidAt(Vector3 checkPosition)
+    {
+        Bounds myBox = MyBox();
+        Vector2 boxCenter = myBox.center + (checkPosition - transform.position);
+        Vector2 boxSize = new Vector2(myBox.size.x * 0.8f, myBox.size.y * 0.8f);
+        foreach (Collider2D foundCollider in Physics2D.OverlapBoxAll(boxCenter, boxSize, 0f))
+        {
+            if (foundCollider == null || foundCollider.isTrigger || foundCollider.transform.IsChildOf(transform))
+            {
+                continue;
+            }
+            if (foundCollider.GetComponentInParent<Health>() != null)
+            {
+                continue;   // another character, or the player
+            }
+            if (foundCollider.usedByEffector && foundCollider.GetComponent<PlatformEffector2D>() != null)
+            {
+                continue;   // one-way branch
+            }
+            return true;
+        }
+        return false;
     }
 
     // Walkers stop at walls: tilemaps, tree trunks, gates, cages, anything solid that is not a character.

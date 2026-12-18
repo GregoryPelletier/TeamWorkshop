@@ -31,14 +31,33 @@ public class BossKey : MonoBehaviour
         }
     }
 
+    // The key still waiting to be found in this level (null once it is picked up), for the Light Orb.
+    public static BossKey Waiting
+    {
+        get
+        {
+            if (waitingKey == null || HasKey || !waitingKey.gameObject.activeInHierarchy)
+            {
+                return null;
+            }
+            return waitingKey;
+        }
+    }
+
+    static BossKey waitingKey;
     SpriteRenderer keyRenderer;
     Vector3 homeSpot;
     Health playerHealth;
+    Sprite[] goldFrames;
+    bool isLit;
 
     void Awake()
     {
         HasKey = false;
+        waitingKey = this;
         keyRenderer = GetComponent<SpriteRenderer>();
+        EnemyProjectile.DrawInFront(keyRenderer);   // never lost behind the trees or the ground
+        goldFrames = keyFrames;
         if (hidingSpots != null && hidingSpots.Length > 0)
         {
             Vector2 pickedSpot = hidingSpots[Random.Range(0, hidingSpots.Length)];
@@ -79,6 +98,23 @@ public class BossKey : MonoBehaviour
             GameMessage.Show(messageWhenFound);
             gameObject.SetActive(false);
         }
+    }
+
+    // The Light Orb found it: it turns back to gold and sparkles, so it is easy to see.
+    public void LightUp()
+    {
+        if (isLit)
+        {
+            return;
+        }
+        isLit = true;
+        if (goldFrames != null && goldFrames.Length > 0)
+        {
+            keyFrames = goldFrames;
+        }
+        SparkEffects.Burst(transform.position, new Color(1f, 0.9f, 0.4f), new Color(1f, 1f, 0.8f), 16, 2.5f, 1f, null);
+        PlayerMana.PlaySound("SpellPickup", 0.6f);
+        GameMessage.Show("The Light Orb found the cage key!", 2f);
     }
 
     // Makes copies of the key pictures in the wall color, keeping the light and dark parts

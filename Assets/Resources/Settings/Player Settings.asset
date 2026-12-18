@@ -14,7 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSettings
   playerMaxHealth: 20
   playerMaxMana: 300
+  playerStartMana: 60
   manaRefillPerSecond: 1
-  shieldManaCost: 5
-  shieldSeconds: 7
+  shieldManaCost: 10
+  shieldSeconds: 10
+  shieldFadeSeconds: 1
+  shieldRestSeconds: 0.3
+  lightOrbManaCost: 15
+  lightOrbSeconds: 15
+  lightOrbRevealRange: 2.5
+  hiddenPotionsPerLevel: 4
+  hiddenPotionMana: 50
   staffReach: 0.6

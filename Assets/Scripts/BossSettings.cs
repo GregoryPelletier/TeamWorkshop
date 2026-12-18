@@ -17,16 +17,16 @@ public class BossSettings : ScriptableObject
 
     [Header("Boss Fighting")]
     [Tooltip("Chance (0 to 1) a boss dodges a hit.")]
-    [Range(0f, 1f)] public float bossDodgeChance = 0.45f;
-    [Range(0f, 1f)] public float miniBossDodgeChance = 0.4f;
+    [Range(0f, 1f)] public float bossDodgeChance = 0.3f;
+    [Range(0f, 1f)] public float miniBossDodgeChance = 0.25f;
     [Tooltip("Chance (0 to 1) the dragon blocks a hit with its wings.")]
     [Range(0f, 1f)] public float dragonWingBlockChance = 0.25f;
     [Tooltip("Blocked hits it takes to break a boss's guard.")]
-    public int bossGuardBreakHits = 5;
-    public int miniBossGuardBreakHits = 4;
+    public int bossGuardBreakHits = 4;
+    public int miniBossGuardBreakHits = 3;
     [Tooltip("Chance (0 to 1) a blocked hit is answered with a counter strike.")]
-    [Range(0f, 1f)] public float bossCounterChance = 0.5f;
-    [Range(0f, 1f)] public float miniBossCounterChance = 0.45f;
+    [Range(0f, 1f)] public float bossCounterChance = 0.35f;
+    [Range(0f, 1f)] public float miniBossCounterChance = 0.3f;
 
     [Header("Dragon's Fire (damage to the mage)")]
     [Tooltip("Each flame of the fire breath.")]
@@ -47,13 +47,13 @@ public class BossSettings : ScriptableObject
     static List<EnemyEntry> DefaultBosses()
     {
         List<EnemyEntry> defaultList = new List<EnemyEntry>();
-        defaultList.Add(new EnemyEntry("Skeleton Mini Boss", "Level 1", 15, 2, 2));
-        defaultList.Add(new EnemyEntry("Skeleton BOSS", "Level 1, Castle", 40, 3, 3));
-        defaultList.Add(new EnemyEntry("FireImp Mini Boss", "Level 2", 15, 2, 1));
-        defaultList.Add(new EnemyEntry("FireImp BOSS", "Level 2, Castle", 45, 3, 1));
-        defaultList.Add(new EnemyEntry("StoneGolem Mini Boss", "Level 3", 18, 1, 0));
-        defaultList.Add(new EnemyEntry("StoneGolem BOSS", "Level 3, Castle", 50, 2, 1));
-        defaultList.Add(new EnemyEntry("Dragon", "Castle (final boss, its fire attacks are below)", 160, 0, 0));
+        defaultList.Add(new EnemyEntry("Skeleton Mini Boss", "Level 1", 11, 2, 2));
+        defaultList.Add(new EnemyEntry("Skeleton BOSS", "Level 1, Castle", 30, 3, 3));
+        defaultList.Add(new EnemyEntry("FireImp Mini Boss", "Level 2", 11, 2, 1));
+        defaultList.Add(new EnemyEntry("FireImp BOSS", "Level 2, Castle", 34, 3, 1));
+        defaultList.Add(new EnemyEntry("StoneGolem Mini Boss", "Level 3", 13, 1, 0));
+        defaultList.Add(new EnemyEntry("StoneGolem BOSS", "Level 3, Castle", 38, 2, 1));
+        defaultList.Add(new EnemyEntry("Dragon", "Castle (final boss, its fire attacks are below)", 130, 0, 0));
         return defaultList;
     }
 

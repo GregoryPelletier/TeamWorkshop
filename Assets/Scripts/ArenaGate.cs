@@ -13,6 +13,11 @@ public class ArenaGate : MonoBehaviour
 
     [Tooltip("Creatures whose names contain any of these are not counted (the boss waiting inside).")]
     public string[] ignoreNames = { "Mini Boss", "BOSS" };
+    [Tooltip("Only creatures this close before the gate count (0 = every creature before it). In the castle a gate left at 0 uses Castle Count Range, so it only waits for the boss group in front of it.")]
+    public float countRange = 0f;
+    const float castleCountRange = 10f;
+    [Tooltip("Tick to open as soon as the boss in front of the gate is beaten (other creatures do not count). The castle's gates do this by themselves.")]
+    public bool onlyBoss = false;
     [Tooltip("How close the player has to be to see the message.")]
     public float messageRange = 4f;
     [Tooltip("Seconds the gate takes to sink into the ground.")]
@@ -40,6 +45,16 @@ public class ArenaGate : MonoBehaviour
     void Start()
     {
         closedPosition = transform.position;
+        string levelName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.ToLower();
+        if (countRange <= 0f && levelName.Contains("castle"))
+        {
+            // the castle hall is long: a creature skipped near the start must not keep a gate shut far away
+            countRange = castleCountRange;
+        }
+        if (levelName.Contains("castle"))
+        {
+            onlyBoss = true;   // in the castle a gate opens when the boss in front of it is beaten
+        }
         gateRenderer = GetComponent<SpriteRenderer>();
         gateCollider = GetComponent<Collider2D>();
         if (gateRenderer != null && gateRenderer.sprite != null)
@@ -155,6 +170,14 @@ public class ArenaGate : MonoBehaviour
             {
                 continue;
             }
+            if (countRange > 0f && closedPosition.x - oneHealth.transform.position.x > countRange)
+            {
+                continue;   // too far back to count for this gate
+            }
+            if (onlyBoss && !oneHealth.name.ToLower().Contains("boss"))
+            {
+                continue;   // only the boss counts
+            }
             foundCount++;
         }
         return foundCount;
@@ -216,6 +239,10 @@ public class ArenaGate : MonoBehaviour
             return;
         }
         string gateMessage = "The gate is shut. Defeat every creature to open it: " + enemiesLeft + " left";
+        if (onlyBoss)
+        {
+            gateMessage = "The gate is shut. Defeat the boss to open it.";
+        }
         if (!string.IsNullOrEmpty(needSpell))
         {
             gateMessage = spellMessage;

@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d6fb3af012a44ab92d7b40775035d94, type: 3}
   m_Name: Mana Pickup Settings
   m_EditorClassIdentifier: Assembly-CSharp::ManaPickupSettings
-  jarCrystalMostMana: 50
-  enemyCrystalMostLevel1: 25
-  enemyCrystalMostLevel2: 30
-  enemyCrystalMostLevel3: 35
-  enemyCrystalMostCastle: 40
-  furnitureMana: 25
+  jarCrystalMostMana: 80
+  enemyCrystalMostLevel1: 40
+  enemyCrystalMostLevel2: 50
+  enemyCrystalMostLevel3: 60
+  enemyCrystalMostCastle: 70
+  furnitureMana: 40
   goldenJarsPerBoss: 3
   crystalsPerGoldenJar: 1
-  manaPerGoldenCrystal: 75
+  manaPerGoldenCrystal: 120

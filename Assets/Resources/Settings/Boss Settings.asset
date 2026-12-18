@@ -15,7 +15,7 @@ MonoBehaviour:
   bosses:
   - enemyName: Skeleton Mini Boss
     foundIn: Level 1
-    health: 15
+    health: 11
     hitDamageToMage: 2
     throwDamageToMage: 2
     staffDamage: 1
@@ -25,7 +25,7 @@ MonoBehaviour:
     frostShatterDamage: 0.5
   - enemyName: Skeleton BOSS
     foundIn: Level 1, Castle
-    health: 40
+    health: 30
     hitDamageToMage: 3
     throwDamageToMage: 3
     staffDamage: 1
@@ -35,7 +35,7 @@ MonoBehaviour:
     frostShatterDamage: 0.5
   - enemyName: FireImp Mini Boss
     foundIn: Level 2
-    health: 15
+    health: 11
     hitDamageToMage: 2
     throwDamageToMage: 1
     staffDamage: 1
@@ -45,7 +45,7 @@ MonoBehaviour:
     frostShatterDamage: 0.5
   - enemyName: FireImp BOSS
     foundIn: Level 2, Castle
-    health: 45
+    health: 34
     hitDamageToMage: 3
     throwDamageToMage: 1
     staffDamage: 1
@@ -55,7 +55,7 @@ MonoBehaviour:
     frostShatterDamage: 0.5
   - enemyName: StoneGolem Mini Boss
     foundIn: Level 3
-    health: 18
+    health: 13
     hitDamageToMage: 1
     throwDamageToMage: 0
     staffDamage: 1
@@ -65,7 +65,7 @@ MonoBehaviour:
     frostShatterDamage: 0.5
   - enemyName: StoneGolem BOSS
     foundIn: Level 3, Castle
-    health: 50
+    health: 38
     hitDamageToMage: 2
     throwDamageToMage: 1
     staffDamage: 1
@@ -75,7 +75,7 @@ MonoBehaviour:
     frostShatterDamage: 0.5
   - enemyName: Dragon
     foundIn: Castle (final boss, its fire attacks are below)
-    health: 160
+    health: 130
     hitDamageToMage: 0
     throwDamageToMage: 0
     staffDamage: 1
@@ -84,13 +84,13 @@ MonoBehaviour:
     lightningBoltDamage: 2
     frostShatterDamage: 3
   healthRewardPerBoss: 5
-  bossDodgeChance: 0.45
-  miniBossDodgeChance: 0.4
+  bossDodgeChance: 0.3
+  miniBossDodgeChance: 0.25
   dragonWingBlockChance: 0.25
-  bossGuardBreakHits: 5
-  miniBossGuardBreakHits: 4
-  bossCounterChance: 0.5
-  miniBossCounterChance: 0.45
+  bossGuardBreakHits: 4
+  miniBossGuardBreakHits: 3
+  bossCounterChance: 0.35
+  miniBossCounterChance: 0.3
   dragonBreathDamage: 2
   dragonFireballDamage: 1
   dragonFallingFireDamage: 2

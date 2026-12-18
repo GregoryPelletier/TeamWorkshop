@@ -20,6 +20,7 @@ public class ControlsGuide : MonoBehaviour
         "Quick cast: B  N  M  ,",
         "Shield: hold Shift (LB on Xbox gamepad)",
         "   (walk slowly while it is up)",
+        "Light Orb: L (Y on Xbox gamepad)",
         "Unstuck: U      Menu: Esc (Start on Xbox gamepad)",
         "Hide or show this card: H"
     };

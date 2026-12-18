@@ -97,6 +97,8 @@ public class SettingsApplier : MonoBehaviour
         {
             playerShield.manaCost = playerSettings.shieldManaCost;
             playerShield.holdSeconds = playerSettings.shieldSeconds;
+            playerShield.fadeSeconds = playerSettings.shieldFadeSeconds;
+            playerShield.restSeconds = playerSettings.shieldRestSeconds;
         }
     }
 

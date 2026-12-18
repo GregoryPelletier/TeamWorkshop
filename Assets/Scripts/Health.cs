@@ -252,11 +252,8 @@ public class Health : MonoBehaviour
         {
             return false;
         }
-        if (team == Team.Player && playerInvincible)
-        {
-            // invincible (Manager menu): the player takes no damage at all
-            return false;
-        }
+        // invincible (Manager menu): hits still come off the health bar so you can see what they would do,
+        // but the player is never beaten (see the end of this method)
         if (lockedWithKey)
         {
             Blocked();
