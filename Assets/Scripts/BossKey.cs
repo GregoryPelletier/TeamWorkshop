@@ -25,7 +25,7 @@ public class BossKey : MonoBehaviour
     public static void GiveKeyForTesting()
     {
         HasKey = true;
-        foreach (BossKey oneKey in FindObjectsByType<BossKey>(FindObjectsSortMode.None))
+        foreach (BossKey oneKey in FindObjectsByType<BossKey>())
         {
             oneKey.gameObject.SetActive(false);
         }

@@ -129,7 +129,7 @@ public class ControlsGuide : MonoBehaviour
 
         float cardWidth = maxLineWidth + padding * 2.5f;
         float cardHeight = lineHeight * (controlLines.Length + 1.5f) + padding * 2f;
-        float cardLeft = Screen.width - cardWidth - Screen.width * 0.015f;
+        float cardLeft = Screen.width - cardWidth - Screen.width * PlayerHud.SafeEdge;   // inside the safe area
         float cardTop = (Screen.height - cardHeight) * 0.5f;
 
         Color oldColor = GUI.color;

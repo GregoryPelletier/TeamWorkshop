@@ -1330,7 +1330,7 @@ public class PauseMenu : MonoBehaviour
         float sideTop = Screen.height * 0.26f;
         DrawKeysPanel("Manager Keys", managerKeys, panelLeft + panelWidth + Screen.width * 0.03f, sideTop, sidePanelWidth, smallSize);
 
-        float goToLeft = Screen.width * 0.03f;
+        float goToLeft = Screen.width * PlayerHud.SafeEdge;
         float goToWidth = panelLeft - Screen.width * 0.06f;
         DrawGoToPanel(goToLeft, sideTop, goToWidth, smallSize, smallButtonStyle);
     }
@@ -1413,7 +1413,7 @@ public class PauseMenu : MonoBehaviour
         int smallSize = ScreenText.SizeFor(0.022f);
         if (!isPaused)
         {
-            Rect hintArea = new Rect(0f, Screen.height * 0.01f, Screen.width - Screen.width * 0.01f, Screen.height * 0.05f);
+            Rect hintArea = new Rect(0f, Screen.height * PlayerHud.SafeEdge, Screen.width * (1f - PlayerHud.SafeEdge), Screen.height * 0.05f);
             // the HUD box shows the Esc hint now (this one is only used if the HUD is missing)
             if (!PlayerHud.IsShowing)
             {
@@ -1421,8 +1421,8 @@ public class PauseMenu : MonoBehaviour
             }
             if (Health.playerInvincible)
             {
-                Rect invincibleArea = new Rect(0f, Screen.height * 0.05f, Screen.width - Screen.width * 0.01f, Screen.height * 0.05f);
-                ScreenText.Draw(invincibleArea, "INVINCIBLE", smallSize, TextAnchor.UpperRight, Color.yellow, false);
+                Rect invincibleArea = new Rect(0f, Screen.height * (1f - PlayerHud.SafeEdge) - Screen.height * 0.05f, Screen.width * (1f - PlayerHud.SafeEdge), Screen.height * 0.05f);   // bottom right, clear of the boss bar
+                ScreenText.Draw(invincibleArea, "INVINCIBLE", smallSize, TextAnchor.LowerRight, Color.yellow, false);
             }
             if (Time.time < noteUntil)
             {

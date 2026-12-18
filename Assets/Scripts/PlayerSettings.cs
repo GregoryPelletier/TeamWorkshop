@@ -16,6 +16,10 @@ public class PlayerSettings : ScriptableObject
     [Tooltip("Mana that comes back by itself every second.")]
     public float manaRefillPerSecond = 1f;
 
+    [Header("After a Hit")]
+    [Tooltip("Seconds the mage can't be hurt again after a hit (he flickers see-through while safe).")]
+    public float hurtSafeSeconds = 0.5f;
+
     [Header("Shield")]
     [Tooltip("Mana the shield costs each time it goes up.")]
     public float shieldManaCost = 10f;

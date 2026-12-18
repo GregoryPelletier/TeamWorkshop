@@ -16,6 +16,7 @@ MonoBehaviour:
   playerMaxMana: 300
   playerStartMana: 60
   manaRefillPerSecond: 1
+  hurtSafeSeconds: 0.5
   shieldManaCost: 10
   shieldSeconds: 10
   shieldFadeSeconds: 1

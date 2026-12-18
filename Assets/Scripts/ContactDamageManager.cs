@@ -95,6 +95,7 @@ public class ContactDamageManager : MonoBehaviour
                 {
                     Debug.Log($"[ContactDamage] Player hit by {other.name} (team: {other.team}).");
                 }
+                Knockback.NextHit(other.transform.position, player, Knockback.ContactPush);
                 player.TakeDamage(contactDamage, damageType, other.team);
                 nextDamageTime = Time.time + hurtCooldown;
                 return;

@@ -26,6 +26,20 @@ public class PlayerHud : MonoBehaviour
     // the box is laid out on a 600 by 253 picture; the inside of the frame starts at 46, 42
     const float BoxWidth = 600f;
     const float BoxHeight = 253f;
+    // share of the screen kept clear on every side (TV safe area: everything important sits in the inner 90%)
+    public const float SafeEdge = 0.05f;
+
+    // The right edge of the HUD box on the screen, in pixels (0 when it is not showing), so other things can stay clear of it.
+    public static float RightEdgePixels()
+    {
+        if (hudInstance == null || !IsShowing || hudInstance.hudBox == null)
+        {
+            return 0f;
+        }
+        Vector3[] boxCorners = new Vector3[4];
+        hudInstance.hudBox.GetWorldCorners(boxCorners);
+        return boxCorners[2].x;
+    }
 
     Health playerHealth;
     SpellTracker playerSpells;
@@ -146,11 +160,12 @@ public class PlayerHud : MonoBehaviour
         GameObject boxObject = new GameObject("HUD Box", typeof(RectTransform));
         hudBox = boxObject.GetComponent<RectTransform>();
         hudBox.SetParent(transform, false);
-        hudBox.anchorMin = new Vector2(0f, 1f);
-        hudBox.anchorMax = new Vector2(0f, 1f);
+        // pinned inside the screen's safe area (the inner 90%), so it shows fully on any monitor or TV
+        hudBox.anchorMin = new Vector2(SafeEdge, 1f - SafeEdge);
+        hudBox.anchorMax = new Vector2(SafeEdge, 1f - SafeEdge);
         hudBox.pivot = new Vector2(0f, 1f);
         hudBox.sizeDelta = new Vector2(BoxWidth, BoxHeight);
-        hudBox.anchoredPosition = new Vector2(16f, -10f);
+        hudBox.anchoredPosition = Vector2.zero;
         hudBox.localScale = Vector3.one * boxScale;
         Image frameImage = boxObject.AddComponent<Image>();
         frameImage.sprite = LoadPicture("HudFrame");
@@ -344,6 +359,11 @@ public class PlayerHud : MonoBehaviour
         if (playerOrb == null && manaSource != null)
         {
             playerOrb = manaSource.GetComponent<LightOrb>();
+            if (playerOrb == null)
+            {
+                // every level's mage gets the Light Orb, however the level was reached (new game, next level, Go To)
+                playerOrb = manaSource.gameObject.AddComponent<LightOrb>();
+            }
         }
         bool hasOrb = playerOrb != null;
         orbIcon.enabled = hasOrb;

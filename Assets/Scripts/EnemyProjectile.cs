@@ -356,6 +356,14 @@ public class EnemyProjectile : MonoBehaviour
                 return;   // flies past other enemies
             }
             bool shieldWasUp = hitHealth.shieldUp;
+            if (Mathf.Abs(flyVelocity.x) > 0.1f)
+            {
+                Knockback.NextHitGoing(flyVelocity.x, Knockback.ThrownPush);
+            }
+            else
+            {
+                Knockback.NextHit(transform.position, hitHealth, Knockback.ThrownPush);   // falling straight down: away from where it landed
+            }
             hitHealth.TakeDamage(damage, damageType, Team.Enemy);
             if (shieldWasUp)
             {

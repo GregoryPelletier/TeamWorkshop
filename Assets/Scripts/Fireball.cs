@@ -56,6 +56,7 @@ public class Fireball : MonoBehaviour
                 return;
             }
             // an enemy on Enemy Settings takes its own Fireball damage, anything else the normal damage on Spell Settings
+            Knockback.NextHit(transform.position - (Vector3)GetComponent<Rigidbody2D>().linearVelocity.normalized, hitHealth, Knockback.FireballPush);
             if (!PlayerHits.HitListedEnemy(hitHealth, PlayerAttack.Fireball, DamageType.Fire, Team.Player, upgradeScale))
             {
                 hitHealth.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(SpellSettings.Current.fireballDamage * upgradeScale)), DamageType.Fire, Team.Player);

@@ -162,6 +162,7 @@ public class MeleeAttack : MonoBehaviour
                 if (touchedHealth != null && touchedHealth != myHealth && alreadyHit.Add(touchedHealth))
                 {
                     // an enemy on Enemy Settings takes its own staff damage, anything else takes this attack's damage
+                    Knockback.NextHit(transform.position, touchedHealth, myTeam == Team.Player ? Knockback.StaffPush : Knockback.EnemyMeleePush);
                     if (!PlayerHits.HitListedEnemy(touchedHealth, PlayerAttack.Staff, damageType, myTeam, 1f))
                     {
                         touchedHealth.TakeDamage(damage, damageType, myTeam);

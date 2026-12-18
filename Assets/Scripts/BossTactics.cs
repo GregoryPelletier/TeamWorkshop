@@ -280,6 +280,7 @@ public class BossTactics : MonoBehaviour
         {
             myLooks.PlayAttack();
         }
+        Knockback.NextHit(transform.position, targetHealth, Knockback.BossMeleePush);
         targetHealth.TakeDamage(Mathf.Max(1, MeleeDamage()), DamageType.Physical, myHealth.team);
         Pop("Counter!", new Color(1f, 0.5f, 0.4f));
         SparkEffects.Burst(playerBox.center, Color.white, new Color(1f, 0.4f, 0.3f), 8, 2f, 0.7f, mySprite);
@@ -670,10 +671,12 @@ public class BossTactics : MonoBehaviour
                 Vector3 groundSpot = new Vector3(landBox.center.x, landBox.min.y + 0.05f, 0f);
                 SparkEffects.Burst(groundSpot, new Color(0.9f, 0.8f, 0.6f), new Color(0.45f, 0.35f, 0.25f), 20, 3.5f, 1f, mySprite);
                 PlayerMana.PlaySound("ThrowWhoosh", 0.7f);
+                CameraShake.Shake(0.35f, 0.22f);   // the ground shakes when it lands
                 Bounds playerBox = targetHealth.BodyBounds();
                 bool playerOnGround = playerBox.min.y < landBox.min.y + 0.35f;
                 if (playerOnGround && Mathf.Abs(playerBox.center.x - landBox.center.x) < 1.5f)
                 {
+                    Knockback.NextHit(landBox.center, targetHealth, Knockback.BossStompPush);
                     targetHealth.TakeDamage(Mathf.Max(1, MeleeDamage()), DamageType.Physical, myHealth.team);
                 }
             }
@@ -870,6 +873,7 @@ public class BossTactics : MonoBehaviour
             return false;
         }
         DamageType hitType = meleeAttack != null ? meleeAttack.damageType : DamageType.Physical;
+        Knockback.NextHit(transform.position, targetHealth, Knockback.BossMeleePush);
         targetHealth.TakeDamage(Mathf.Max(1, MeleeDamage()), hitType, myHealth.team);
         return true;
     }

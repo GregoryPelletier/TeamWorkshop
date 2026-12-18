@@ -107,6 +107,25 @@ public class Health : MonoBehaviour
         }
     }
     public float LastHurtTime { get; private set; } = -100f;
+    // After the player is hit, no more damage for a moment (Hurt Safe Seconds on Player Settings); the mage flickers see-through.
+    public bool IsInvulnerable { get { return Time.time < invulnerableUntil; } }
+    float invulnerableUntil = -100f;
+
+    void StartInvulnerable()
+    {
+        float safeSeconds = PlayerSettings.Current.hurtSafeSeconds;
+        if (safeSeconds <= 0f)
+        {
+            return;
+        }
+        invulnerableUntil = Time.time + safeSeconds;
+        HurtFlicker hurtFlicker = GetComponent<HurtFlicker>();
+        if (hurtFlicker == null)
+        {
+            hurtFlicker = gameObject.AddComponent<HurtFlicker>();
+        }
+        hurtFlicker.FlickerFor(safeSeconds);
+    }
     public Collider2D Body { get; private set; }
 
     float healTimer;
@@ -245,12 +264,23 @@ public class Health : MonoBehaviour
         return tookHit;
     }
 
-    // Returns true if the damage counted.
+    // Returns true if the damage counted. A counted hit also pushes the target back (see Knockback).
     public bool TakeDamage(int damageAmount, DamageType damageType, Team attackerTeam)
+    {
+        bool hitCounted = ApplyDamage(damageAmount, damageType, attackerTeam);
+        Knockback.AfterHit(this, hitCounted);
+        return hitCounted;
+    }
+
+    bool ApplyDamage(int damageAmount, DamageType damageType, Team attackerTeam)
     {
         if (IsDefeated || IsHeld || !CanBeHurtBy(attackerTeam))
         {
             return false;
+        }
+        if (team == Team.Player && IsInvulnerable)
+        {
+            return false;   // just hit: safe for a moment (so one attack can't hit twice)
         }
         // invincible (Manager menu): hits still come off the health bar so you can see what they would do,
         // but the player is never beaten (see the end of this method)
@@ -289,6 +319,11 @@ public class Health : MonoBehaviour
 
         CurrentHealth = Mathf.Max(0, CurrentHealth - damageAmount);
         LastHurtTime = Time.time;
+        if (team == Team.Player)
+        {
+            StartInvulnerable();
+            CameraShake.Shake(0.18f, Mathf.Min(0.15f, 0.05f + 0.025f * damageAmount));   // a bump: bigger hits shake more
+        }
         PlayHurtSound(damageType);
         if (WasHurt != null)
         {
@@ -452,6 +487,10 @@ public class Health : MonoBehaviour
     void Defeat()
     {
         IsDefeated = true;
+        if (team == Team.Enemy && (name.ToLower().Contains("boss") || GetComponent<DragonBoss>() != null))
+        {
+            CameraShake.Shake(0.6f, 0.3f);   // a boss falls: a big rumble
+        }
         // older saved objects can have no list at all, which would stop the defeat here
         if (turnOffWhenDefeated != null)
         {

@@ -65,6 +65,22 @@ public class PlayerMovement : MonoBehaviour
         wasGrounded = IsGrounded();
     }
 
+    float knockSpeed;
+    float knockUntil;
+    float knockSeconds = 0.2f;
+
+    // Called by Knockback when a hit lands: pushed sideways at this speed (slowing to a stop) with a small hop.
+    public void KnockBack(float sideSpeed, float pushSeconds)
+    {
+        knockSpeed = sideSpeed;
+        knockSeconds = Mathf.Max(0.05f, pushSeconds);
+        knockUntil = Time.time + knockSeconds;
+        if (playerBody != null && playerBody.linearVelocity.y < 2f)
+        {
+            playerBody.linearVelocity = new Vector2(sideSpeed, 2f);
+        }
+    }
+
     void Update()
     {
         bool grounded = IsGrounded();
@@ -87,9 +103,9 @@ public class PlayerMovement : MonoBehaviour
         bool jumpPressed =
             (Keyboard.current != null && (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.wKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)) ||
             (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame);
-        if (jumpPressed)
+        if (jumpPressed || Mathf.Abs(moveInput) > 0.1f)
         {
-            kneelToggled = false;
+            kneelToggled = false;   // jumping or walking (left or right) stands up from a C kneel
         }
         bool downHeld = kneelToggled ||
     (Keyboard.current != null && (Keyboard.current.downArrowKey.isPressed || Keyboard.current.sKey.isPressed)) ||
@@ -99,6 +115,7 @@ public class PlayerMovement : MonoBehaviour
         {
             SetCrouching(wantCrouch);
         }
+        StandUpIfStuckKneeling();
         bool shieldHeld = playerShield != null && playerShield.IsUp;
         float walkInput = IsCrouching ? 0f : moveInput;   // no walking while crouched
         if (shieldHeld)
@@ -111,6 +128,16 @@ public class PlayerMovement : MonoBehaviour
         if (walkVelocity != 0f && PushingIntoWall(Mathf.Sign(walkVelocity)))
         {
             walkVelocity = 0f;
+        }
+        if (Time.time < knockUntil)
+        {
+            // knocked back by a hit: slide away from it (slowing down), the controls come back when it ends
+            float knockShare = (knockUntil - Time.time) / knockSeconds;
+            walkVelocity = knockSpeed * knockShare;
+            if (PushingIntoWall(Mathf.Sign(walkVelocity)))
+            {
+                walkVelocity = 0f;
+            }
         }
         playerBody.linearVelocity = new Vector2(walkVelocity, playerBody.linearVelocity.y);
 
@@ -152,6 +179,22 @@ public class PlayerMovement : MonoBehaviour
         }
 
         wasGrounded = grounded;
+    }
+
+    // The kneeling animations have no way out by themselves, so if the mage is not crouching
+    // but the model is still on one knee (for example a kneeling shot that ended after he stood up), stand him up.
+    void StandUpIfStuckKneeling()
+    {
+        if (IsCrouching || playerAnimator == null || playerAnimator.runtimeAnimatorController == null || playerAnimator.IsInTransition(0))
+        {
+            return;
+        }
+        int stateHash = playerAnimator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+        bool onOneKnee = stateHash == Animator.StringToHash(crouchAnimation) || stateHash == Animator.StringToHash("CrouchShootAnim");
+        if (onOneKnee)
+        {
+            PlayState(standAnimation);
+        }
     }
 
     // Kneels down or stands back up. Only the collider gets shorter (feet stay on the ground);

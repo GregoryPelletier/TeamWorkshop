@@ -118,11 +118,18 @@ public class BossHealthBar : MonoBehaviour
         float barWidth = Screen.width * 0.4f;   // narrow enough to stay clear of the HUD box
         float barHeight = Mathf.Max(12f, Screen.height * 0.024f);
         float barLeft = (Screen.width - barWidth) * 0.5f;
+        // on narrow screens (like 4:3) the HUD box takes more room: start the bar past it and end it inside the safe area
+        float hudRight = PlayerHud.RightEdgePixels() + Screen.width * 0.02f;
+        if (barLeft < hudRight)
+        {
+            barLeft = hudRight;
+            barWidth = Mathf.Max(Screen.width * 0.2f, Screen.width * (1f - PlayerHud.SafeEdge) - barLeft);
+        }
         int nameSize = ScreenText.SizeFor(0.032f);
-        float barTop = Screen.height * 0.035f + nameSize * 1.3f;
+        float barTop = Screen.height * PlayerHud.SafeEdge + nameSize * 1.4f;   // the name sits just inside the safe area
         Color oldColor = GUI.color;
 
-        ScreenText.Draw(new Rect(0f, barTop - nameSize * 1.4f, Screen.width, nameSize * 1.4f), NiceName(shownBoss), nameSize, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f, fadeAmount), false);
+        ScreenText.Draw(new Rect(barLeft, barTop - nameSize * 1.4f, barWidth, nameSize * 1.4f), NiceName(shownBoss), nameSize, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f, fadeAmount), false);
 
         float borderSize = Mathf.Max(2f, barHeight * 0.15f);
         GUI.color = new Color(0.85f, 0.65f, 0.25f, fadeAmount);   // gold frame

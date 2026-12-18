@@ -240,6 +240,7 @@ public class DragonBoss : MonoBehaviour
             if (playerGap < noticeRange)
             {
                 GameMessage.Show("The dragon roars! This is the fight of your life!", 4f);
+                CameraShake.Shake(roarSeconds, 0.12f);   // the whole roar rumbles the screen
                 PlayAnimation(roarAnimation);
                 PlayBossSound(roarClip, 0.98f, 1.02f);
                 roarUntil = Time.time + roarSeconds;

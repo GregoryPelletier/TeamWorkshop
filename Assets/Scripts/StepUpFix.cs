@@ -32,7 +32,7 @@ public class StepUpFix : MonoBehaviour
             return;
         }
         int stepCount = 0;
-        foreach (TilemapCollider2D mapCollider in FindObjectsByType<TilemapCollider2D>(FindObjectsSortMode.None))
+        foreach (TilemapCollider2D mapCollider in FindObjectsByType<TilemapCollider2D>())
         {
             if (mapCollider.gameObject.scene != loadedScene)
             {

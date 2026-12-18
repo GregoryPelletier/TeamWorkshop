@@ -185,7 +185,7 @@ public class ArenaGate : MonoBehaviour
 
     bool PlayerHasSpell()
     {
-        SpellTracker spellTracker = FindFirstObjectByType<SpellTracker>();
+        SpellTracker spellTracker = FindAnyObjectByType<SpellTracker>();
         if (spellTracker == null)
         {
             return false;

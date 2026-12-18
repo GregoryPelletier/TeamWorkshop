@@ -287,12 +287,14 @@ public class RainCloud : MonoBehaviour
             Bounds targetBox = struckTarget.BodyBounds();
             strikeX = targetBox.center.x;
             strikeBottom = targetBox.center.y;
+            Knockback.NextHit(myCaster.transform.position, struckTarget, Knockback.LightningPush);
             if (!PlayerHits.HitListedEnemy(struckTarget, PlayerAttack.LightningBolt, DamageType.Physical, casterTeam, 1f))
             {
                 struckTarget.TakeDamage(myCaster.lightningDamage, DamageType.Physical, casterTeam);
             }
         }
         DrawBolt(strikeX, strikeBottom);
+        CameraShake.Shake(0.2f, 0.1f);   // thunder
         if (myCaster != null)
         {
             myCaster.PlayLightningSound();

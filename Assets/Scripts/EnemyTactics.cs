@@ -217,6 +217,7 @@ public class EnemyTactics : MonoBehaviour
         }
         int hitDamage = meleeAttack != null ? meleeAttack.damage : 1;
         DamageType hitType = meleeAttack != null ? meleeAttack.damageType : DamageType.Physical;
+        Knockback.NextHit(transform.position, targetHealth, Knockback.EnemyMeleePush);
         targetHealth.TakeDamage(hitDamage, hitType, myHealth.team);
         return true;
     }

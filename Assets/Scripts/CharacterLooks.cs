@@ -626,9 +626,8 @@ public class CharacterLooks : MonoBehaviour
         {
             // the player's health in the bottom left corner, red when it is low
             int healthSize = ScreenText.SizeFor(0.045f);
-            float screenMargin = Screen.height * 0.025f;
             Color healthColor = myHealth.HealthShare() <= 0.34f ? new Color(1f, 0.35f, 0.35f) : Color.white;
-            Rect healthArea = new Rect(screenMargin, Screen.height - screenMargin - healthSize * 1.4f, Screen.width * 0.5f, healthSize * 1.4f);
+            Rect healthArea = new Rect(Screen.width * PlayerHud.SafeEdge, Screen.height * (1f - PlayerHud.SafeEdge) - healthSize * 1.4f, Screen.width * 0.5f, healthSize * 1.4f);
             // the HUD box shows health now (this text is only used if the HUD is missing)
             if (!PlayerHud.IsShowing)
             {

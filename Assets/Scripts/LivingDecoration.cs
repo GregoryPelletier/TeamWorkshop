@@ -198,6 +198,7 @@ public class LivingDecoration : MonoBehaviour
                 // the hit only lands if the player is still close after the warning
                 if (bodyGap <= attackRange + 0.25f && Mathf.Abs(playerBox.center.y - myBox.center.y) < myBox.extents.y + playerBox.extents.y)
                 {
+                    Knockback.NextHit(transform.position, targetPlayer, Knockback.FurniturePush);
                     targetPlayer.TakeDamage(hitDamage, DamageType.Physical, Team.Enemy);
                 }
                 Lunge(sideGap > 0f ? 1f : -1f);
