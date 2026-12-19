@@ -139,6 +139,13 @@ public class PlayerMovement : MonoBehaviour
                 walkVelocity = 0f;
             }
         }
+        // only the edge of his body is still on a ledge (his feet are over the drop): he slides off it,
+        // so he never stands on air past the end of a stump or step
+        float edgeSide = grounded && Time.time >= knockUntil ? FeetPastEdge() : 0f;
+        if (edgeSide != 0f && !(walkVelocity != 0f && Mathf.Sign(walkVelocity) != edgeSide))
+        {
+            walkVelocity = edgeSide * Mathf.Max(Mathf.Abs(walkVelocity), 3f);
+        }
         playerBody.linearVelocity = new Vector2(walkVelocity, playerBody.linearVelocity.y);
 
         // Animator updates
@@ -292,6 +299,30 @@ public class PlayerMovement : MonoBehaviour
             return true;
         }
         return false;
+    }
+
+    // +1 or -1 when his feet (the middle of his body) are past the edge of what he stands on:
+    // the side the drop is on. 0 when his feet are on the ground.
+    private float FeetPastEdge()
+    {
+        Bounds bodyBounds = playerCollider.bounds;
+        float feetWidth = 0.04f;   // the middle of his body: once that is past the edge, he goes over
+        Vector2 feetCenter = new Vector2(bodyBounds.center.x, bodyBounds.min.y + 0.1f);
+        if (Physics2D.BoxCast(feetCenter, new Vector2(feetWidth, 0.05f), 0f, Vector2.down, 0.3f, groundLayer).collider != null)
+        {
+            return 0f;
+        }
+        bool groundLeft = Physics2D.Raycast(new Vector2(bodyBounds.min.x + 0.02f, feetCenter.y), Vector2.down, 0.3f, groundLayer).collider != null;
+        bool groundRight = Physics2D.Raycast(new Vector2(bodyBounds.max.x - 0.02f, feetCenter.y), Vector2.down, 0.3f, groundLayer).collider != null;
+        if (groundLeft && !groundRight)
+        {
+            return 1f;
+        }
+        if (groundRight && !groundLeft)
+        {
+            return -1f;
+        }
+        return 0f;
     }
 
     private bool IsGrounded()

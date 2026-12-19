@@ -18,7 +18,7 @@ public class ControlsGuide : MonoBehaviour
         "Cast spell: Right Click, B, (RT on Xbox gamepad)",
         "Pick spell: 1-4, Scroll, (RB on Xbox gamepad)",
         "Quick cast: B  N  M  ,",
-        "Shield: hold Shift (LB on Xbox gamepad)",
+        "Shield: tap Shift (LB on Xbox gamepad)",
         "   (walk slowly while it is up)",
         "Light Orb: L (Y on Xbox gamepad)",
         "Unstuck: U      Menu: Esc (Start on Xbox gamepad)",

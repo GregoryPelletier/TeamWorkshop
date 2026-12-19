@@ -8,7 +8,7 @@ public class PlayerSettings : ScriptableObject
 {
     [Header("Health and Mana")]
     [Tooltip("The mage's health at the start of the game (before any boss rewards).")]
-    public int playerMaxHealth = 20;
+    public int playerMaxHealth = 30;
     [Tooltip("The most mana the mage can hold.")]
     public float playerMaxMana = 300f;
     [Tooltip("Mana the mage has when a new game starts in Level 1 (the staff is free, so he starts low and fills up from crystals).")]
@@ -24,8 +24,8 @@ public class PlayerSettings : ScriptableObject
     [Tooltip("Mana the shield costs each time it goes up.")]
     public float shieldManaCost = 10f;
     [Tooltip("Seconds the shield stays up.")]
-    public float shieldSeconds = 10f;
-    [Tooltip("Seconds the shield keeps blocking after you let go, while the bubble fades out.")]
+    public float shieldSeconds = 7f;
+    [Tooltip("Seconds the shield keeps blocking while the bubble fades out, after its time is up.")]
     public float shieldFadeSeconds = 1f;
     [Tooltip("Seconds after the bubble is gone before the shield can go up again.")]
     public float shieldRestSeconds = 0.3f;

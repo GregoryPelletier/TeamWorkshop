@@ -725,7 +725,7 @@ public class PauseMenu : MonoBehaviour
             "Cast spell: Right Click, B, or RT",
             "Pick spell: 1-4, Scroll, or RB",
             "Quick cast: B  N  M  ,",
-            "Shield: hold Shift or LB (walk slowly while it is up)",
+            "Shield: tap Shift or LB (it stays up 7 seconds, tap again to drop it)",
             "Light Orb: L or Y (finds hidden mana potions)",
             "Unstuck: U        Menu: Esc, P, or Start",
             "Show or hide the controls card: H"
@@ -814,7 +814,7 @@ public class PauseMenu : MonoBehaviour
             "a second before they fly. Use that second to get ready.",
             "Hold the shield to block hits. It costs {shieldCost} mana each time it goes up.",
             "Faint sparkles mean hidden mana. Press L for the Light Orb to find it.",
-            "Break jars, barrels and boxes for mana. The golden jars by the bosses hold {goldenJar}.",
+            "Break jars, barrels and boxes for mana. Kneel by a golden jar near a boss to open it: {goldenJar}.",
             "Stuck? Press U to go back to the last safe spot.",
             "Running low? Back away from the fight to heal.",
             "Beat a level's boss and your max health goes up by {bossReward}."
@@ -1057,7 +1057,7 @@ public class PauseMenu : MonoBehaviour
         "Jump: Space or A / Cross",
         "Kneel: hold S / Down, or tap C",
         "Wand shot: Click, V, or X / Sq",
-        "Shield: hold Shift / Left Bumper",
+        "Shield: tap Shift / Left Bumper",
         "   (you can walk with it up)",
         "Light Orb: L / Y",
         "Unstuck: U",

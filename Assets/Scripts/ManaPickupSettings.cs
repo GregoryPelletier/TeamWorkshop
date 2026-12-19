@@ -21,7 +21,7 @@ public class ManaPickupSettings : ScriptableObject
 
     [Header("Golden Boss Jars")]
     [Tooltip("Golden jars next to each boss.")]
-    public int goldenJarsPerBoss = 3;
+    public int goldenJarsPerBoss = 4;
     [Tooltip("Mana crystals that burst out of each golden jar.")]
     public int crystalsPerGoldenJar = 1;
     [Tooltip("Mana each of those crystals gives (1 crystal of 75 = 75 mana).")]

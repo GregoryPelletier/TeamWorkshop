@@ -69,9 +69,14 @@ public class PowerPickup : MonoBehaviour
         manaCrystal.mostMana = KillManaLimit();
     }
 
+    float dropSpotX;
+    float dropSpotY;
+
     void Start()
     {
         bornTime = Time.time;
+        dropSpotX = transform.position.x;
+        dropSpotY = transform.position.y;
         pickupPicture = gameObject.AddComponent<SpriteRenderer>();
         pickupPicture.sprite = Resources.Load<Sprite>(pickupKind == PickupKind.Mana ? "HUD/HudManaPotion" : "HUD/HudHeart");
         EnemyProjectile.DrawInFront(pickupPicture);   // in front of the ground and plants, so it is never lost behind them
@@ -183,26 +188,36 @@ public class PowerPickup : MonoBehaviour
         TryPickUp();
     }
 
+    // Pops up, then falls and lands on top of the solid floor below (never inside it or behind a trigger area).
     void FallToGround()
     {
         flyVelocity.y -= 14f * Time.deltaTime;
         Vector3 nextSpot = transform.position + flyVelocity * Time.deltaTime;
+        // it bumps off walls and ceilings instead of flying into them (and getting lost inside)
+        if (FloorFinder.IsSolidAt(nextSpot) && !FloorFinder.IsSolidAt(transform.position))
+        {
+            flyVelocity.x = 0f;
+            flyVelocity.y = Mathf.Min(flyVelocity.y, 0f);
+            nextSpot = transform.position + flyVelocity * Time.deltaTime;
+        }
         if (flyVelocity.y < 0f)
         {
-            RaycastHit2D groundHit = Physics2D.Raycast(transform.position, Vector2.down, Mathf.Abs(flyVelocity.y * Time.deltaTime) + 0.05f, Physics2D.DefaultRaycastLayers);
-            if (groundHit.collider != null && !groundHit.collider.isTrigger)
+            float floorHeight;
+            bool hasFloor = FloorFinder.FindFloor(new Vector2(nextSpot.x, transform.position.y + 0.3f), 40f, out floorHeight);
+            if (hasFloor && nextSpot.y <= floorHeight)
             {
                 landed = true;
-                restSpot = new Vector3(nextSpot.x, groundHit.point.y, 0f);
+                restSpot = new Vector3(nextSpot.x, floorHeight, 0f);
                 return;
             }
         }
         transform.position = nextSpot;
-        // fell out of the level: put it where it started falling
+        // still falling after a few seconds (no floor under it): put it back on the floor where it was dropped
         if (Time.time - bornTime > 3f)
         {
+            float startFloor;
             landed = true;
-            restSpot = transform.position;
+            restSpot = FloorFinder.FindFloor(new Vector2(dropSpotX, dropSpotY + 0.5f), 40f, out startFloor) ? new Vector3(dropSpotX, startFloor, 0f) : new Vector3(dropSpotX, dropSpotY, 0f);
         }
     }
 

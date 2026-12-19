@@ -18,6 +18,6 @@ MonoBehaviour:
   enemyCrystalMostLevel3: 60
   enemyCrystalMostCastle: 70
   furnitureMana: 40
-  goldenJarsPerBoss: 3
+  goldenJarsPerBoss: 4
   crystalsPerGoldenJar: 1
   manaPerGoldenCrystal: 120

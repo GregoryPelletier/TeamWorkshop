@@ -523,7 +523,7 @@ public class CharacterLooks : MonoBehaviour
         StopAllCoroutines();
         backToIdle = null;
         hurtTimer = 0f;
-        if (turnOffColliders)
+        if (turnOffColliders || IsRegularCreature())
         {
             foreach (Collider2D oneCollider in GetComponentsInChildren<Collider2D>(true))
             {
@@ -555,7 +555,10 @@ public class CharacterLooks : MonoBehaviour
             }
             yield return null;
         }
-        if (turnOffColliders)
+        // a regular creature is out of the way at once (QA: beaten creatures lagged before they went away),
+        // so nothing can bump into it or block a shot while it plays its last frames
+        bool regularCreature = IsRegularCreature();
+        if (turnOffColliders || regularCreature)
         {
             foreach (Collider2D oneCollider in GetComponentsInChildren<Collider2D>())
             {
@@ -580,18 +583,51 @@ public class CharacterLooks : MonoBehaviour
         {
             yield break;
         }
-        yield return new WaitForSeconds(fadeAfter);
-        if (spriteRenderer != null)
+        float waitTime = fadeAfter;
+        float fadeLength = fadeTime;
+        if (regularCreature)
         {
-            for (float fadeTimer = 0f; fadeTimer < fadeTime; fadeTimer += Time.deltaTime)
+            // every regular creature goes the same quick way, like the skeletons: its defeat frames play
+            // once (never more than about half a second), then it fades out fast
+            float framesTime = defeatFrames != null && defeatFrames.Length > 0 ? defeatFrames.Length / Mathf.Max(1f, framesPerSecond) : 0.3f;
+            waitTime = Mathf.Clamp(framesTime, 0.25f, 0.5f);
+            fadeLength = Mathf.Min(fadeTime, 0.3f);
+        }
+        yield return new WaitForSeconds(waitTime);
+        Renderer[] modelParts = GetComponentsInChildren<Renderer>();
+        Vector3 startScale = transform.localScale;
+        for (float fadeTimer = 0f; fadeTimer < fadeLength; fadeTimer += Time.deltaTime)
+        {
+            float leftShare = 1f - fadeTimer / fadeLength;
+            if (spriteRenderer != null)
             {
                 Color fadeColor = spriteRenderer.color;
-                fadeColor.a = 1f - fadeTimer / fadeTime;
+                fadeColor.a = leftShare;
                 spriteRenderer.color = fadeColor;
-                yield return null;
             }
+            else if (regularCreature && modelParts.Length > 0)
+            {
+                transform.localScale = startScale * Mathf.Max(0.05f, leftShare);   // a 3D model shrinks away instead
+            }
+            yield return null;
         }
         gameObject.SetActive(false);
+        transform.localScale = startScale;   // so a revived creature comes back at its own size
+    }
+
+    // Not a boss, a mini boss, the dragon or a breakable thing (those keep their own longer ending).
+    bool IsRegularCreature()
+    {
+        if (myHealth == null || myHealth.team != Team.Enemy || burnTime > 0f)
+        {
+            return false;
+        }
+        string lowerName = name.ToLower();
+        if (lowerName.Contains("boss") || GetComponent<BossTactics>() != null || GetComponent<DragonBoss>() != null)
+        {
+            return false;
+        }
+        return GetComponent<ChaseAI>() != null;
     }
 
     // ---------------- health on screen ----------------

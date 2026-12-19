@@ -65,6 +65,10 @@ public class EnemyTactics : MonoBehaviour
         {
             return true;
         }
+        if (KnightTactics.IsKnight(oneChaser.gameObject))
+        {
+            return true;   // the castle knights have their own moves (KnightTactics)
+        }
         return oneChaser.GetComponent<LivingDecoration>() != null || oneChaser.GetComponent<DragonBoss>() != null;
     }
 

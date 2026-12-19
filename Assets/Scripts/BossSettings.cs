@@ -28,6 +28,22 @@ public class BossSettings : ScriptableObject
     [Range(0f, 1f)] public float bossCounterChance = 0.35f;
     [Range(0f, 1f)] public float miniBossCounterChance = 0.3f;
 
+    [Header("Each Boss's Fight (Level 1 easiest, then Level 2, Level 3, the dragon hardest)")]
+    [Tooltip("Level 1 skeletons (boss and mini boss): chance to dodge, blocked hits that break the guard, chance to counter.")]
+    [Range(0f, 1f)] public float skeletonDodgeChance = 0.12f;
+    public int skeletonGuardBreakHits = 2;
+    [Range(0f, 1f)] public float skeletonCounterChance = 0.12f;
+    [Tooltip("Hits the skeleton boss takes with its bone shield down before it puts the shield back up.")]
+    public int skeletonShieldBackAfterHits = 8;
+    [Tooltip("Level 2 fire imps.")]
+    [Range(0f, 1f)] public float fireImpDodgeChance = 0.25f;
+    public int fireImpGuardBreakHits = 3;
+    [Range(0f, 1f)] public float fireImpCounterChance = 0.3f;
+    [Tooltip("Level 3 stone golems.")]
+    [Range(0f, 1f)] public float stoneGolemDodgeChance = 0.3f;
+    public int stoneGolemGuardBreakHits = 4;
+    [Range(0f, 1f)] public float stoneGolemCounterChance = 0.4f;
+
     [Header("Dragon's Fire (damage to the mage)")]
     [Tooltip("Each flame of the fire breath.")]
     public int dragonBreathDamage = 3;

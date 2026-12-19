@@ -15,7 +15,7 @@ MonoBehaviour:
   bosses:
   - enemyName: Skeleton Mini Boss
     foundIn: Level 1
-    health: 11
+    health: 9
     hitDamageToMage: 2
     throwDamageToMage: 2
     staffDamage: 1
@@ -25,9 +25,9 @@ MonoBehaviour:
     frostShatterDamage: 0.5
   - enemyName: Skeleton BOSS
     foundIn: Level 1, Castle
-    health: 30
-    hitDamageToMage: 3
-    throwDamageToMage: 3
+    health: 24
+    hitDamageToMage: 2
+    throwDamageToMage: 2
     staffDamage: 1
     fireballDamage: 2
     thunderstormRainDamage: 1
@@ -35,7 +35,7 @@ MonoBehaviour:
     frostShatterDamage: 0.5
   - enemyName: FireImp Mini Boss
     foundIn: Level 2
-    health: 11
+    health: 12
     hitDamageToMage: 2
     throwDamageToMage: 1
     staffDamage: 1
@@ -55,8 +55,8 @@ MonoBehaviour:
     frostShatterDamage: 0.5
   - enemyName: StoneGolem Mini Boss
     foundIn: Level 3
-    health: 13
-    hitDamageToMage: 1
+    health: 15
+    hitDamageToMage: 2
     throwDamageToMage: 0
     staffDamage: 1
     fireballDamage: 2
@@ -65,9 +65,9 @@ MonoBehaviour:
     frostShatterDamage: 0.5
   - enemyName: StoneGolem BOSS
     foundIn: Level 3, Castle
-    health: 38
-    hitDamageToMage: 2
-    throwDamageToMage: 1
+    health: 42
+    hitDamageToMage: 3
+    throwDamageToMage: 2
     staffDamage: 1
     fireballDamage: 2
     thunderstormRainDamage: 1
@@ -75,7 +75,7 @@ MonoBehaviour:
     frostShatterDamage: 0.5
   - enemyName: Dragon
     foundIn: Castle (final boss, its fire attacks are below)
-    health: 130
+    health: 150
     hitDamageToMage: 0
     throwDamageToMage: 0
     staffDamage: 1
@@ -86,11 +86,11 @@ MonoBehaviour:
   healthRewardPerBoss: 5
   bossDodgeChance: 0.3
   miniBossDodgeChance: 0.25
-  dragonWingBlockChance: 0.25
+  dragonWingBlockChance: 0.3
   bossGuardBreakHits: 4
   miniBossGuardBreakHits: 3
   bossCounterChance: 0.35
   miniBossCounterChance: 0.3
-  dragonBreathDamage: 2
+  dragonBreathDamage: 3
   dragonFireballDamage: 1
   dragonFallingFireDamage: 2
