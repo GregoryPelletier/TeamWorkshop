@@ -65,6 +65,10 @@ public class EnemyTactics : MonoBehaviour
         {
             return true;
         }
+        if (KnightTactics.IsKnight(oneChaser.gameObject))
+        {
+            return true;   // the castle knights have their own moves (KnightTactics)
+        }
         return oneChaser.GetComponent<LivingDecoration>() != null || oneChaser.GetComponent<DragonBoss>() != null;
     }
 
@@ -98,11 +102,11 @@ public class EnemyTactics : MonoBehaviour
         myLooks = GetComponent<CharacterLooks>();
         if (chaseBrain != null)
         {
-            chaseBrain.moveSpeed = Mathf.Min(chaseBrain.moveSpeed * Random.Range(0.85f, 1.15f), GameLimits.Current.enemyTopSpeed);   // no two quite the same, never above the top speed
+            chaseBrain.moveSpeed = Mathf.Min(chaseBrain.moveSpeed * Random.Range(0.85f, 1.15f), EnemyBehavior.Current.enemyTopSpeed);   // no two quite the same, never above the top speed
         }
-        shortestRest = shortestRest * GameLimits.Current.enemySpecialMoveRestScale;
-        longestRest = longestRest * GameLimits.Current.enemySpecialMoveRestScale;
-        nextMoveTime = Time.time + Random.Range(1f, 3f) * GameLimits.Current.enemySpecialMoveRestScale;
+        shortestRest = shortestRest * EnemyBehavior.Current.enemySpecialMoveRestScale;
+        longestRest = longestRest * EnemyBehavior.Current.enemySpecialMoveRestScale;
+        nextMoveTime = Time.time + Random.Range(1f, 3f) * EnemyBehavior.Current.enemySpecialMoveRestScale;
     }
 
     bool FreeToMove()
@@ -130,7 +134,7 @@ public class EnemyTactics : MonoBehaviour
         }
         // walkers sometimes step back after a swing, so they don't just stand and trade hits
         bool attackingNow = meleeAttack != null && meleeAttack.IsAttacking;
-        if (wasAttacking && !attackingNow && chaseBrain != null && chaseBrain.moveStyle == ChaseAI.MoveStyle.Walk && Random.value < GameLimits.Current.enemyStepBackChance && FreeToMove())
+        if (wasAttacking && !attackingNow && chaseBrain != null && chaseBrain.moveStyle == ChaseAI.MoveStyle.Walk && Random.value < EnemyBehavior.Current.enemyStepBackChance && FreeToMove())
         {
             StartCoroutine(StepBack());
         }
@@ -217,6 +221,7 @@ public class EnemyTactics : MonoBehaviour
         }
         int hitDamage = meleeAttack != null ? meleeAttack.damage : 1;
         DamageType hitType = meleeAttack != null ? meleeAttack.damageType : DamageType.Physical;
+        Knockback.NextHit(transform.position, targetHealth, Knockback.EnemyMeleePush);
         targetHealth.TakeDamage(hitDamage, hitType, myHealth.team);
         return true;
     }

@@ -38,9 +38,15 @@ public class PlayerMana : MonoBehaviour
 
     void Awake()
     {
-        maxMana = GameLimits.Current.playerMaxMana;   // set in Assets/Resources/Settings/Game Limits
-        refillPerSecond = GameLimits.Current.manaRefillPerSecond;
+        maxMana = PlayerSettings.Current.playerMaxMana;   // set in Assets/Resources/Settings/Player Settings
+        refillPerSecond = PlayerSettings.Current.manaRefillPerSecond;
         Mana = maxMana;
+        string levelName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.ToLower();
+        if (levelName.Contains("level1"))
+        {
+            // Level 1 starts low: the staff costs nothing, and potions fill the mage up as he goes
+            Mana = Mathf.Min(maxMana, PlayerSettings.Current.playerStartMana);
+        }
         if (carriedMana >= 0f)
         {
             Mana = Mathf.Min(maxMana, carriedMana);

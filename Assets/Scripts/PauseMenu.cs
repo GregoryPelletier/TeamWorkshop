@@ -7,7 +7,8 @@ using UnityEngine.SceneManagement;
 //   Resume        goes back to the game.
 //   How to Play   a short guide: the goal, the controls, the spells, what to do on each level, and boss tips.
 //   Unstuck       moves the player back to the last safe spot they stood on (the U key does this too, without the menu).
-// Secret: Ctrl+Alt+Shift+Esc (or Ctrl+Alt+Shift+Q) opens the Manager menu (spell switches, Invincible, Defeat Passed Enemies).
+// Secret: Ctrl+Alt+Shift+Esc (or Ctrl+Alt+Shift+Q) opens the Manager menu (spell switches, Invincible, Defeat Passed Enemies,
+//   and Go To: jump to any level, or straight to any boss or mini boss in this level, for testing).
 //   Restart Level starts the level again.
 //   Quit Game     closes the game (stops Play mode in the editor).
 // Cheat: Ctrl+Alt+X defeats every enemy the player has already passed (to the left of the player).
@@ -48,6 +49,11 @@ public class PauseMenu : MonoBehaviour
     bool howToOpen;
     int howToPage;
     int soundIndex = -1;
+
+    // Go To panel (Manager menu): the levels in play order, and the bosses found in this level
+    static readonly string[] levelScenes = { "Level1_Woods_Skeleton", "Level2_Woods_FireImp", "Level3_Woods_StoneGolem", "Level4_castle" };
+    static readonly string[] levelLabels = { "Level 1", "Level 2", "Level 3", "Castle" };
+    readonly List<Health> bossesHere = new List<Health>();
 
     static readonly string[] QuickCastKeys = { "B", "N", "M", "," };
     static readonly Color FocusHighlightColor = new Color(1f, 0.85f, 0.3f, 0.95f);
@@ -468,6 +474,7 @@ public class PauseMenu : MonoBehaviour
         SetPaused(true);
         managerOpen = true;
         managerIndex = 0;
+        FindBossesHere();
     }
 
     // Back (or Esc) goes back to wherever the Manager menu was opened from: the pause menu or the game.
@@ -500,7 +507,12 @@ public class PauseMenu : MonoBehaviour
             oneHealth.DefeatNow();
             defeatedCount++;
         }
-        shownNote = "Cheat: defeated " + defeatedCount + " enemies behind you.";
+        string enemyWord = "enemies";
+        if (defeatedCount == 1)
+        {
+            enemyWord = "enemy";
+        }
+        shownNote = "Cheat: defeated " + defeatedCount + " " + enemyWord + " behind you.";
         noteUntil = Time.time + 2f;
     }
 
@@ -608,11 +620,68 @@ public class PauseMenu : MonoBehaviour
         LoadingScreen.LoadScene(SceneManager.GetActiveScene().name);
     }
 
+    // Every boss and mini boss (and the dragon) in this level that is not beaten yet, left to right.
+    void FindBossesHere()
+    {
+        bossesHere.Clear();
+        foreach (Health oneHealth in Health.All)
+        {
+            if (oneHealth == null || oneHealth.team != Team.Enemy || oneHealth.IsDefeated)
+            {
+                continue;
+            }
+            bool isBoss = oneHealth.GetComponent<BossTactics>() != null || oneHealth.GetComponent<DragonBoss>() != null;
+            if (isBoss)
+            {
+                bossesHere.Add(oneHealth);
+            }
+        }
+        bossesHere.Sort((firstBoss, secondBoss) => firstBoss.transform.position.x.CompareTo(secondBoss.transform.position.x));
+    }
+
+    // Go To Level (Manager menu): loads that level from its start.
+    void GoToLevel(int levelIndex)
+    {
+        SetPaused(false);
+        LoadingScreen.LoadScene(levelScenes[levelIndex]);
+    }
+
+    // Go To Boss (Manager menu): puts the player two and a half steps to the left of the boss, a little above it.
+    // If it lands somewhere bad, Unstuck (U) moves the player back to an earlier safe spot.
+    void GoToBoss(Health targetBoss)
+    {
+        if (targetBoss == null || targetBoss.IsDefeated || playerHealth == null)
+        {
+            return;
+        }
+        Vector3 bossSpot = targetBoss.transform.position;
+        Vector3 sendSpot = new Vector3(bossSpot.x - 2.5f, bossSpot.y + 1f, playerHealth.transform.position.z);
+        playerHealth.transform.position = sendSpot;
+        if (playerBody != null)
+        {
+            playerBody.position = sendSpot;
+            playerBody.linearVelocity = Vector2.zero;
+        }
+        Physics2D.SyncTransforms();
+        safeSpots.Add(sendSpot);
+        SetPaused(false);
+        shownNote = "Moved next to " + targetBoss.name + ".";
+        if (targetBoss.IsHeld)
+        {
+            // the boss is locked in its cage: hand over the cage key too, so the fight can be tested
+            BossKey.GiveKeyForTesting();
+            shownNote = "Moved next to " + targetBoss.name + " (cage key given).";
+        }
+        noteUntil = Time.time + 2f;
+    }
+
     void QuitGame()
     {
         SetPaused(false);
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
+#elif UNITY_WEBGL
+        LoadingScreen.LoadScene("TitleScreen");
 #else
         Application.Quit();
 #endif
@@ -620,7 +689,7 @@ public class PauseMenu : MonoBehaviour
 
     // ---------------- How to Play ----------------
 
-    static readonly string[] howToTitles =
+    static readonly string[] howToTitles =                                                                                                                                                                                                                                                          
     {
         "The Goal",
         "Controls",
@@ -656,7 +725,8 @@ public class PauseMenu : MonoBehaviour
             "Cast spell: Right Click, B, or RT",
             "Pick spell: 1-4, Scroll, or RB",
             "Quick cast: B  N  M  ,",
-            "Shield: hold Shift or LB (walk slowly while it is up)",
+            "Shield: tap Shift or LB (it stays up 7 seconds, tap again to drop it)",
+            "Light Orb: L or Y (finds hidden mana potions)",
             "Unstuck: U        Menu: Esc, P, or Start",
             "Show or hide the controls card: H"
         },
@@ -669,7 +739,7 @@ public class PauseMenu : MonoBehaviour
             "",
             "Every spell costs {spellCost} mana. The blue bar holds up to {maxMana}.",
             "Mana refills by itself, and beaten enemies, jars, barrels and",
-            "boxes drop mana crystals. Golden jars near each boss hold {goldenJar}.",
+            "boxes drop mana potions. Golden jars near each boss hold {goldenJar}.",
             "Your health (the red bar) comes back when you are out of a fight."
         },
         new string[]
@@ -742,8 +812,9 @@ public class PauseMenu : MonoBehaviour
         {
             "Thrown attacks appear at the edge of the screen and wait",
             "a second before they fly. Use that second to get ready.",
-            "Hold the shield to block hits. It costs a little mana.",
-            "Break jars, barrels and boxes for mana. The golden jars by the bosses hold {goldenJar}.",
+            "Hold the shield to block hits. It costs {shieldCost} mana each time it goes up.",
+            "Faint sparkles mean hidden mana. Press L for the Light Orb to find it.",
+            "Break jars, barrels and boxes for mana. Kneel by a golden jar near a boss to open it: {goldenJar}.",
             "Stuck? Press U to go back to the last safe spot.",
             "Running low? Back away from the fight to heal.",
             "Beat a level's boss and your max health goes up by {bossReward}."
@@ -828,19 +899,20 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
-    // Puts the numbers from Game Limits (Assets/Resources/Settings) into the guide's text.
+    // Puts the numbers from the settings files (Assets/Resources/Settings) into the guide's text.
     static string[] FillNumbers(string[] pageLines)
     {
-        GameLimits gameLimits = GameLimits.Current;
-        float goldenJarMana = gameLimits.crystalsPerGoldenJar * gameLimits.manaPerGoldenCrystal;
+        ManaPickupSettings manaPickupSettings = ManaPickupSettings.Current;
+        float goldenJarMana = manaPickupSettings.crystalsPerGoldenJar * manaPickupSettings.manaPerGoldenCrystal;
         string[] filledLines = new string[pageLines.Length];
         for (int lineIndex = 0; lineIndex < pageLines.Length; lineIndex++)
         {
             filledLines[lineIndex] = pageLines[lineIndex]
-                .Replace("{spellCost}", Mathf.RoundToInt(gameLimits.fireballCost).ToString())
-                .Replace("{maxMana}", Mathf.RoundToInt(gameLimits.playerMaxMana).ToString())
+                .Replace("{spellCost}", Mathf.RoundToInt(SpellSettings.Current.fireballCost).ToString())
+                .Replace("{shieldCost}", Mathf.RoundToInt(PlayerSettings.Current.shieldManaCost).ToString())
+                .Replace("{maxMana}", Mathf.RoundToInt(PlayerSettings.Current.playerMaxMana).ToString())
                 .Replace("{goldenJar}", Mathf.RoundToInt(goldenJarMana).ToString())
-                .Replace("{bossReward}", gameLimits.healthRewardPerBoss.ToString());
+                .Replace("{bossReward}", BossSettings.Current.healthRewardPerBoss.ToString());
         }
         return filledLines;
     }
@@ -985,8 +1057,9 @@ public class PauseMenu : MonoBehaviour
         "Jump: Space or A / Cross",
         "Kneel: hold S / Down, or tap C",
         "Wand shot: Click, V, or X / Sq",
-        "Shield: hold Shift / Left Bumper",
+        "Shield: tap Shift / Left Bumper",
         "   (you can walk with it up)",
+        "Light Orb: L / Y",
         "Unstuck: U",
         "Show controls: H",
         "Menu: Esc, P, or Start"
@@ -1256,6 +1329,79 @@ public class PauseMenu : MonoBehaviour
         float sidePanelWidth = Screen.width * 0.28f;
         float sideTop = Screen.height * 0.26f;
         DrawKeysPanel("Manager Keys", managerKeys, panelLeft + panelWidth + Screen.width * 0.03f, sideTop, sidePanelWidth, smallSize);
+
+        float goToLeft = Screen.width * PlayerHud.SafeEdge;
+        float goToWidth = panelLeft - Screen.width * 0.06f;
+        DrawGoToPanel(goToLeft, sideTop, goToWidth, smallSize, smallButtonStyle);
+    }
+
+    // Go To panel, left of the Manager buttons: a button for each level, and one for each boss and mini boss
+    // still standing in this level. Mouse only (the arrow keys stay on the middle buttons).
+    void DrawGoToPanel(float goToLeft, float goToTop, float goToWidth, int smallSize, GUIStyle buttonStyle)
+    {
+        float buttonHeight = Screen.height * 0.05f;
+        float buttonGap = buttonHeight * 0.25f;
+        float padding = Screen.width * 0.012f;
+        float headerHeight = Screen.height * 0.05f;
+        int levelRows = (levelScenes.Length + 1) / 2;
+        int bossRows = Mathf.Max(1, bossesHere.Count);
+        float boxHeight = headerHeight * 2f + (levelRows + bossRows) * (buttonHeight + buttonGap) + padding * 2f;
+
+        Color oldColor = GUI.color;
+        GUI.color = new Color(0f, 0f, 0f, 0.55f);
+        GUI.DrawTexture(new Rect(goToLeft, goToTop - headerHeight, goToWidth, boxHeight), Texture2D.whiteTexture);
+        GUI.color = oldColor;
+
+        float innerLeft = goToLeft + padding;
+        float innerWidth = goToWidth - padding * 2f;
+        float halfWidth = (innerWidth - padding) * 0.5f;
+        Color headerColor = new Color(1f, 0.85f, 0.3f);
+
+        Rect levelHeader = new Rect(innerLeft, goToTop - headerHeight + padding * 0.5f, innerWidth, headerHeight);
+        ScreenText.Draw(levelHeader, "Go To Level", smallSize, TextAnchor.MiddleCenter, headerColor, false);
+        float rowTop = goToTop + padding * 0.5f;
+        for (int levelIndex = 0; levelIndex < levelScenes.Length; levelIndex++)
+        {
+            bool rightColumn = levelIndex % 2 == 1;
+            Rect levelRect = new Rect(rightColumn ? innerLeft + halfWidth + padding : innerLeft, rowTop, halfWidth, buttonHeight);
+            if (GUI.Button(levelRect, levelLabels[levelIndex], buttonStyle))
+            {
+                GoToLevel(levelIndex);
+                return;
+            }
+            if (rightColumn)
+            {
+                rowTop += buttonHeight + buttonGap;
+            }
+        }
+        if (levelScenes.Length % 2 == 1)
+        {
+            rowTop += buttonHeight + buttonGap;
+        }
+
+        Rect bossHeader = new Rect(innerLeft, rowTop, innerWidth, headerHeight);
+        ScreenText.Draw(bossHeader, "Go To Boss", smallSize, TextAnchor.MiddleCenter, headerColor, false);
+        rowTop += headerHeight;
+        if (bossesHere.Count == 0)
+        {
+            Rect noneArea = new Rect(innerLeft, rowTop, innerWidth, buttonHeight);
+            ScreenText.Draw(noneArea, "No bosses left in this level", smallSize, TextAnchor.MiddleCenter, Color.white, false);
+            return;
+        }
+        foreach (Health oneBoss in bossesHere)
+        {
+            if (oneBoss == null)
+            {
+                continue;
+            }
+            Rect bossRect = new Rect(innerLeft, rowTop, innerWidth, buttonHeight);
+            if (GUI.Button(bossRect, oneBoss.name, buttonStyle))
+            {
+                GoToBoss(oneBoss);
+                return;
+            }
+            rowTop += buttonHeight + buttonGap;
+        }
     }
 
     void OnGUI()
@@ -1267,7 +1413,7 @@ public class PauseMenu : MonoBehaviour
         int smallSize = ScreenText.SizeFor(0.022f);
         if (!isPaused)
         {
-            Rect hintArea = new Rect(0f, Screen.height * 0.01f, Screen.width - Screen.width * 0.01f, Screen.height * 0.05f);
+            Rect hintArea = new Rect(0f, Screen.height * PlayerHud.SafeEdge, Screen.width * (1f - PlayerHud.SafeEdge), Screen.height * 0.05f);
             // the HUD box shows the Esc hint now (this one is only used if the HUD is missing)
             if (!PlayerHud.IsShowing)
             {
@@ -1275,8 +1421,8 @@ public class PauseMenu : MonoBehaviour
             }
             if (Health.playerInvincible)
             {
-                Rect invincibleArea = new Rect(0f, Screen.height * 0.05f, Screen.width - Screen.width * 0.01f, Screen.height * 0.05f);
-                ScreenText.Draw(invincibleArea, "INVINCIBLE", smallSize, TextAnchor.UpperRight, Color.yellow, false);
+                Rect invincibleArea = new Rect(0f, Screen.height * (1f - PlayerHud.SafeEdge) - Screen.height * 0.05f, Screen.width * (1f - PlayerHud.SafeEdge), Screen.height * 0.05f);   // bottom right, clear of the boss bar
+                ScreenText.Draw(invincibleArea, "INVINCIBLE", smallSize, TextAnchor.LowerRight, Color.yellow, false);
             }
             if (Time.time < noteUntil)
             {
@@ -1369,7 +1515,12 @@ public class PauseMenu : MonoBehaviour
         {
             DrawFocusOutline(quitRect);
         }
-        if (GUI.Button(quitRect, "Quit Game", buttonStyle))
+#if UNITY_WEBGL && !UNITY_EDITOR
+        string quitLabel = "Title Screen";
+#else
+        string quitLabel = "Quit Game";
+#endif
+        if (GUI.Button(quitRect, quitLabel, buttonStyle))
         {
             ActivatePauseItem(4);
         }

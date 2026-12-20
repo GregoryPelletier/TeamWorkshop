@@ -32,9 +32,9 @@ namespace Sketchfab
 		}
 
 		// Sketchfab elements
-		public SketchfabBrowserManager _browserManager;
-		public SketchfabLogger _logger;
-		public SketchfabUI _ui;
+		[System.NonSerialized] public SketchfabBrowserManager _browserManager;
+		[System.NonSerialized] public SketchfabLogger _logger;
+		[System.NonSerialized] public SketchfabUI _ui;
 		SketchfabModelWindow _skfbWin;
 
 		int _thumbnailSize = 128;

@@ -207,6 +207,7 @@ public class FallingRock : MonoBehaviour
         {
             return false;
         }
+        Knockback.NextHit(transform.position, targetPlayer, Knockback.FallingRockPush);
         targetPlayer.TakeDamage(damage, DamageType.Physical, Team.Enemy);
         return true;
     }

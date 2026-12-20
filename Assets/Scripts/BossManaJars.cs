@@ -2,18 +2,19 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Three special golden mana jars stand near every boss (the boss of each level, the returning bosses
-// in the castle, and the dragon). Break one with the staff or a spell and out comes a mana crystal
-// worth 75 mana (the numbers are in Game Limits). They glow gold and sparkle so they are easy to spot. The jars are placed on the side the mage
-// comes from, on solid ground, never inside a cage or a stump. It makes itself (nothing is added by hand).
+// Four special golden mana jars stand near every boss (the boss of each level, the returning bosses
+// in the castle, and the dragon), back where the fight starts. Kneel next to one (Down arrow, S or C)
+// and it opens: out comes its mana (the numbers are in Mana Pickup Settings). Shots and spells fly
+// straight past them, so one is never broken by accident. They glow gold and sparkle so they are easy
+// to spot, and stand on solid ground, never inside a cage or a stump. It makes itself (nothing is added by hand).
 public class BossManaJars : MonoBehaviour
 {
-    // set in Assets/Resources/Settings/Game Limits
+    // set in Assets/Resources/Settings/Mana Pickup Settings
     static int JarsPerBoss
     {
         get
         {
-            return GameLimits.Current.goldenJarsPerBoss;
+            return ManaPickupSettings.Current.goldenJarsPerBoss;
         }
     }
 
@@ -122,17 +123,39 @@ public class BossManaJars : MonoBehaviour
         {
             feetHeight = FindFeet(bossBox.center.x, bossBox.center.y);
         }
+        // The jars stand back where the fight starts, behind the mage while he faces the boss, so his
+        // spells fly away from them. They stay closer than the distance at which the boss heals.
+        float bossX = bossHealth.transform.position.x;
+        float nearX = Mathf.Min(bossX - 6.5f, Mathf.Min(bossBox.min.x, clearEdge) - 2.5f);
+        float farX = bossX - (BossFightReset.HealDistance - 0.8f);
+        if (farX > nearX - 2.4f)
+        {
+            farX = nearX - 3.2f;   // a very wide boss (the dragon): just keep a row of jars back from it
+        }
+        // never behind a gate that stands between them and the boss
+        foreach (ArenaGate oneGate in FindObjectsByType<ArenaGate>())
+        {
+            float gateX = oneGate.transform.position.x;
+            if (gateX < nearX && gateX + 0.8f > farX)
+            {
+                farX = gateX + 0.8f;
+            }
+        }
         int jarsPlaced = 0;
-        float spotX = clearEdge - 1.4f;
-        for (int tryCount = 0; tryCount < 10 && jarsPlaced < JarsPerBoss; tryCount++)
+        float spotX = nearX;
+        for (int tryCount = 0; tryCount < 24 && jarsPlaced < JarsPerBoss && spotX >= farX - 2f; tryCount++)
         {
             float groundHeight;
             if (FindGround(spotX, feetHeight, out groundHeight) && RoomForJar(spotX, groundHeight))
             {
                 MakeJar(new Vector3(spotX, groundHeight, 0f));
                 jarsPlaced = jarsPlaced + 1;
+                spotX = spotX - 0.8f;
             }
-            spotX = spotX - 0.75f;
+            else
+            {
+                spotX = spotX - 0.3f;
+            }
         }
     }
 
@@ -189,7 +212,7 @@ public class BossManaJars : MonoBehaviour
     {
         GameObject jarObject = new GameObject("Special Mana Jar");
         SpriteRenderer jarRenderer = jarObject.AddComponent<SpriteRenderer>();
-        jarRenderer.sprite = jarSprite != null ? jarSprite : Resources.Load<Sprite>("HUD/HudMana");
+        jarRenderer.sprite = jarSprite != null ? jarSprite : Resources.Load<Sprite>("HUD/HudManaPotion");
         jarRenderer.sortingOrder = 5;
         if (jarTemplate != null)
         {
@@ -205,11 +228,7 @@ public class BossManaJars : MonoBehaviour
         jarObject.transform.localScale = new Vector3(jarScale, jarScale, 1f);
         float bottomOffset = jarRenderer.sprite != null ? -jarRenderer.sprite.bounds.min.y * jarScale : 0f;
         jarObject.transform.position = new Vector3(groundSpot.x, groundSpot.y + bottomOffset, 0f);
-        Health jarHealth = jarObject.AddComponent<Health>();
-        jarHealth.team = Team.Neutral;
-        jarHealth.maxHealth = 1;
-        jarHealth.RefillHealth();
-        jarObject.AddComponent<SpecialManaJar>();
+        jarObject.AddComponent<SpecialManaJar>();   // no Health and no collider: shots and spells pass straight by
 
         // a soft golden glow around it, so it stands out from the plain jars
         GameObject glowObject = new GameObject("Jar Glow");
@@ -225,15 +244,18 @@ public class BossManaJars : MonoBehaviour
     }
 }
 
-// A golden jar that drops one mana crystal worth 75 (set in Game Limits) when it is broken.
+// A golden jar that opens when the mage kneels next to it, dropping its mana crystals (set in Mana Pickup Settings).
 public class SpecialManaJar : MonoBehaviour
 {
-    // set in Assets/Resources/Settings/Game Limits
+    static bool toldHowToOpen;
+    PlayerMovement playerMovement;
+
+    // set in Assets/Resources/Settings/Mana Pickup Settings
     static int CrystalCount
     {
         get
         {
-            return GameLimits.Current.crystalsPerGoldenJar;
+            return ManaPickupSettings.Current.crystalsPerGoldenJar;
         }
     }
 
@@ -241,34 +263,41 @@ public class SpecialManaJar : MonoBehaviour
     {
         get
         {
-            return GameLimits.Current.manaPerGoldenCrystal;
+            return ManaPickupSettings.Current.manaPerGoldenCrystal;
         }
     }
 
-    Health jarHealth;
     SpriteRenderer jarPicture;
     float nextSparkleTime;
     SpriteRenderer jarGlow;
 
     void Start()
     {
-        jarHealth = GetComponent<Health>();
         jarPicture = GetComponent<SpriteRenderer>();
         Transform glowTransform = transform.Find("Jar Glow");
         jarGlow = glowTransform != null ? glowTransform.GetComponent<SpriteRenderer>() : null;
-        jarHealth.WasDefeated += Burst;
-    }
-
-    void OnDestroy()
-    {
-        if (jarHealth != null)
-        {
-            jarHealth.WasDefeated -= Burst;
-        }
+        playerMovement = FindAnyObjectByType<PlayerMovement>();
     }
 
     void Update()
     {
+        if (playerMovement != null && jarPicture != null)
+        {
+            Collider2D mageBody = playerMovement.GetComponent<Collider2D>();
+            Bounds reachBox = jarPicture.bounds;
+            reachBox.Expand(new Vector3(0.5f, 0.4f, 10f));
+            bool mageNear = mageBody != null && reachBox.Intersects(mageBody.bounds);
+            if (mageNear && playerMovement.IsCrouching)
+            {
+                Burst();
+                return;
+            }
+            if (mageNear && !toldHowToOpen)
+            {
+                toldHowToOpen = true;
+                GameMessage.Show("Golden jar! Kneel next to it (Down arrow, S or C) to open it.", 3.5f);
+            }
+        }
         if (jarGlow != null)
         {
             float pulseAmount = 0.6f + 0.2f * Mathf.Sin(Time.time * 3f);

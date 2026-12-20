@@ -229,12 +229,12 @@ public class EndingSequence : MonoBehaviour
     void DrawStoryLine(string storyLine, float lineAlpha)
     {
         float bandHeight = Screen.height * 0.17f;
-        Rect bandRect = new Rect(0f, Screen.height * 0.03f, Screen.width, bandHeight);   // across the sky, so the dragon on the grass stays in view
+        Rect bandRect = new Rect(0f, Screen.height * PlayerHud.SafeEdge, Screen.width, bandHeight);   // across the sky, so the dragon on the grass stays in view
         Color oldColor = GUI.color;
         GUI.color = new Color(0f, 0f, 0f, 0.6f * lineAlpha);
         GUI.DrawTexture(bandRect, Texture2D.whiteTexture);
         float portraitSize = bandHeight * 0.85f;
-        Rect portraitRect = new Rect(Screen.width * 0.04f, bandRect.y + (bandHeight - portraitSize) * 0.5f, portraitSize, portraitSize);
+        Rect portraitRect = new Rect(Screen.width * PlayerHud.SafeEdge, bandRect.y + (bandHeight - portraitSize) * 0.5f, portraitSize, portraitSize);
         if (magePortrait != null)
         {
             GUI.color = new Color(1f, 1f, 1f, lineAlpha);
@@ -242,7 +242,7 @@ public class EndingSequence : MonoBehaviour
         }
         GUI.color = oldColor;
         float textLeft = portraitRect.xMax + Screen.width * 0.03f;
-        Rect textRect = new Rect(textLeft, bandRect.y, Screen.width - textLeft - Screen.width * 0.04f, bandHeight);
+        Rect textRect = new Rect(textLeft, bandRect.y, Screen.width - textLeft - Screen.width * PlayerHud.SafeEdge, bandHeight);
         GUIStyle lineStyle = new GUIStyle(GUI.skin.label);
         lineStyle.fontSize = ScreenText.SizeFor(0.04f);
         lineStyle.fontStyle = FontStyle.Normal;   // plain letters with a thin dark edge are the easiest to read
@@ -322,7 +322,7 @@ public class EndingSequence : MonoBehaviour
     {
         float creditsAlpha = Mathf.Clamp01(stepTime / 1.2f);
         int thanksSize = ScreenText.SizeFor(0.055f);
-        ScreenText.Draw(new Rect(0f, Screen.height * 0.03f, Screen.width, thanksSize * 1.6f), "Thank you for playing Dragon's Toll!", thanksSize, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.35f, creditsAlpha), false);
+        ScreenText.Draw(new Rect(0f, Screen.height * PlayerHud.SafeEdge, Screen.width, thanksSize * 1.6f), "Thank you for playing Dragon's Toll!", thanksSize, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.35f, creditsAlpha), false);
         if (creditsScroll != null)
         {
             float scrollHeight = Screen.height * 0.7f;

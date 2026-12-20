@@ -145,23 +145,45 @@ public class BossTactics : MonoBehaviour
             dodgeChance = 0.25f;
             dodgeCooldown = 2.2f;
         }
-        // the numbers set in Assets/Resources/Settings/Game Limits
-        GameLimits gameLimits = GameLimits.Current;
+        // the numbers set in Assets/Resources/Settings/Boss Settings
+        BossSettings bossSettings = BossSettings.Current;
         if (isDragon)
         {
-            dodgeChance = gameLimits.dragonWingBlockChance;
+            dodgeChance = bossSettings.dragonWingBlockChance;
         }
         else if (isMiniBoss)
         {
-            dodgeChance = gameLimits.miniBossDodgeChance;
-            guardBreakHits = gameLimits.miniBossGuardBreakHits;
-            counterChance = gameLimits.miniBossCounterChance;
+            dodgeChance = bossSettings.miniBossDodgeChance;
+            guardBreakHits = bossSettings.miniBossGuardBreakHits;
+            counterChance = bossSettings.miniBossCounterChance;
         }
         else
         {
-            dodgeChance = gameLimits.bossDodgeChance;
-            guardBreakHits = gameLimits.bossGuardBreakHits;
-            counterChance = gameLimits.bossCounterChance;
+            dodgeChance = bossSettings.bossDodgeChance;
+            guardBreakHits = bossSettings.bossGuardBreakHits;
+            counterChance = bossSettings.bossCounterChance;
+        }
+        // each level's bosses fight a little harder than the level before
+        if (lowerName.Contains("skeleton"))
+        {
+            dodgeChance = bossSettings.skeletonDodgeChance;
+            guardBreakHits = bossSettings.skeletonGuardBreakHits;
+            counterChance = bossSettings.skeletonCounterChance;
+            shieldBackAfterHits = bossSettings.skeletonShieldBackAfterHits;
+            guardSeconds = 1.4f;
+        }
+        else if (lowerName.Contains("imp"))
+        {
+            dodgeChance = bossSettings.fireImpDodgeChance;
+            guardBreakHits = bossSettings.fireImpGuardBreakHits;
+            counterChance = bossSettings.fireImpCounterChance;
+        }
+        else if (lowerName.Contains("golem"))
+        {
+            dodgeChance = bossSettings.stoneGolemDodgeChance;
+            guardBreakHits = bossSettings.stoneGolemGuardBreakHits;
+            counterChance = bossSettings.stoneGolemCounterChance;
+            guardSeconds = 2.4f;
         }
         nextMoveTime = Time.time + 1.5f;
     }
@@ -280,6 +302,7 @@ public class BossTactics : MonoBehaviour
         {
             myLooks.PlayAttack();
         }
+        Knockback.NextHit(transform.position, targetHealth, Knockback.BossMeleePush);
         targetHealth.TakeDamage(Mathf.Max(1, MeleeDamage()), DamageType.Physical, myHealth.team);
         Pop("Counter!", new Color(1f, 0.5f, 0.4f));
         SparkEffects.Burst(playerBox.center, Color.white, new Color(1f, 0.4f, 0.3f), 8, 2f, 0.7f, mySprite);
@@ -670,10 +693,12 @@ public class BossTactics : MonoBehaviour
                 Vector3 groundSpot = new Vector3(landBox.center.x, landBox.min.y + 0.05f, 0f);
                 SparkEffects.Burst(groundSpot, new Color(0.9f, 0.8f, 0.6f), new Color(0.45f, 0.35f, 0.25f), 20, 3.5f, 1f, mySprite);
                 PlayerMana.PlaySound("ThrowWhoosh", 0.7f);
+                CameraShake.Shake(0.35f, 0.22f);   // the ground shakes when it lands
                 Bounds playerBox = targetHealth.BodyBounds();
                 bool playerOnGround = playerBox.min.y < landBox.min.y + 0.35f;
                 if (playerOnGround && Mathf.Abs(playerBox.center.x - landBox.center.x) < 1.5f)
                 {
+                    Knockback.NextHit(landBox.center, targetHealth, Knockback.BossStompPush);
                     targetHealth.TakeDamage(Mathf.Max(1, MeleeDamage()), DamageType.Physical, myHealth.team);
                 }
             }
@@ -697,9 +722,9 @@ public class BossTactics : MonoBehaviour
             }
             float throwSpeed = myThrower.throwSpeed > 0f ? myThrower.throwSpeed : 0f;
             float fromX = transform.position.x;
-            EnemyProjectile.ThrowFromScreenEdge(myThrower.projectile, fromX, targetHealth, throwSpeed, -12f);
-            EnemyProjectile.ThrowFromScreenEdge(myThrower.projectile, fromX, targetHealth, throwSpeed, 0f);
-            EnemyProjectile.ThrowFromScreenEdge(myThrower.projectile, fromX, targetHealth, throwSpeed, 12f);
+            myThrower.SetDamageOn(EnemyProjectile.ThrowFromScreenEdge(myThrower.projectile, fromX, targetHealth, throwSpeed, -12f));
+            myThrower.SetDamageOn(EnemyProjectile.ThrowFromScreenEdge(myThrower.projectile, fromX, targetHealth, throwSpeed, 0f));
+            myThrower.SetDamageOn(EnemyProjectile.ThrowFromScreenEdge(myThrower.projectile, fromX, targetHealth, throwSpeed, 12f));
             PlayerMana.PlaySound("ThrowWhoosh", 0.6f);
             yield return new WaitForSeconds(0.5f);
         }
@@ -870,6 +895,7 @@ public class BossTactics : MonoBehaviour
             return false;
         }
         DamageType hitType = meleeAttack != null ? meleeAttack.damageType : DamageType.Physical;
+        Knockback.NextHit(transform.position, targetHealth, Knockback.BossMeleePush);
         targetHealth.TakeDamage(Mathf.Max(1, MeleeDamage()), hitType, myHealth.team);
         return true;
     }
@@ -984,9 +1010,132 @@ public class BossTactics : MonoBehaviour
 
     // ---------------- what the player sees ----------------
 
-    // a pale glowing bar in front of the boss while its guard is up
+    // a real shield held up in front of the boss while its guard is up (bone for the skeleton,
+    // dark iron for the fire imp, stone for the golem), drawn in code so no picture file is needed
+    static readonly System.Collections.Generic.Dictionary<string, Sprite> shieldPictures = new System.Collections.Generic.Dictionary<string, Sprite>();
+
+    static Sprite ShieldPicture(string shieldStyle)
+    {
+        Sprite madePicture;
+        if (shieldPictures.TryGetValue(shieldStyle, out madePicture) && madePicture != null)
+        {
+            return madePicture;
+        }
+        Color faceColor = new Color(0.62f, 0.65f, 0.7f);
+        Color rimColor = new Color(0.25f, 0.26f, 0.3f);
+        Color studColor = new Color(0.85f, 0.75f, 0.35f);
+        if (shieldStyle == "round")
+        {
+            faceColor = new Color(0.62f, 0.63f, 0.66f);
+            rimColor = new Color(0.3f, 0.31f, 0.34f);
+            studColor = new Color(0.85f, 0.86f, 0.9f);
+        }
+        else if (shieldStyle == "bone")
+        {
+            faceColor = new Color(0.88f, 0.84f, 0.72f);
+            rimColor = new Color(0.42f, 0.33f, 0.24f);
+            studColor = new Color(0.55f, 0.5f, 0.42f);
+        }
+        else if (shieldStyle == "fire")
+        {
+            faceColor = new Color(0.3f, 0.22f, 0.2f);
+            rimColor = new Color(1f, 0.5f, 0.15f);
+            studColor = new Color(1f, 0.8f, 0.3f);
+        }
+        else if (shieldStyle == "stone")
+        {
+            faceColor = new Color(0.5f, 0.48f, 0.45f);
+            rimColor = new Color(0.28f, 0.26f, 0.24f);
+            studColor = new Color(0.35f, 0.6f, 0.75f);
+        }
+        const int pictureWidth = 48;
+        const int pictureHeight = 64;
+        Texture2D shieldTexture = new Texture2D(pictureWidth, pictureHeight, TextureFormat.RGBA32, false);
+        shieldTexture.filterMode = FilterMode.Point;
+        shieldTexture.wrapMode = TextureWrapMode.Clamp;
+        for (int pixelY = 0; pixelY < pictureHeight; pixelY++)
+        {
+            for (int pixelX = 0; pixelX < pictureWidth; pixelX++)
+            {
+                // a heater shield: straight sides at the top, curving to a point at the bottom
+                float sideShare = Mathf.Abs(pixelX - (pictureWidth - 1) * 0.5f) / (pictureWidth * 0.5f);
+                float heightShare = pixelY / (float)(pictureHeight - 1);
+                float halfWidthHere = heightShare > 0.45f ? 1f : Mathf.Sqrt(Mathf.Clamp01(heightShare / 0.45f));
+                bool insideShield = sideShare <= halfWidthHere && heightShare < 0.97f;
+                bool onRim = insideShield && (sideShare > halfWidthHere - 0.16f || heightShare > 0.9f || heightShare < 0.06f);
+                if (shieldStyle == "round")
+                {
+                    // the skeleton's own round iron shield, seen from the front: an eight-sided plate with a dark rim
+                    Vector2 fromMiddle = new Vector2((pixelX - (pictureWidth - 1) * 0.5f) / (pictureWidth * 0.5f), (pixelY - (pictureHeight - 1) * 0.5f) / (pictureWidth * 0.5f));
+                    float octagonSize = Mathf.Max(Mathf.Max(Mathf.Abs(fromMiddle.x), Mathf.Abs(fromMiddle.y)), (Mathf.Abs(fromMiddle.x) + Mathf.Abs(fromMiddle.y)) * 0.75f);
+                    insideShield = octagonSize <= 0.98f;
+                    onRim = insideShield && octagonSize > 0.82f;
+                }
+                float studGap = Vector2.Distance(new Vector2(pixelX, pixelY), new Vector2((pictureWidth - 1) * 0.5f, shieldStyle == "round" ? (pictureHeight - 1) * 0.5f : pictureHeight * 0.58f));
+                Color pixelColor = Color.clear;
+                if (insideShield)
+                {
+                    float shade = 0.85f + 0.3f * (1f - sideShare) * heightShare;
+                    pixelColor = onRim ? rimColor : faceColor * shade;
+                    if (studGap < 5f)
+                    {
+                        pixelColor = studColor;
+                    }
+                    pixelColor.a = 1f;
+                }
+                shieldTexture.SetPixel(pixelX, pixelY, pixelColor);
+            }
+        }
+        shieldTexture.Apply();
+        madePicture = Sprite.Create(shieldTexture, new Rect(0, 0, pictureWidth, pictureHeight), new Vector2(0.5f, 0.5f), pictureHeight);
+        shieldPictures[shieldStyle] = madePicture;
+        return madePicture;
+    }
+
+    string ShieldStyleName()
+    {
+        string lowerName = name.ToLower();
+        if (lowerName.Contains("skeleton"))
+        {
+            return OwnShieldParts().Length > 0 ? "round" : "bone";
+        }
+        if (lowerName.Contains("imp"))
+        {
+            return "fire";
+        }
+        if (lowerName.Contains("golem"))
+        {
+            return "stone";
+        }
+        return "iron";
+    }
+
+    // The boss's own shield model (the skeleton carries a round shield at its side).
+    Renderer[] ownShieldParts;
+
+    Renderer[] OwnShieldParts()
+    {
+        if (ownShieldParts == null)
+        {
+            System.Collections.Generic.List<Renderer> foundParts = new System.Collections.Generic.List<Renderer>();
+            foreach (Renderer onePart in GetComponentsInChildren<Renderer>(true))
+            {
+                string partName = onePart.name.ToLower();
+                if (partName.Contains("shield") && !partName.Contains("bubble") && !partName.Contains("ring") && onePart.name != "Boss Guard")
+                {
+                    foundParts.Add(onePart);
+                }
+            }
+            ownShieldParts = foundParts.ToArray();
+        }
+        return ownShieldParts;
+    }
+
     void ShowGuard(bool showIt)
     {
+        // playtest: the drawn shield in front of the boss looked fake, so nothing extra is drawn now.
+        // The boss keeps its own shield, and a block still shows "Blocked!" with sparks and a clang.
+        showIt = false;
         if (!showIt)
         {
             if (guardRenderer != null)
@@ -1000,7 +1149,7 @@ public class BossTactics : MonoBehaviour
             GameObject guardObject = new GameObject("Boss Guard");
             guardObject.transform.SetParent(transform, true);
             guardRenderer = guardObject.AddComponent<SpriteRenderer>();
-            guardRenderer.sprite = SparkEffects.DotSprite();
+            guardRenderer.sprite = ShieldPicture(ShieldStyleName());
             if (mySprite != null)
             {
                 guardRenderer.sharedMaterial = mySprite.sharedMaterial;   // lit the same way as the boss
@@ -1019,18 +1168,24 @@ public class BossTactics : MonoBehaviour
         }
         Bounds myBox = myHealth.BodyBounds();
         Transform guardTransform = guardRenderer.transform;
-        guardTransform.position = new Vector3(myBox.center.x + guardSide * (myBox.extents.x + 0.05f), myBox.center.y, transform.position.z - 0.1f);
-        guardTransform.rotation = Quaternion.identity;
+        // held up at chest height on the side the mage is on, a little in front of the body
+        bool roundShield = ShieldStyleName() == "round";
+        float wantHeight = Mathf.Clamp(myBox.size.y * (roundShield ? 0.38f : 0.55f), 0.45f, 1.6f);
+        float wantWidth = wantHeight * 0.75f;   // the picture is 3 wide by 4 tall (the round shield sits in its middle)
+        if (roundShield)
+        {
+            wantHeight = wantHeight * 4f / 3f;
+            wantWidth = wantHeight * 0.75f;
+        }
+        guardTransform.position = new Vector3(myBox.center.x + guardSide * (myBox.extents.x * 0.75f), myBox.center.y + myBox.size.y * (roundShield ? -0.02f : 0.08f), transform.position.z - 0.1f);
+        guardTransform.rotation = Quaternion.Euler(0f, 0f, -6f * guardSide);
         Vector3 parentScale = transform.lossyScale;
-        float spriteSize = guardRenderer.sprite != null ? guardRenderer.sprite.bounds.size.x : 1f;
-        float wantWidth = 0.4f;
-        float wantHeight = myBox.size.y * 0.95f;
+        Vector2 spriteSize = guardRenderer.sprite != null ? (Vector2)guardRenderer.sprite.bounds.size : Vector2.one;
         guardTransform.localScale = new Vector3(
-            wantWidth / Mathf.Max(0.001f, spriteSize * Mathf.Abs(parentScale.x)),
-            wantHeight / Mathf.Max(0.001f, spriteSize * Mathf.Abs(parentScale.y)),
+            wantWidth / Mathf.Max(0.001f, spriteSize.x * Mathf.Abs(parentScale.x)),
+            wantHeight / Mathf.Max(0.001f, spriteSize.y * Mathf.Abs(parentScale.y)),
             1f);
-        float pulseAmount = 0.8f + 0.2f * Mathf.Sin(Time.time * 12f);
-        guardRenderer.color = new Color(0.8f, 0.92f, 1f, pulseAmount);
+        guardRenderer.color = Color.white;
     }
 
     void Pop(string shownText, Color textColor)

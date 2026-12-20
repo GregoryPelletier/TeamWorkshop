@@ -48,7 +48,7 @@ public class CageLock : MonoBehaviour
             if (Time.time >= nextHintTime)
             {
                 nextHintTime = Time.time + 4f;
-                GameMessage.Show(messageWhenLocked, 3f);
+                GameMessage.Show(messageWhenLocked + " Press L for the Light Orb to help find it.", 3.5f);
             }
             return;
         }

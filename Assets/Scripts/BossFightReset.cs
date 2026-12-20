@@ -16,6 +16,15 @@ public class BossFightReset : MonoBehaviour
 
     static BossFightReset resetInstance;
 
+    // How far the mage can back away from a boss before it starts healing.
+    public static float HealDistance
+    {
+        get
+        {
+            return resetInstance != null ? resetInstance.fallBackRange : 10f;
+        }
+    }
+
     Health playerHealth;
     readonly List<Health> bossList = new List<Health>();
     readonly Dictionary<Health, float> fightGateX = new Dictionary<Health, float>();

@@ -1,22 +1,22 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// The mage's magic shield. Hold Left Shift (or the gamepad's left shoulder button) to raise it.
+// The mage's magic shield. Tap Left Shift (or the gamepad's left shoulder button) to raise it.
+// It stays up by itself for Hold Seconds (7), then fades away over Fade Seconds, still blocking while it fades
+// (all set on the Player Settings file). Tap the key again to drop it early.
 // While it is up a glowing bubble covers the mage and every hit is blocked: thrown fireballs and bones
-// break on it, and swings and bites do nothing. The mage can walk (a little slower) but cannot attack or cast.
-// Raising it takes Mana Cost (1) mana. It lasts Hold Seconds (5) at most. When you let go of the key (or the time runs out) it keeps blocking
-// for Fade Seconds while the bubble fades away, and you can move and attack again during that time.
-// Then it needs Rest Seconds before it can go up again.
+// break on it, and swings and bites do nothing. The mage can walk (a little slower), swing his staff and cast.
+// Raising it takes Mana Cost mana. Then it needs Rest Seconds before it can go up again.
 public class PlayerShield : MonoBehaviour
 {
     [Tooltip("Longest time the shield can stay up in one go.")]
-    public float holdSeconds = 5f;
+    public float holdSeconds = 10f;
     [Tooltip("Mana it takes to raise the shield.")]
-    public float manaCost = 1f;
+    public float manaCost = 5f;
     [Tooltip("Seconds the shield keeps blocking after you let go of the key, while the bubble fades out.")]
-    public float fadeSeconds = 2.5f;
+    public float fadeSeconds = 1f;
     [Tooltip("Seconds the shield needs to recover after it has faded away.")]
-    public float restSeconds = 1.5f;
+    public float restSeconds = 0.3f;
     public Color bubbleColor = new Color(0.45f, 0.8f, 1f, 0.75f);
     [Tooltip("How much bigger than the mage's height the bubble is.")]
     public float bubbleSize = 1.15f;
@@ -53,9 +53,14 @@ public class PlayerShield : MonoBehaviour
 
     void Update()
     {
-        bool wantShield = testHold || ShieldKeyHeld();
+        bool keyTapped = ShieldKeyTapped();
+        bool wantShield = testHold || keyTapped;
         bool canShield = myHealth == null || !myHealth.IsDefeated;
-        if (wantShield && canShield && !IsUp && !IsFading && Time.time >= readyTime)
+        if (IsUp && keyTapped && Time.time - upTime > 0.3f)
+        {
+            StartFading();   // tapped again: drop it early
+        }
+        else if (wantShield && canShield && !IsUp && !IsFading && Time.time >= readyTime)
         {
             if (testHold || PlayerMana.For(gameObject).TrySpend(manaCost, "Shield"))
             {
@@ -66,7 +71,7 @@ public class PlayerShield : MonoBehaviour
                 readyTime = Time.time + 0.5f;   // not enough mana: try again in a moment
             }
         }
-        else if (IsUp && (!wantShield || !canShield || Time.time - upTime >= holdSeconds))
+        else if (IsUp && (!canShield || Time.time - upTime >= holdSeconds))
         {
             StartFading();
         }
@@ -75,13 +80,9 @@ public class PlayerShield : MonoBehaviour
             LowerShield();
         }
 
-        if (IsUp)
+        if (IsUp && (staffAttack == null || !staffAttack.IsAttacking))
         {
             UpdateShieldPose();
-            if (staffAttack != null)
-            {
-                staffAttack.BusyFor(0.15f);   // no staff swings or spells while holding the shield up
-            }
         }
         if (IsUp || IsFading)
         {
@@ -89,9 +90,32 @@ public class PlayerShield : MonoBehaviour
         }
     }
 
+    // The shield key pressed this frame (Shift with Ctrl or Alt is a shortcut, not the shield).
+    bool ShieldKeyTapped()
+    {
+        bool keyTapped = false;
+        if (Keyboard.current != null)
+        {
+            bool shiftTapped = Keyboard.current.leftShiftKey.wasPressedThisFrame || Keyboard.current.rightShiftKey.wasPressedThisFrame;
+            bool ctrlHeld = Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed;
+            bool altHeld = Keyboard.current.leftAltKey.isPressed || Keyboard.current.rightAltKey.isPressed;
+            keyTapped = shiftTapped && !ctrlHeld && !altHeld;
+        }
+        bool padTapped = Gamepad.current != null && Gamepad.current.leftShoulder.wasPressedThisFrame;
+        return keyTapped || padTapped;
+    }
+
     bool ShieldKeyHeld()
     {
-        bool keyHeld = Keyboard.current != null && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
+        bool keyHeld = false;
+        if (Keyboard.current != null)
+        {
+            bool shiftHeld = Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed;
+            bool ctrlHeld = Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed;
+            bool altHeld = Keyboard.current.leftAltKey.isPressed || Keyboard.current.rightAltKey.isPressed;
+            // Shift with Ctrl or Alt is a shortcut (like Ctrl+Alt+Shift+Q for the Manager menu), not the shield
+            keyHeld = shiftHeld && !ctrlHeld && !altHeld;
+        }
         bool padHeld = Gamepad.current != null && Gamepad.current.leftShoulder.isPressed;
         return keyHeld || padHeld;
     }
