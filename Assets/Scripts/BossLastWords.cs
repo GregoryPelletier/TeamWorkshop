@@ -136,7 +136,7 @@ public class BossSpeech : MonoBehaviour
         Vector3 screenPoint = viewCamera.WorldToScreenPoint(worldSpot);
         float boxWidth = Screen.width * 0.6f;
         float boxHeight = Screen.height * 0.16f;
-        float boxLeft = Mathf.Clamp(screenPoint.x - boxWidth * 0.5f, Screen.width * 0.02f, Screen.width * 0.98f - boxWidth);
+        float boxLeft = Mathf.Clamp(screenPoint.x - boxWidth * 0.5f, Screen.width * PlayerHud.SafeEdge, Screen.width * (1f - PlayerHud.SafeEdge) - boxWidth);
         float boxTop = Mathf.Clamp(Screen.height - screenPoint.y - boxHeight, Screen.height * 0.08f, Screen.height * 0.6f);
         if (screenPoint.z < 0f)
         {

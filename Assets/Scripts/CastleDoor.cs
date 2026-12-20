@@ -127,13 +127,14 @@ public class CastleDoor : MonoBehaviour
         }
         if (playerTransform != null && outsideSpot != null)
         {
+            Vector3 standSpot = OutsideStandSpot();
             Rigidbody2D playerBody = playerTransform.GetComponent<Rigidbody2D>();
             if (playerBody != null)
             {
                 playerBody.linearVelocity = Vector2.zero;
-                playerBody.position = outsideSpot.position;
+                playerBody.position = standSpot;
             }
-            playerTransform.position = outsideSpot.position;
+            playerTransform.position = standSpot;
             Camera mainCamera = Camera.main;
             if (mainCamera != null)
             {
@@ -153,16 +154,38 @@ public class CastleDoor : MonoBehaviour
                     }
                     else
                     {
-                        mainCamera.transform.position = outsideSpot.position + cameraFollow.offset;
+                        mainCamera.transform.position = standSpot + cameraFollow.offset;
                     }
                 }
                 else
                 {
-                    mainCamera.transform.position = outsideSpot.position + new Vector3(0f, 1f, -10f);
+                    mainCamera.transform.position = standSpot + new Vector3(0f, 1f, -10f);
                 }
             }
         }
         GameMessage.Show(openMessage, 4f);
+    }
+
+    // Where the mage stands once outside: the Outside Spot, moved inside the area the camera can show
+    // (the spot was left of it, so the camera could not follow him there and he was off screen),
+    // and set down on the floor.
+    Vector3 OutsideStandSpot()
+    {
+        Vector3 standSpot = outsideSpot.position;
+        if (outsideCameraBounds != null)
+        {
+            Bounds viewBounds = outsideCameraBounds.bounds;
+            standSpot.x = Mathf.Clamp(standSpot.x, viewBounds.min.x + 2.5f, viewBounds.max.x - 2.5f);
+            float floorHeight;
+            Collider2D playerBody = playerTransform != null ? playerTransform.GetComponent<Collider2D>() : null;
+            if (playerBody != null && FloorFinder.FindFloor(new Vector2(standSpot.x, viewBounds.max.y), viewBounds.size.y + 2f, out floorHeight))
+            {
+                // his feet (the bottom of his body) just above the floor, never inside it
+                float feetBelowPosition = playerTransform.position.y - playerBody.bounds.min.y;
+                standSpot.y = floorHeight + feetBelowPosition + 0.05f;
+            }
+        }
+        return standSpot;
     }
 
     void OnGUI()

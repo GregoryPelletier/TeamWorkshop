@@ -193,7 +193,12 @@ public class WandBolt : MonoBehaviour
             {
                 return;   // flies past the caster and anything it cannot hurt
             }
-            hitHealth.TakeDamage(damage, damageType, casterTeam);
+            // the mage's wand shot: an enemy on Enemy Settings takes its own staff damage
+            Knockback.NextHitGoing(flyVelocity.x, Knockback.WandPush);
+            if (!PlayerHits.HitListedEnemy(hitHealth, PlayerAttack.Staff, damageType, casterTeam, 1f))
+            {
+                hitHealth.TakeDamage(damage, damageType, casterTeam);
+            }
             Fizzle();
             return;
         }

@@ -9,7 +9,10 @@ public static class ScreenText
     // A font size that is a share of the screen height (0.04 = 4% of the screen height).
     public static int SizeFor(float heightShare)
     {
-        return Mathf.Max(16, Mathf.RoundToInt(Screen.height * heightShare));
+        // measured against a 16:9 screen: on narrower screens (16:10, 4:3) the text shrinks with the width,
+        // so menus and panels laid out for 16:9 still fit; never smaller than 16 so it stays readable
+        float screenSize = Mathf.Min(Screen.height, Screen.width * 9f / 16f);
+        return Mathf.Max(16, Mathf.RoundToInt(screenSize * heightShare));
     }
 
     // Draws the text inside the area. Returns the size the text took up.

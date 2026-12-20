@@ -59,7 +59,6 @@ public class DragonSprite : MonoBehaviour
     Rect smoothBox;
     bool hasSmoothBox;
     BoxCollider2D hitBox;
-    float groundMouthLift;
 
     void Start()
     {
@@ -121,7 +120,6 @@ public class DragonSprite : MonoBehaviour
             flapFrames = flightFrames;
             landingFrames = flightFrames;
         }
-        groundMouthLift = 0f;
     }
 
     static Sprite[] PartOf(Sprite[] allFrames, int firstIndex, int frameCount)

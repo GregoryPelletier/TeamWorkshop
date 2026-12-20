@@ -79,6 +79,7 @@ public class SpikeTrap : MonoBehaviour
         {
             return;
         }
+        Knockback.NextHit(transform.position, playerHealth, Knockback.SpikePush);
         bool tookHit = playerHealth.TakeDamage(damage, DamageType.Physical, Team.Enemy);
         if (tookHit)
         {

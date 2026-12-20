@@ -10,3 +10,5 @@
 41	1666	8190103007185978	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	c1792f0a8dc4836f
 21	1773	8190103008203891	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	7ad604d10941f826
 1773	1935	8190103009865774	C:/FS/source/repos/unity/TeamWorkshop/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/312o534m/obj/arm64-v8a/libgame.so	b9e00eba6accd5e1
+8	260	8194398384493404	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	8c3ff384477ffcc
+260	434	8194398385995036	C:/FS/source/repos/unity/TeamWorkshop/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/312o534m/obj/arm64-v8a/libswappywrapper.so	558deb1011e75d41

@@ -7,6 +7,8 @@ using UnityEngine;
 public class EnemyThrower : MonoBehaviour
 {
     public EnemyProjectile projectile;
+    [Tooltip("Set from Enemy Settings when the level loads: health one thrown thing takes from the mage. -1 = the projectile's own damage.")]
+    [HideInInspector] public int thrownDamage = -1;
     [Tooltip("It only throws when the player is closer than this.")]
     public float throwRange = 7f;
     [Tooltip("It does not throw when the player is closer than this (it swings or bites instead).")]
@@ -58,7 +60,17 @@ public class EnemyThrower : MonoBehaviour
             myLooks.Face(targetSpot.x > transform.position.x);
             myLooks.PlayAttack();
         }
-        EnemyProjectile.ThrowFromScreenEdge(projectile, transform.position.x, targetPlayer, throwSpeed, 0f);
+        EnemyProjectile thrownThing = EnemyProjectile.ThrowFromScreenEdge(projectile, transform.position.x, targetPlayer, throwSpeed, 0f);
+        SetDamageOn(thrownThing);
+    }
+
+    // Gives a thrown thing this enemy's throw damage from Enemy Settings (bosses call this for their volleys too).
+    public void SetDamageOn(EnemyProjectile thrownThing)
+    {
+        if (thrownThing != null && thrownDamage >= 0)
+        {
+            thrownThing.damage = thrownDamage;
+        }
     }
 
     Health FindPlayer()

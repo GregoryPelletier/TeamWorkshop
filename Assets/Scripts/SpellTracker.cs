@@ -233,7 +233,6 @@ public class SpellTracker : MonoBehaviour
         }
         // big enough to read on any screen, with an outline and a dark panel (see ScreenText)
         int spellSize = ScreenText.SizeFor(0.04f);
-        float screenMargin = Screen.height * 0.025f;
         float lineHeight = spellSize * 1.55f;
         int lineNumber = 0;
 
@@ -265,7 +264,7 @@ public class SpellTracker : MonoBehaviour
             {
                 lineColor = new Color(1f, 0.85f, 0.3f);
             }
-            Rect lineArea = new Rect(screenMargin, screenMargin + lineNumber * lineHeight, Screen.width * 0.5f, lineHeight);
+            Rect lineArea = new Rect(Screen.width * PlayerHud.SafeEdge, Screen.height * PlayerHud.SafeEdge + lineNumber * lineHeight, Screen.width * 0.5f, lineHeight);
             ScreenText.Draw(lineArea, labelText, spellSize, TextAnchor.MiddleLeft, lineColor, true);
             lineNumber++;
         }

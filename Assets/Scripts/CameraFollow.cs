@@ -94,6 +94,15 @@ public class CameraFollow : MonoBehaviour
 
             pos.x = (minX > maxX) ? bgBounds.center.x : Mathf.Clamp(pos.x, minX, maxX);
             pos.y = (minY > maxY) ? bgBounds.center.y : Mathf.Clamp(pos.y, minY, maxY);
+
+            // the mage always stays on screen, even if he is outside the area the camera is kept in
+            if (target != null)
+            {
+                float sideRoom = Mathf.Max(0.2f, halfWidth - 1f);
+                float upRoom = Mathf.Max(0.2f, halfHeight - 0.8f);
+                pos.x = Mathf.Clamp(pos.x, target.position.x - sideRoom, target.position.x + sideRoom);
+                pos.y = Mathf.Clamp(pos.y, target.position.y - upRoom + 0.5f, target.position.y + upRoom);
+            }
         }
 
         pos.z = offset.z;

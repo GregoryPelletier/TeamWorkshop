@@ -143,7 +143,10 @@ public class FrostCaster : MonoBehaviour
         {
             casterTeam = casterHealth.team;
         }
-        targetHealth.TakePartDamage(frostDamage, DamageType.Frost, casterTeam);
+        if (!PlayerHits.HitListedEnemy(targetHealth, PlayerAttack.FrostShatter, DamageType.Frost, casterTeam, 1f))
+        {
+            targetHealth.TakePartDamage(frostDamage, DamageType.Frost, casterTeam);
+        }
         if (targetHealth.IsDefeated)
         {
             return;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // A glowing mana crystal or heart lying in the level. Walk into it to get mana (or health) back,
@@ -26,6 +27,11 @@ public class PowerPickup : MonoBehaviour
         return Mathf.Max(5f, Mathf.Round(missingMana * 0.5f));
     }
 
+    // secret potions that only show up in the Light Orb's light (see LightOrb)
+    static readonly List<PowerPickup> hiddenPotions = new List<PowerPickup>();
+    bool isHidden;
+    float nextHint;
+
     SpriteRenderer pickupPicture;
     Transform playerTransform;
     Vector3 restSpot;
@@ -45,11 +51,11 @@ public class PowerPickup : MonoBehaviour
         return newPickup;
     }
 
-    // The most mana a crystal from a beaten enemy gives in this level (see Game Limits).
+    // The most mana a crystal from a beaten enemy gives in this level (see Mana Pickup Settings).
     public static float KillManaLimit()
     {
         string levelName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-        return GameLimits.Current.EnemyCrystalMost(levelName);   // set in Assets/Resources/Settings/Game Limits
+        return ManaPickupSettings.Current.EnemyCrystalMost(levelName);   // set in Assets/Resources/Settings/Mana Pickup Settings
     }
 
     // Called by Health when an enemy is beaten: every beaten enemy drops a mana crystal.
@@ -63,12 +69,18 @@ public class PowerPickup : MonoBehaviour
         manaCrystal.mostMana = KillManaLimit();
     }
 
+    float dropSpotX;
+    float dropSpotY;
+
     void Start()
     {
         bornTime = Time.time;
+        dropSpotX = transform.position.x;
+        dropSpotY = transform.position.y;
         pickupPicture = gameObject.AddComponent<SpriteRenderer>();
-        pickupPicture.sprite = Resources.Load<Sprite>(pickupKind == PickupKind.Mana ? "HUD/HudMana" : "HUD/HudHeart");
-        pickupPicture.sortingOrder = 20;
+        pickupPicture.sprite = Resources.Load<Sprite>(pickupKind == PickupKind.Mana ? "HUD/HudManaPotion" : "HUD/HudHeart");
+        EnemyProjectile.DrawInFront(pickupPicture);   // in front of the ground and plants, so it is never lost behind them
+        pickupPicture.enabled = !isHidden;
         transform.localScale = Vector3.one * 0.45f;
         PlayerMovement playerMovement = FindAnyObjectByType<PlayerMovement>();
         if (playerMovement != null)
@@ -82,8 +94,74 @@ public class PowerPickup : MonoBehaviour
         }
     }
 
+    // Makes this a secret potion: it floats here unseen until the Light Orb finds it, and gives this much mana.
+    public void StayHidden(float hiddenMana)
+    {
+        isHidden = true;
+        growsWithNeed = false;
+        giveAmount = hiddenMana;
+        lastsFor = 0f;
+        flyVelocity = Vector3.zero;
+        hiddenPotions.Add(this);
+    }
+
+    // The Light Orb found it: it sparkles into view and can be picked up.
+    public void Reveal()
+    {
+        if (!isHidden)
+        {
+            return;
+        }
+        isHidden = false;
+        hiddenPotions.Remove(this);
+        if (pickupPicture != null)
+        {
+            pickupPicture.enabled = true;
+        }
+        SparkEffects.Burst(transform.position, new Color(0.8f, 0.95f, 1f), new Color(0.4f, 0.6f, 1f), 16, 2.5f, 1f, null);
+        PlayerMana.PlaySound("SpellPickup", 0.6f);
+        GameMessage.Show("Hidden mana found!", 1.5f);
+    }
+
+    // The closest hidden potion within this distance (or null).
+    public static PowerPickup ClosestHidden(Vector3 searchSpot, float searchRange)
+    {
+        PowerPickup closestPotion = null;
+        float closestDistance = searchRange;
+        foreach (PowerPickup onePotion in hiddenPotions)
+        {
+            if (onePotion == null)
+            {
+                continue;
+            }
+            float potionDistance = Vector2.Distance(searchSpot, onePotion.transform.position);
+            if (potionDistance <= closestDistance)
+            {
+                closestDistance = potionDistance;
+                closestPotion = onePotion;
+            }
+        }
+        return closestPotion;
+    }
+
+    void OnDestroy()
+    {
+        hiddenPotions.Remove(this);
+    }
+
     void Update()
     {
+        if (isHidden)
+        {
+            // only a faint sparkle now and then gives it away
+            if (Time.time >= nextHint)
+            {
+                nextHint = Time.time + Random.Range(2f, 4f);
+                Vector3 hintSpot = transform.position + (Vector3)(Random.insideUnitCircle * 0.2f);
+                SparkEffects.MakeSpark(hintSpot, new Vector3(0f, 0.3f, 0f), new Color(0.7f, 0.85f, 1f, 0.45f), 0.8f, 0.5f, 0f, null);
+            }
+            return;
+        }
         if (!landed)
         {
             FallToGround();
@@ -110,26 +188,36 @@ public class PowerPickup : MonoBehaviour
         TryPickUp();
     }
 
+    // Pops up, then falls and lands on top of the solid floor below (never inside it or behind a trigger area).
     void FallToGround()
     {
         flyVelocity.y -= 14f * Time.deltaTime;
         Vector3 nextSpot = transform.position + flyVelocity * Time.deltaTime;
+        // it bumps off walls and ceilings instead of flying into them (and getting lost inside)
+        if (FloorFinder.IsSolidAt(nextSpot) && !FloorFinder.IsSolidAt(transform.position))
+        {
+            flyVelocity.x = 0f;
+            flyVelocity.y = Mathf.Min(flyVelocity.y, 0f);
+            nextSpot = transform.position + flyVelocity * Time.deltaTime;
+        }
         if (flyVelocity.y < 0f)
         {
-            RaycastHit2D groundHit = Physics2D.Raycast(transform.position, Vector2.down, Mathf.Abs(flyVelocity.y * Time.deltaTime) + 0.05f, Physics2D.DefaultRaycastLayers);
-            if (groundHit.collider != null && !groundHit.collider.isTrigger)
+            float floorHeight;
+            bool hasFloor = FloorFinder.FindFloor(new Vector2(nextSpot.x, transform.position.y + 0.3f), 40f, out floorHeight);
+            if (hasFloor && nextSpot.y <= floorHeight)
             {
                 landed = true;
-                restSpot = new Vector3(nextSpot.x, groundHit.point.y, 0f);
+                restSpot = new Vector3(nextSpot.x, floorHeight, 0f);
                 return;
             }
         }
         transform.position = nextSpot;
-        // fell out of the level: put it where it started falling
+        // still falling after a few seconds (no floor under it): put it back on the floor where it was dropped
         if (Time.time - bornTime > 3f)
         {
+            float startFloor;
             landed = true;
-            restSpot = transform.position;
+            restSpot = FloorFinder.FindFloor(new Vector2(dropSpotX, dropSpotY + 0.5f), 40f, out startFloor) ? new Vector3(dropSpotX, startFloor, 0f) : new Vector3(dropSpotX, dropSpotY, 0f);
         }
     }
 

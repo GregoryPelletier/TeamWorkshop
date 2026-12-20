@@ -9,12 +9,12 @@ using UnityEngine.SceneManagement;
 // It makes itself (nothing is added to the levels by hand).
 public class BossReward : MonoBehaviour
 {
-    // set in Assets/Resources/Settings/Game Limits
+    // set in Assets/Resources/Settings/Boss Settings
     static int HealthReward
     {
         get
         {
-            return GameLimits.Current.healthRewardPerBoss;
+            return BossSettings.Current.healthRewardPerBoss;
         }
     }
 
@@ -79,7 +79,7 @@ public class BossReward : MonoBehaviour
             return;
         }
         // the bonus from the bosses already beaten
-        levelStartMax = GameLimits.Current.playerMaxHealth;
+        levelStartMax = PlayerSettings.Current.playerMaxHealth;
         playerHealth.maxHealth = levelStartMax + BonusHealth;
         playerHealth.RefillHealth();
 

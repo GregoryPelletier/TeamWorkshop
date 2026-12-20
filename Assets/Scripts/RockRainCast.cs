@@ -118,6 +118,7 @@ public class RockRainCast : MonoBehaviour
         {
             hasHurt = true;
             bool shieldWasUp = playerHealth.shieldUp;
+            Knockback.NextHit(transform.position, playerHealth, Knockback.FallingRockPush);
             playerHealth.TakeDamage(damage, DamageType.Physical, Team.Enemy);
             if (shieldWasUp)
             {
