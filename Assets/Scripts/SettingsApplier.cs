@@ -157,7 +157,8 @@ public class SettingsApplier : MonoBehaviour
     }
 
     // Leaves out regular enemies that stand too close to the one before them (left to right), so the level
-    // is not packed with enemies. Bosses, mini bosses, the dragon, living furniture and anything near a boss stay.
+    // is not packed with enemies. Bosses, mini bosses, the dragon, living furniture, anything near a boss and
+    // anything that drops a spell or item when beaten stay.
     void SpaceOutEnemies(float minimumGap)
     {
         if (minimumGap <= 0f)
@@ -199,6 +200,13 @@ public class SettingsApplier : MonoBehaviour
             }
             if (nearBoss)
             {
+                continue;
+            }
+            // a creature that carries something (the plant guarding a hidden spell) is never left out
+            Health enemyHealth = oneEnemy.GetComponent<Health>();
+            if (enemyHealth != null && enemyHealth.dropWhenDefeated != null)
+            {
+                lastKeptSpot = enemySpot;
                 continue;
             }
             if (enemySpot - lastKeptSpot < minimumGap)

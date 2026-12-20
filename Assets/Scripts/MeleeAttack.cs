@@ -139,11 +139,12 @@ public class MeleeAttack : MonoBehaviour
             float facingDirection = FacingDirection();
             Vector2 hitCenter = new Vector2(myBox.center.x + facingDirection * (myBox.extents.x + reach / 2f), myBox.center.y);
             Vector2 hitSize = new Vector2(reach, myBox.size.y);
-            if (myTeam == Team.Player)
+            if (myTeam == Team.Player || !attackLow)
             {
-                // the mage's swing starts at the middle of the body, so an enemy pressed right up against
-                // (or half inside) the mage still gets hit, and it is a little taller than the mage
-                float swingLength = myBox.extents.x + reach;
+                // the swing starts at the middle of the body, so a target pressed right up against
+                // (or half inside) the attacker still gets hit, and it is a little taller than the body
+                // (QA: the skeleton's sword swing often missed a mage standing right in front of it)
+                float swingLength = myBox.extents.x + Mathf.Max(reach, myTeam == Team.Player ? reach : 0.6f);
                 hitCenter = new Vector2(myBox.center.x + facingDirection * swingLength / 2f, myBox.center.y);
                 hitSize = new Vector2(swingLength, myBox.size.y * 1.2f);
             }

@@ -1133,14 +1133,9 @@ public class BossTactics : MonoBehaviour
 
     void ShowGuard(bool showIt)
     {
-        // while the guard is up its own shield moves from its side to in front of it (the drawn one shows there)
-        foreach (Renderer onePart in OwnShieldParts())
-        {
-            if (onePart != null)
-            {
-                onePart.enabled = !showIt;
-            }
-        }
+        // playtest: the drawn shield in front of the boss looked fake, so nothing extra is drawn now.
+        // The boss keeps its own shield, and a block still shows "Blocked!" with sparks and a clang.
+        showIt = false;
         if (!showIt)
         {
             if (guardRenderer != null)

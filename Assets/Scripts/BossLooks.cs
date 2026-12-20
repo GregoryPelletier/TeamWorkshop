@@ -6,8 +6,8 @@ using UnityEngine.SceneManagement;
 // is changed when the level loads. Every boss is also 20% bigger and has a glowing aura around it:
 //   Skeleton Mini Boss    "the Bone Warden": blackened bones with a sickly green outline
 //   Skeleton BOSS         "the Skeleton King": bright silver bones, gold outline, golden aura
-//   FireImp Mini Boss     "the Cinder Imp": cold grey ash skin
-//   FireImp BOSS          "the Inferno Imp": blazing lava-red skin, fire aura
+//   FireImp Mini Boss     the imp's own colours
+//   FireImp BOSS          "the Inferno Imp": dark skin with red and orange glowing lava cracks, red aura
 //   StoneGolem Mini Boss  "the Moss Golem": mossy green stone
 //   StoneGolem BOSS       "the Crystal Golem": blue crystal stone, blue aura
 // Only the looks and size change; the fights stay the same. It works by itself (nothing is added by hand).
@@ -46,11 +46,13 @@ public static class BossLooks
                     MakeBoss(oneHealth, new Color(1f, 0.85f, 0.35f));
                     break;
                 case "FireImp Mini Boss":
-                    Recolor(oneHealth.gameObject, new Color(0.55f, 0.57f, 0.62f), Color.clear, Color.clear);
-                    break;
+                    break;   // keeps the imp's own colours (the look the boss used to have)
                 case "FireImp BOSS":
-                    Recolor(oneHealth.gameObject, new Color(1f, 0.42f, 0.18f), new Color(2f, 0.9f, 0.2f), Color.clear);
-                    MakeBoss(oneHealth, new Color(1f, 0.5f, 0.1f));
+                    // dark skin with the lava cracks burning red and orange (Resources/Bosses/FireImpBossSkin,
+                    // made from the imp's own skin and glow pictures)
+                    Recolor(oneHealth.gameObject, Color.white, new Color(1.2f, 0.25f, 0.04f), Color.clear);
+                    SetSkin(oneHealth.gameObject, Resources.Load<Texture2D>("Bosses/FireImpBossSkin"));
+                    MakeBoss(oneHealth, new Color(1f, 0.25f, 0.05f));
                     break;
                 case "StoneGolem Mini Boss":
                     Recolor(oneHealth.gameObject, new Color(0.55f, 0.75f, 0.45f), Color.clear, Color.clear);
@@ -79,6 +81,33 @@ public static class BossLooks
         Physics2D.SyncTransforms();
         BossAura bossAura = bossHealth.gameObject.AddComponent<BossAura>();
         bossAura.auraColor = auraColor;
+    }
+
+    // Puts a different skin picture on every part of the model.
+    static void SetSkin(GameObject bossObject, Texture2D skinPicture)
+    {
+        if (skinPicture == null)
+        {
+            return;
+        }
+        foreach (Renderer onePart in bossObject.GetComponentsInChildren<Renderer>(true))
+        {
+            if (onePart is SpriteRenderer || onePart is ParticleSystemRenderer || onePart.name.ToLower().Contains("crown"))
+            {
+                continue;
+            }
+            foreach (Material oneMaterial in onePart.materials)
+            {
+                if (oneMaterial.HasProperty("_BaseMap"))
+                {
+                    oneMaterial.SetTexture("_BaseMap", skinPicture);
+                }
+                if (oneMaterial.HasProperty("_MainTex"))
+                {
+                    oneMaterial.SetTexture("_MainTex", skinPicture);
+                }
+            }
+        }
     }
 
     // Changes the body colour, the glow and the outline of every part of the model (crowns keep their own look).
@@ -128,6 +157,8 @@ public class BossLookDone : MonoBehaviour
 public class BossAura : MonoBehaviour
 {
     public Color auraColor = Color.white;
+    [Tooltip("Lots of red, orange and yellow flames rising off the whole body (the fire imp boss).")]
+    public bool flamesRising = false;
 
     Health bossHealth;
     SpriteRenderer auraRenderer;
@@ -179,7 +210,16 @@ public class BossAura : MonoBehaviour
             1f);
         float pulseAmount = 0.35f + 0.12f * Mathf.Sin(Time.time * 2.5f);
         auraRenderer.color = new Color(auraColor.r, auraColor.g, auraColor.b, pulseAmount);
-        if (Time.time >= nextSparkTime)
+        if (Time.time >= nextSparkTime && flamesRising)
+        {
+            // flames licking up off the whole body: mostly red, some orange, a few yellow tips
+            nextSparkTime = Time.time + Random.Range(0.02f, 0.05f);
+            float colorPick = Random.value;
+            Color flameColor = colorPick < 0.55f ? new Color(1f, 0.12f, 0.05f, 0.95f) : (colorPick < 0.88f ? new Color(1f, 0.45f, 0.08f, 0.95f) : new Color(1f, 0.85f, 0.3f, 0.95f));
+            Vector3 flameSpot = new Vector3(Random.Range(bodyBox.min.x, bodyBox.max.x), Random.Range(bodyBox.min.y, bodyBox.max.y), 0f);
+            SparkEffects.MakeSpark(flameSpot, new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(1.2f, 2.2f), 0f), flameColor, Random.Range(0.35f, 0.6f), Random.Range(0.9f, 1.6f), 0f, auraRenderer);
+        }
+        else if (Time.time >= nextSparkTime)
         {
             nextSparkTime = Time.time + Random.Range(0.12f, 0.3f);
             Vector3 sparkSpot = new Vector3(Random.Range(bodyBox.min.x, bodyBox.max.x), Random.Range(bodyBox.min.y, bodyBox.center.y), 0f);

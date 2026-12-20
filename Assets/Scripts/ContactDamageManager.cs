@@ -85,6 +85,13 @@ public class ContactDamageManager : MonoBehaviour
             {
                 continue;
             }
+            if (HurtsWithWeapon(other))
+            {
+                // QA: a skeleton's sword swing often did nothing. Touching it hurt the mage first and pushed him
+                // away (and the short safe time after a hit ate the swing), so the sword missed. Creatures with
+                // a weapon now hurt the mage only with the weapon itself.
+                continue;
+            }
 
             Bounds enemyBounds = GetSafeBounds(other);
             ShrinkBounds(ref enemyBounds, padding);
@@ -101,6 +108,13 @@ public class ContactDamageManager : MonoBehaviour
                 return;
             }
         }
+    }
+
+    // A creature that swings a weapon (a sword, claws, a bite) at the mage.
+    static bool HurtsWithWeapon(Health creature)
+    {
+        MeleeAttack weaponAttack = creature.GetComponent<MeleeAttack>();
+        return weaponAttack != null && weaponAttack.enabled && !weaponAttack.shootBolt && weaponAttack.damage > 0;
     }
 
     // Uses Health.BodyBounds() when valid; otherwise falls back to a Renderer bounds or simple circle around transform.position
